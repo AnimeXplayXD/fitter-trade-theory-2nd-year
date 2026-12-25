@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fitter Trade Theory - 2nd Year | Interactive Learning | NSQF Level 4</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --card: #243044;
+      --accent: #f59e0b;
+      --accent2: #3b82f6;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --success: #10b981;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .hero {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #1e3a5f 100%);
+      padding: 4rem 2rem 3rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 40%, rgba(245,158,11,0.08) 0%, transparent 40%),
+                  radial-gradient(circle at 70% 60%, rgba(59,130,246,0.06) 0%, transparent 40%);
+      animation: pulse 12s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.05); opacity: 0.8; }
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
+    .badge {
+      display: inline-block;
+      background: rgba(245,158,11,0.15);
+      color: var(--accent);
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+      border: 1px solid rgba(245,158,11,0.3);
+    }
+    h1 {
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(90deg, #f8fafc, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto 1.5rem;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      justify-content: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .meta span { display: flex; align-items: center; gap: 0.4rem; }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+    .section-title {
+      font-size: 1.5rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .section-title::before {
+      content: '';
+      width: 4px;
+      height: 1.5rem;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+    .module-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      position: relative;
+      overflow: hidden;
+    }
+    .module-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .module-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(245,158,11,0.4);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+    }
+    .module-card:hover::before { transform: scaleX(1); }
+    .mod-num {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      margin-bottom: 0.5rem;
+    }
+    .mod-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .mod-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .mod-lessons {
+      font-size: 0.8rem;
+      color: var(--accent2);
+      font-weight: 500;
+    }
+    .info-box {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-top: 2.5rem;
+      border: 1px solid var(--border);
+    }
+    .info-box h3 { margin-bottom: 0.75rem; color: var(--accent); }
+    .info-box p, .info-box ul { color: var(--muted); font-size: 0.95rem; }
+    .info-box ul { margin-left: 1.25rem; margin-top: 0.5rem; }
+    .info-box li { margin-bottom: 0.35rem; }
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+    .source-note {
+      background: rgba(59,130,246,0.1);
+      border-left: 3px solid var(--accent2);
+      padding: 0.75rem 1rem;
+      margin-top: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-radius: 0 8px 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-content">
+      <div class="badge">NSQF LEVEL – 4 · REVISED 2022</div>
+      <h1>Fitter – Trade Theory<br>2nd Year</h1>
+      <p class="subtitle">Interactive learning modules based on the official National Instructional Media Institute (NIMI) Trade Theory book for Capital Goods & Manufacturing sector.</p>
+      <div class="meta">
+        <span>📚 Sector: Capital Goods & Manufacturing</span>
+        <span>⏱️ Duration: 2 Years (1200 Hrs)</span>
+        <span>🏛️ Directorate General of Training</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2 class="section-title">Learning Modules</h2>
+    <p style="color:var(--muted); margin-bottom:1.75rem;">
+      Select a module to open an interactive teaching page. Each module is designed with progressive content reveal, animated explanations, key-point cards, and self-check quizzes drawn directly from the NIMI Trade Theory content.
+    </p>
+
+    <div class="modules-grid">
+      <a href="module1_assembly.html" class="module-card">
+        <div class="mod-num">MODULE 01</div>
+        <div class="mod-title">Assembly – 1</div>
+        <div class="mod-desc">Screws, screwdrivers, locking devices, keys, special files, templates, slip gauges, sine bar, lapping, honing, frosting, heat treatment & surface hardening.</div>
+        <div class="mod-lessons">Lessons 2.1.115 – 2.1.138</div>
+      </a>
+
+      <a href="module2_gauges.html" class="module-card">
+        <div class="mod-num">MODULE 02</div>
+        <div class="mod-title">Gauges</div>
+        <div class="mod-desc">Snap gauges, gap gauges, drill gauges, lapping of gauges, selective assembly, Go/No-Go system, bearings and bearing metals.</div>
+        <div class="mod-lessons">Lessons 2.2.139 – 2.2.148</div>
+      </a>
+
+      <a href="module3_pipes.html" class="module-card">
+        <div class="mod-num">MODULE 03</div>
+        <div class="mod-title">Pipes and Pipe Fittings</div>
+        <div class="mod-desc">Pipe schedules, cutting, threading, flaring, bending (cold & hot), valves (globe, sluice, stop cock, non-return), leak testing.</div>
+        <div class="mod-lessons">Lessons 2.3.149 – 2.3.154+</div>
+      </a>
+
+      <a href="module4_drilljig.html" class="module-card">
+        <div class="mod-num">MODULE 04</div>
+        <div class="mod-title">Drill Jig</div>
+        <div class="mod-desc">Construction, types, bushings, locating devices, clamping, design principles and applications of drill jigs in production.</div>
+        <div class="mod-lessons">Module 4 lessons</div>
+      </a>
+
+      <a href="module5_repairing.html" class="module-card">
+        <div class="mod-num">MODULE 05</div>
+        <div class="mod-title">Repairing Technique</div>
+        <div class="mod-desc">Diagnosis, dismantling, inspection, repair methods, reconditioning of components and assemblies used in fitting work.</div>
+        <div class="mod-lessons">Module 5 lessons</div>
+      </a>
+
+      <a href="module6_hydraulics.html" class="module-card">
+        <div class="mod-num">MODULE 06</div>
+        <div class="mod-title">Hydraulics & Pneumatics</div>
+        <div class="mod-desc">FRL units, actuators, valves, electro-pneumatics, hydraulic symbols, filters, pumps, cylinders, flow control and tube assembly.</div>
+        <div class="mod-lessons">Lessons 2.6.172 – 2.6.186</div>
+      </a>
+
+      <a href="module7_maintenance.html" class="module-card">
+        <div class="mod-num">MODULE 07</div>
+        <div class="mod-title">Preventive Maintenance</div>
+        <div class="mod-desc">Technical English terms, lubrication methods, types of lubricants, selection and application for industrial machinery.</div>
+        <div class="mod-lessons">Lessons 2.7.187 – 2.7.194</div>
+      </a>
+
+      <a href="module8_erection.html" class="module-card">
+        <div class="mod-num">MODULE 08</div>
+        <div class="mod-title">Erection and Testing</div>
+        <div class="mod-desc">Foundation bolts & types, sling loads for shifting, erection practices, alignment and testing of machines.</div>
+        <div class="mod-lessons">Lessons 2.8.195 – 2.8.196+</div>
+      </a>
+    </div>
+
+    <div class="info-box">
+      <h3>How to use these interactive modules</h3>
+      <ul>
+        <li>Each page follows a teaching sequence: <strong>Objectives → Concept explanation → Key points → Interactive checks → Summary</strong>.</li>
+        <li>Scroll-triggered animations reveal content progressively to aid focus and retention.</li>
+        <li>Self-check quizzes reinforce important facts taken from the official theory book.</li>
+        <li>All factual content is derived from the NIMI “Fitter – Trade Theory – 2nd Year” (Revised July 2022) publication.</li>
+      </ul>
+      <div class="source-note">
+        <strong>Source:</strong> Directorate General of Training, Ministry of Skill Development & Entrepreneurship, Government of India · National Instructional Media Institute, Chennai · First Edition March 2023 · Copyright © 2023 NIMI.
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Interactive Learning Resource · Based on NIMI Fitter Trade Theory 2nd Year (NSQF Level-4) · For educational use
+  </footer>
+
+  <script>
+    // Simple entrance animation for cards
+    document.querySelectorAll('.module-card').forEach((card, i) => {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(20px)';
+      setTimeout(() => {
+        card.style.transition = 'opacity 0.5s ease, transform 0.5s ease, border-color 0.35s, box-shadow 0.35s';
+        card.style.opacity = '1';
+        card.style.transform = 'translateY(0)';
+      }, 100 + i * 80);
+    });
+  </script>
+</body>
+</html>

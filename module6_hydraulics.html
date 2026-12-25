@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 6: Hydraulics & Pneumatics | Fitter Trade Theory</title>
+  <style>
+    :root{--bg:#0f1419;--surface:#1a2332;--card:#243044;--accent:#f59e0b;--accent2:#3b82f6;--text:#e2e8f0;--muted:#94a3b8;--success:#10b981;--danger:#ef4444;--border:#334155}
+    *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+    a{color:var(--accent2);text-decoration:none}.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:.75rem 1.5rem;display:flex;justify-content:space-between;position:sticky;top:0;z-index:100}
+    .topbar a{color:var(--muted);font-size:.9rem}.progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;z-index:101}
+    .hero{background:linear-gradient(160deg,#1e293b,#0f172a);padding:3rem 1.5rem 2.5rem;text-align:center}
+    .badge{display:inline-block;background:rgba(245,158,11,.15);color:var(--accent);padding:.3rem .9rem;border-radius:999px;font-size:.8rem;font-weight:600;margin-bottom:.75rem;border:1px solid rgba(245,158,11,.3)}
+    h1{font-size:clamp(1.6rem,4vw,2.4rem);margin-bottom:.5rem}.hero p{color:var(--muted);max-width:640px;margin:0 auto}
+    .container{max-width:820px;margin:0 auto;padding:2rem 1.25rem 4rem}
+    .lesson{margin-bottom:3rem;opacity:0;transform:translateY(25px);transition:opacity .55s,transform .55s}.lesson.visible{opacity:1;transform:translateY(0)}
+    .lesson-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1.1rem;padding-bottom:.7rem;border-bottom:1px solid var(--border)}
+    .lesson-num{background:var(--accent);color:#0f1419;font-weight:700;font-size:.8rem;padding:.25rem .6rem;border-radius:6px}
+    h2{font-size:1.4rem}h3{font-size:1.1rem;margin:1.4rem 0 .7rem;color:var(--accent)}p{margin-bottom:1rem;color:#cbd5e1}
+    ul{margin:.7rem 0 1.1rem 1.4rem;color:#cbd5e1}li{margin-bottom:.35rem}
+    .objectives{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);border-radius:10px;padding:1.1rem 1.25rem;margin-bottom:1.4rem}
+    .objectives h4{color:var(--accent2);font-size:.9rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.2rem 0}
+    .info-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.1rem;transition:transform .3s}
+    .info-card:hover{transform:translateY(-3px);border-color:rgba(245,158,11,.4)}.info-card h4{color:var(--accent);margin-bottom:.35rem}.info-card p{font-size:.9rem;margin:0;color:var(--muted)}
+    .key-point{background:var(--surface);border-left:4px solid var(--accent);padding:.9rem 1.1rem;margin:1.2rem 0;border-radius:0 8px 8px 0}
+    .quiz{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.4rem;margin:1.8rem 0}.quiz h4{margin-bottom:.9rem;color:var(--accent)}
+    .opt{display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.65rem 1rem;margin-bottom:.45rem;cursor:pointer}.opt:hover{border-color:var(--accent2)}
+    .opt.correct{border-color:var(--success);background:rgba(16,185,129,.15)}.opt.wrong{border-color:var(--danger);background:rgba(239,68,68,.12)}
+    .feedback{margin-top:.4rem;font-size:.9rem;display:none}.feedback.show{display:block}
+    .nav-bottom{display:flex;justify-content:space-between;margin-top:2.5rem;padding-top:1.4rem;border-top:1px solid var(--border)}
+    .nav-bottom a{background:var(--surface);padding:.65rem 1.1rem;border-radius:8px;border:1px solid var(--border);color:var(--text)}
+    footer{text-align:center;padding:1.4rem;color:var(--muted);font-size:.8rem;border-top:1px solid var(--border)}
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progress"></div>
+  <div class="topbar"><a href="index.html">← All Modules</a><span style="color:var(--muted);font-size:.85rem">Module 6 · Hydraulics & Pneumatics</span></div>
+  <header class="hero">
+    <div class="badge">LESSONS 2.6.172 – 2.6.186</div>
+    <h1>Module 6: Hydraulics and Pneumatics</h1>
+    <p>FRL units, pneumatic and hydraulic actuators, valves, symbols, filters, pumps, cylinders, flow control and tube/pipe assembly for fluid-power systems.</p>
+  </header>
+  <main class="container">
+    <section class="lesson">
+      <div class="lesson-header"><span class="lesson-num">FRL</span><h2>FRL Unit (Filter – Regulator – Lubricator)</h2></div>
+      <div class="objectives">
+        <h4>Objectives</h4>
+        <ul>
+          <li>Understand the function of each element of an FRL unit</li>
+          <li>Recognise the importance of clean, regulated and lubricated air for pneumatic components</li>
+        </ul>
+      </div>
+      <div class="card-grid">
+        <div class="info-card"><h4>Filter</h4><p>Removes solid particles and condensed water from the compressed-air supply.</p></div>
+        <div class="info-card"><h4>Regulator</h4><p>Reduces and stabilises the downstream pressure to the value required by the circuit.</p></div>
+        <div class="info-card"><h4>Lubricator</h4><p>Adds a fine mist of oil to the air to lubricate valves and actuators (when required).</p></div>
+      </div>
+      <div class="key-point">Modern “oil-free” systems omit the lubricator; components are designed to run without additional oil. Always check the manufacturer’s recommendation.</div>
+    </section>
+    <section class="lesson">
+      <div class="lesson-header"><span class="lesson-num">Actuators</span><h2>Pneumatic Actuators</h2></div>
+      <p>Actuators convert fluid energy into mechanical motion.</p>
+      <ul>
+        <li><strong>Single-acting cylinder</strong> – air pressure moves the piston in one direction; a spring (or external load) returns it.</li>
+        <li><strong>Double-acting cylinder</strong> – air pressure is applied alternately to both sides for powered extension and retraction.</li>
+      </ul>
+    </section>
+    <section class="lesson">
+      <div class="lesson-header"><span class="lesson-num">Valves</span><h2>Pneumatic & Hydraulic Valves</h2></div>
+      <div class="card-grid">
+        <div class="info-card"><h4>Directional control</h4><p>2/2, 3/2, 5/2, 5/3 valves that route fluid to the actuator ports.</p></div>
+        <div class="info-card"><h4>Non-return / Check</h4><p>Allows flow in one direction only; used for locking and sequencing.</p></div>
+        <div class="info-card"><h4>Flow-control</h4><p>Restricts flow rate to control actuator speed (often with free-flow check for one direction).</p></div>
+        <div class="info-card"><h4>Pressure-control</h4><p>Relief, reducing and sequence valves that manage system pressure.</p></div>
+      </div>
+    </section>
+    <section class="lesson">
+      <div class="lesson-header"><span class="lesson-num">Hydraulics</span><h2>Hydraulic Components</h2></div>
+      <ul>
+        <li><strong>Hydraulic filters</strong> – protect pumps, valves and actuators from contamination.</li>
+        <li><strong>Hydraulic pumps</strong> – gear, vane or piston types that convert mechanical power into fluid power.</li>
+        <li><strong>Hydraulic cylinders</strong> – linear actuators for high-force applications.</li>
+        <li><strong>Tube & pipe assembly</strong> – correct cutting, bending, flaring/ferrule fitting and torque of fittings are essential for leak-free high-pressure circuits.</li>
+      </ul>
+      <div class="key-point">ISO and CETOP symbols are used to draw fluid-power circuit diagrams. Learning to read these symbols is a core skill for the fitter working on modern machinery.</div>
+    </section>
+    <div class="quiz">
+      <h4>Self-Check</h4>
+      <div class="quiz-q">
+        <p>In an FRL unit the component that stabilises downstream pressure is the:</p>
+        <div class="opt" data-correct="false">Filter</div>
+        <div class="opt" data-correct="true">Regulator</div>
+        <div class="opt" data-correct="false">Lubricator</div>
+        <div class="feedback"></div>
+      </div>
+    </div>
+    <div class="nav-bottom"><a href="module5_repairing.html">← Module 5</a><a href="module7_maintenance.html">Module 7 →</a></div>
+  </main>
+  <footer>Based on NIMI Fitter Trade Theory 2nd Year · Educational use</footer>
+  <script>
+    window.addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('progress').style.width=((h.scrollTop/(h.scrollHeight-h.clientHeight))*100)+'%'});
+    const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.12});
+    document.querySelectorAll('.lesson').forEach(el=>obs.observe(el));
+    document.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',function(){const q=this.closest('.quiz-q');if(q.dataset.answered)return;q.dataset.answered='1';const ok=this.dataset.correct==='true';const fb=q.querySelector('.feedback');q.querySelectorAll('.opt').forEach(x=>{x.style.pointerEvents='none';if(x.dataset.correct==='true')x.classList.add('correct')});if(ok){this.classList.add('correct');fb.textContent='✓ Correct';fb.style.color='var(--success)'}else{this.classList.add('wrong');fb.textContent='✗ Correct option highlighted';fb.style.color='var(--danger)'}fb.classList.add('show')}));
+  </script>
+</body>
+</html>

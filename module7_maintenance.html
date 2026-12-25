@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 7: Preventive Maintenance | Fitter Trade Theory</title>
+  <style>
+    :root{--bg:#0f1419;--surface:#1a2332;--card:#243044;--accent:#f59e0b;--accent2:#3b82f6;--text:#e2e8f0;--muted:#94a3b8;--success:#10b981;--danger:#ef4444;--border:#334155}
+    *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+    a{color:var(--accent2);text-decoration:none}.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:.75rem 1.5rem;display:flex;justify-content:space-between;position:sticky;top:0;z-index:100}
+    .topbar a{color:var(--muted);font-size:.9rem}.progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;z-index:101}
+    .hero{background:linear-gradient(160deg,#1e293b,#0f172a);padding:3rem 1.5rem 2.5rem;text-align:center}
+    .badge{display:inline-block;background:rgba(245,158,11,.15);color:var(--accent);padding:.3rem .9rem;border-radius:999px;font-size:.8rem;font-weight:600;margin-bottom:.75rem;border:1px solid rgba(245,158,11,.3)}
+    h1{font-size:clamp(1.6rem,4vw,2.4rem);margin-bottom:.5rem}.hero p{color:var(--muted);max-width:640px;margin:0 auto}
+    .container{max-width:820px;margin:0 auto;padding:2rem 1.25rem 4rem}
+    .lesson{margin-bottom:3rem;opacity:0;transform:translateY(25px);transition:opacity .55s,transform .55s}.lesson.visible{opacity:1;transform:translateY(0)}
+    .lesson-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1.1rem;padding-bottom:.7rem;border-bottom:1px solid var(--border)}
+    .lesson-num{background:var(--accent);color:#0f1419;font-weight:700;font-size:.8rem;padding:.25rem .6rem;border-radius:6px}
+    h2{font-size:1.4rem}h3{font-size:1.1rem;margin:1.4rem 0 .7rem;color:var(--accent)}p{margin-bottom:1rem;color:#cbd5e1}
+    ul{margin:.7rem 0 1.1rem 1.4rem;color:#cbd5e1}li{margin-bottom:.35rem}
+    .objectives{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);border-radius:10px;padding:1.1rem 1.25rem;margin-bottom:1.4rem}
+    .objectives h4{color:var(--accent2);font-size:.9rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.2rem 0}
+    .info-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.1rem;transition:transform .3s}
+    .info-card:hover{transform:translateY(-3px);border-color:rgba(245,158,11,.4)}.info-card h4{color:var(--accent);margin-bottom:.35rem}.info-card p{font-size:.9rem;margin:0;color:var(--muted)}
+    .key-point{background:var(--surface);border-left:4px solid var(--accent);padding:.9rem 1.1rem;margin:1.2rem 0;border-radius:0 8px 8px 0}
+    .nav-bottom{display:flex;justify-content:space-between;margin-top:2.5rem;padding-top:1.4rem;border-top:1px solid var(--border)}
+    .nav-bottom a{background:var(--surface);padding:.65rem 1.1rem;border-radius:8px;border:1px solid var(--border);color:var(--text)}
+    footer{text-align:center;padding:1.4rem;color:var(--muted);font-size:.8rem;border-top:1px solid var(--border)}
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progress"></div>
+  <div class="topbar"><a href="index.html">← All Modules</a><span style="color:var(--muted);font-size:.85rem">Module 7 · Preventive Maintenance</span></div>
+  <header class="hero">
+    <div class="badge">LESSONS 2.7.187 – 2.7.194</div>
+    <h1>Module 7: Preventive Maintenance</h1>
+    <p>Technical English terms used in industry, lubrication methods, selection and application of lubricants to keep machinery reliable.</p>
+  </header>
+  <main class="container">
+    <section class="lesson">
+      <div class="lesson-header"><span class="lesson-num">2.7.187</span><h2>Technical English in Industry</h2></div>
+      <div class="objectives">
+        <h4>Importance</h4>
+        <ul>
+          <li>Clear communication of technical information is essential for safety, quality and efficient maintenance.</li>
+          <li>Standard terms, abbreviations and symbols reduce misunderstanding between operators, fitters and supervisors.</li>
+        </ul>
+      </div>
+      <p>The fitter must be able to read drawings, work orders, lubrication charts and manufacturer’s manuals written in technical English, and to record work performed accurately.</p>
+    </section>
+    <section class="lesson">
+      <div class="lesson-header"><span class="lesson-num">2.7.188–194</span><h2>Lubrication Methods & Lubricants</h2></div>
+      <div class="card-grid">
+        <div class="info-card"><h4>Hand / Manual</h4><p>Oil can, grease gun – simple, low-cost, used for many plain bearings and open gears.</p></div>
+        <div class="info-card"><h4>Drip / Wick</h4><p>Gravity or capillary feed for continuous low-rate lubrication.</p></div>
+        <div class="info-card"><h4>Splash / Bath</h4><p>Rotating parts dip into oil or splash it onto surfaces (gearboxes, engines).</p></div>
+        <div class="info-card"><h4>Pressure / Circulating</h4><p>Pump-fed systems with filters and coolers for high-speed or heavily loaded machinery.</p></div>
+      </div>
+      <h3>Selection of Lubricant</h3>
+      <ul>
+        <li>Viscosity must match the speed, load and temperature of the application.</li>
+        <li>Additives (anti-wear, extreme-pressure, anti-oxidant, anti-foam, etc.) are chosen according to duty.</li>
+        <li>Greases are classified by NLGI consistency grade and base-oil viscosity.</li>
+        <li>Compatibility with seals and previous lubricant must be checked before change-over.</li>
+      </ul>
+      <div class="key-point">Over-lubrication can be as harmful as under-lubrication (excess heat, seal damage, contamination). Follow the manufacturer’s schedule and quantity recommendations.</div>
+    </section>
+    <div class="nav-bottom"><a href="module6_hydraulics.html">← Module 6</a><a href="module8_erection.html">Module 8 →</a></div>
+  </main>
+  <footer>Based on NIMI Fitter Trade Theory 2nd Year · Educational use</footer>
+  <script>
+    window.addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('progress').style.width=((h.scrollTop/(h.scrollHeight-h.clientHeight))*100)+'%'});
+    const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.12});
+    document.querySelectorAll('.lesson').forEach(el=>obs.observe(el));
+  </script>
+</body>
+</html>
