@@ -1,23 +1,25 @@
 /**
- * Completely background-transparent floating rotary topic wheel overlay.
+ * Bounded, zero-glitch morphing half-circle topic dialer.
  *
- * Key rules implemented:
- * - ZERO opaque sidebar rectangle, ZERO solid backdrop panel, ZERO page width reserved.
- * - Right half visible on the left edge, floating directly over the open topic page.
- * - Circular transparent hit target accepts pointer drag & wheel ONLY over the wheel,
- *   letting clicks and scrolling anywhere else pass straight through to the topic iframe.
- * - Lists the open chapter's topics in syllabus order (01 -> last) with upright haloed labels.
- * - Fixed 3 o'clock pointer with small flick animation on every detent crossing.
- * - Mobile-only haptic vibration (`navigator.vibrate(10)`); NO sound, NO sound toggle.
- * - NO click or button selects a topic. Waits ~250 ms after settling before loading.
- * - Retractable floating handle tab (tap or horizontal drag).
- * - On phones (< 960 px), starts retracted and auto-retracts after a new topic loads.
+ * Implements every owner directive:
+ * - NOT infinite: strictly bounded 01 .. N with proper angular spacing & rubber-band ends.
+ * - First topic (01) is always selected by default when opening a module.
+ * - NO screen backdrop / NO blur / NO dimming behind the dialer.
+ * - The dialer HALF-CIRCLE itself has its own sleek machined background & curved label crescent.
+ * - NO rectangular arrow button: closes into a miniature left-edge half-circle orb that
+ *   fluidly scales/morphs into the full half-circle dialer and back (`transform-origin: 0 50%`).
+ * - Auto-collapses to the miniature half-circle when user interacts with the main page.
+ * - Zero layout-thrash glitching: rAF-batched GPU transforms, constant label box metrics,
+ *   WAAPI pointer flick (no forced reflow), guarded ARIA writes.
+ * - Mobile-only haptic vibration (`navigator.vibrate(10)`). NO audio / NO sound toggle.
+ * - NO click-to-select on labels. ~250 ms settle delay before triggering topic switch.
  */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const SETTLE_DELAY_MS = 250;
-const WHEEL_IDLE_SNAP_MS = 120;
+const WHEEL_IDLE_SNAP_MS = 110;
 const DESKTOP_BREAKPOINT = 960;
+const STEP_DEG = 18; // Proper bounded angular spacing per topic detent
 
 function svgEl(tag, attrs = {}) {
   const el = document.createElementNS(SVG_NS, tag);
@@ -27,15 +29,14 @@ function svgEl(tag, attrs = {}) {
   return el;
 }
 
-function normalizeDeg(deg) {
-  let d = deg % 360;
-  if (d > 180) d -= 360;
-  if (d <= -180) d += 360;
-  return d;
+function rubberBand(value, min, max) {
+  if (value > max) return max + (value - max) * 0.22;
+  if (value < min) return min - (min - value) * 0.22;
+  return value;
 }
 
-function wrapIndex(idx, count) {
-  return ((idx % count) + count) % count;
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
 }
 
 function unwrapAngleDelta(prevRad, nextRad) {
@@ -54,156 +55,194 @@ export function createTopicDial({
   getReducedMotion,
 }) {
   const count = topics.length;
-  const stepDeg = 360 / count;
+  const maxAngle = 0; // Topic 01 at 3 o'clock
+  const minAngle = -(count - 1) * STEP_DEG; // Topic N at 3 o'clock
 
-  let loadedIndex = Math.max(0, topics.findIndex((t) => t.id === initialTopicId));
-  let wheelAngleDeg = -loadedIndex * stepDeg;
+  let loadedIndex = initialTopicId ? topics.findIndex((t) => t.id === initialTopicId) : 0;
+  if (loadedIndex < 0) loadedIndex = 0;
+
+  let wheelAngleDeg = -loadedIndex * STEP_DEG;
   let lastDetentStep = -loadedIndex;
+  let lastRenderedActiveIdx = -1;
 
-  let isOpen = window.innerWidth >= DESKTOP_BREAKPOINT;
+  // Starts closed as the miniature half-circle orb for an unobstructed, fluid first impression
+  let isOpen = false;
+  let openedAtMs = 0;
   let hasUserGesture = false;
 
-  let rafId = 0;
+  // Animation timers & frame coalescing
+  let motionRafId = 0;
+  let renderRafId = 0;
   let settleTimer = 0;
   let wheelSnapTimer = 0;
-  let flickTimer = 0;
   let pendingIndex = loadedIndex;
 
+  // Drag state
   let isDragging = false;
   let activePointerId = null;
   let lastPointerRad = 0;
-  let velocityDegPerMs = 0;
   let lastMoveTime = 0;
   let velocitySamples = [];
-  let handleDrag = null;
 
-  let ringRadius = 148;
-  let labelRadius = 166;
+  // Responsive circle dimensions
+  let outerR = 328;
+  let wheelR = 132;
+  let labelR = 148;
 
   overlayEl.innerHTML = '';
 
-  // Transparent wheel assembly wrapper — translates left when retracted
-  const wheelDock = document.createElement('div');
-  wheelDock.className = 'wheel-overlay-dock';
+  // Miniature half-circle button flush against the left edge (NO rectangle, NO arrow!)
+  const miniBtn = document.createElement('button');
+  miniBtn.type = 'button';
+  miniBtn.className = 'dialer-mini';
+  miniBtn.setAttribute('aria-expanded', 'false');
+  miniBtn.setAttribute('aria-label', `Open ${chapterTitle} topic dialer (${String(loadedIndex + 1).padStart(2, '0')} of ${count})`);
+  miniBtn.innerHTML = `
+    <span class="dialer-mini-ticks" aria-hidden="true"></span>
+    <span class="dialer-mini-num" aria-hidden="true">${String(loadedIndex + 1).padStart(2, '0')}</span>
+    <span class="dialer-mini-dot" aria-hidden="true"></span>
+  `;
+  const miniNumEl = miniBtn.querySelector('.dialer-mini-num');
 
-  // Semicircular transparent hit target (ONLY captures drag/wheel over the wheel area)
-  const stage = document.createElement('div');
-  stage.className = 'wheel-hit-arc';
-  stage.tabIndex = 0;
-  stage.setAttribute('role', 'listbox');
-  stage.setAttribute('aria-label', `${chapterTitle} topics rotary wheel`);
-  stage.setAttribute('aria-orientation', 'vertical');
+  // Expanded dialer surface — carries its OWN semicircular machined background (NO full-screen backdrop!)
+  const surface = document.createElement('div');
+  surface.className = 'dialer-surface';
+  surface.tabIndex = 0;
+  surface.setAttribute('role', 'listbox');
+  surface.setAttribute('aria-label', `${chapterTitle} topics half-dialer`);
+  surface.setAttribute('aria-orientation', 'vertical');
+  surface.setAttribute('aria-hidden', 'true');
 
-  const rotorWrap = document.createElement('div');
-  rotorWrap.className = 'wheel-rotor-wrap';
-  rotorWrap.setAttribute('aria-hidden', 'true');
+  // Semicircular backing SVG (fixed, non-rotating housing with proper machined surface)
+  const housingSvg = svgEl('svg', { class: 'dialer-housing-svg', 'aria-hidden': 'true' });
+  // Rotating wheel SVG (ticks, spokes, start/end stop bars)
+  const wheelSvg = svgEl('svg', { class: 'dialer-wheel-svg', 'aria-hidden': 'true' });
 
-  const wheelSvg = svgEl('svg', {
-    class: 'wheel-svg',
-    width: '1',
-    height: '1',
-  });
-  rotorWrap.appendChild(wheelSvg);
+  // Fixed 3 o'clock reticle slot + pointer needle
+  const reticleSlot = document.createElement('div');
+  reticleSlot.className = 'dialer-reticle-slot';
+  reticleSlot.setAttribute('aria-hidden', 'true');
 
+  const pointerLine = document.createElement('div');
+  pointerLine.className = 'dialer-pointer-line';
+  pointerLine.setAttribute('aria-hidden', 'true');
+
+  // Hub counter readout inside the inner disc
+  const hubReadout = document.createElement('div');
+  hubReadout.className = 'dialer-hub-readout';
+  hubReadout.setAttribute('aria-hidden', 'true');
+  const hubCounter = document.createElement('div');
+  hubCounter.className = 'dialer-hub-counter';
+  const hubState = document.createElement('div');
+  hubState.className = 'dialer-hub-state';
+  hubState.textContent = '1–' + count;
+  hubReadout.append(hubCounter, hubState);
+
+  // Upright labels riding smoothly on GPU transform only
   const labelsList = document.createElement('ul');
-  labelsList.className = 'wheel-labels';
+  labelsList.className = 'dialer-labels';
   labelsList.setAttribute('role', 'presentation');
 
   const optionEls = topics.map((topic, idx) => {
     const li = document.createElement('li');
     li.id = `dial-opt-${topic.id}`;
-    li.className = 'wheel-option';
+    li.className = 'dialer-option';
     if (topic.implemented) li.classList.add('is-ready');
     li.setAttribute('role', 'option');
     li.setAttribute('aria-selected', idx === loadedIndex ? 'true' : 'false');
-    li.setAttribute(
-      'aria-label',
-      `${idx + 1}. ${topic.title}, Lesson ${topic.lessons}${topic.implemented ? ' (ready)' : ' (queued for Phase 3)'}`
-    );
+    li.setAttribute('aria-label', `${idx + 1}. ${topic.title}, Lesson ${topic.lessons}`);
 
     const num = document.createElement('span');
-    num.className = 'wheel-option-num';
+    num.className = 'dialer-opt-num';
     num.textContent = String(idx + 1).padStart(2, '0');
 
-    const textWrap = document.createElement('span');
-    textWrap.className = 'wheel-option-text';
-
     const titleSpan = document.createElement('span');
-    titleSpan.className = 'wheel-option-title';
+    titleSpan.className = 'dialer-opt-title';
     titleSpan.textContent = topic.shortTitle || topic.title;
 
-    const lessonSpan = document.createElement('span');
-    lessonSpan.className = 'wheel-option-lesson';
-    lessonSpan.textContent = `${topic.lessons}${topic.implemented ? ' · live' : ''}`;
-
-    textWrap.append(titleSpan, lessonSpan);
-    li.append(num, textWrap);
+    li.append(num, titleSpan);
     labelsList.appendChild(li);
     return li;
   });
 
-  // Minimal floating pointer at 3 o'clock
-  const pointer = document.createElement('div');
-  pointer.className = 'wheel-pointer';
-  pointer.setAttribute('aria-hidden', 'true');
-  const pointerLine = document.createElement('div');
-  pointerLine.className = 'wheel-pointer-line';
-  pointer.appendChild(pointerLine);
-
-  // Subtle floating index readout inside the hollow hub (no opaque panel)
-  const hubReadout = document.createElement('div');
-  hubReadout.className = 'wheel-hub-readout';
-  hubReadout.setAttribute('aria-hidden', 'true');
-  const hubCounter = document.createElement('div');
-  hubCounter.className = 'wheel-hub-counter';
-  const hubStatus = document.createElement('div');
-  hubStatus.className = 'wheel-hub-status';
-  hubStatus.textContent = '20° / step';
-  hubReadout.append(hubCounter, hubStatus);
+  // Compact close trigger inside the top edge of the dialer hub
+  const closeOrb = document.createElement('button');
+  closeOrb.type = 'button';
+  closeOrb.className = 'dialer-close-btn';
+  closeOrb.setAttribute('aria-label', 'Minimize topic dialer');
+  closeOrb.textContent = '×';
 
   const liveRegion = document.createElement('div');
   liveRegion.className = 'sr-only';
   liveRegion.setAttribute('aria-live', 'polite');
 
-  wheelDock.append(stage, rotorWrap, pointer, hubReadout, labelsList, liveRegion);
-
-  // Compact translucent floating handle pinned to left edge (slides with wheel)
-  const handleBtn = document.createElement('button');
-  handleBtn.type = 'button';
-  handleBtn.className = 'wheel-handle';
-  handleBtn.setAttribute('aria-expanded', String(isOpen));
-  handleBtn.setAttribute('aria-label', isOpen ? 'Retract topic wheel' : 'Open topic wheel');
-  handleBtn.innerHTML = `
-    <svg class="wheel-handle-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <polyline points="10 3 5 8 10 13"></polyline>
-    </svg>
-    <span class="wheel-handle-grip" aria-hidden="true"></span>
-  `;
-
-  overlayEl.append(wheelDock, handleBtn);
+  surface.append(housingSvg, wheelSvg, reticleSlot, pointerLine, hubReadout, labelsList, closeOrb, liveRegion);
+  overlayEl.append(surface, miniBtn);
 
   function computeMetrics() {
     if (window.innerWidth < DESKTOP_BREAKPOINT) {
-      ringRadius = 110;
-      labelRadius = 124;
+      outerR = Math.min(272, Math.max(256, window.innerWidth - 62));
+      wheelR = 92;
+      labelR = 105;
     } else {
-      ringRadius = 148;
-      labelRadius = 166;
+      outerR = 306;
+      wheelR = 118;
+      labelR = 132;
     }
-    const hitR = ringRadius + 16;
-    stage.style.width = `${hitR}px`;
-    stage.style.height = `${hitR * 2}px`;
-    stage.style.marginTop = `${-hitR}px`;
 
-    pointer.style.width = `${ringRadius + 14}px`;
+    surface.style.width = `${outerR}px`;
+    surface.style.height = `${outerR * 2}px`;
+    surface.style.marginTop = `${-outerR}px`;
+
+    reticleSlot.style.left = `${wheelR + 2}px`;
+    reticleSlot.style.width = `${outerR - wheelR - 14}px`;
+
+    pointerLine.style.left = `${wheelR - 10}px`;
+
+    drawHousingSvg();
     drawWheelSvg();
+    renderNow();
+  }
+
+  function drawHousingSvg() {
+    const h = outerR * 2;
+    housingSvg.innerHTML = '';
+    housingSvg.setAttribute('width', String(outerR));
+    housingSvg.setAttribute('height', String(h));
+    housingSvg.setAttribute('viewBox', `0 ${-outerR} ${outerR} ${h}`);
+
+    const defs = svgEl('defs');
+    const bgGrad = svgEl('radialGradient', { id: 'dialerBgGrad', cx: '0%', cy: '50%', r: '100%', fx: '0%', fy: '50%' });
+    bgGrad.append(
+      svgEl('stop', { offset: '0%', 'stop-color': 'var(--dial-disc-core)' }),
+      svgEl('stop', { offset: '42%', 'stop-color': 'var(--dial-disc-mid)' }),
+      svgEl('stop', { offset: '100%', 'stop-color': 'var(--dial-disc-edge)' })
+    );
+    defs.appendChild(bgGrad);
+    housingSvg.appendChild(defs);
+
+    // Semicircular machined housing (the dialer's own proper background — nothing outside it!)
+    housingSvg.appendChild(svgEl('path', {
+      d: `M 0 ${-outerR} A ${outerR} ${outerR} 0 0 1 0 ${outerR} Z`,
+      fill: 'url(#dialerBgGrad)',
+      stroke: 'var(--dial-rim-stroke)',
+      'stroke-width': 1.5,
+    }));
+
+    // Subtle track groove separating rotating wheel from upright label crescent
+    housingSvg.appendChild(svgEl('path', {
+      d: `M 0 ${-wheelR - 4} A ${wheelR + 4} ${wheelR + 4} 0 0 1 0 ${wheelR + 4}`,
+      fill: 'none',
+      stroke: 'var(--accent-border)',
+      'stroke-width': 1.2,
+      'stroke-opacity': 0.55,
+    }));
   }
 
   function drawWheelSvg() {
-    const rOuter = ringRadius;
-    const rPlate = rOuter - 15;
-    const rInner = rOuter - 48;
-    const rHub = rOuter - 82;
+    const rOuter = wheelR;
+    const rInner = wheelR - 36;
+    const rHub = Math.max(46, wheelR - 62);
     const size = (rOuter + 12) * 2;
 
     wheelSvg.innerHTML = '';
@@ -211,91 +250,93 @@ export function createTopicDial({
     wheelSvg.setAttribute('height', String(size));
     wheelSvg.setAttribute('viewBox', `${-rOuter - 12} ${-rOuter - 12} ${size} ${size}`);
     wheelSvg.style.left = `${-rOuter - 12}px`;
-    wheelSvg.style.top = `${-rOuter - 12}px`;
-    wheelSvg.style.transformOrigin = 'center center';
+    wheelSvg.style.top = `calc(50% - ${rOuter + 12}px)`;
 
-    // Hollow, ultra-clean transparent reticle rings (NO solid fill obscuring page behind!)
+    // Main rotating wheel disc
     wheelSvg.appendChild(svgEl('circle', {
       cx: 0, cy: 0, r: rOuter,
-      fill: 'var(--dial-ring-fill)',
-      stroke: 'var(--dial-rim-stroke)',
-      'stroke-width': 1.5,
-    }));
-
-    // Outer thin etched tick marks every 3°, major ticks at every 20° detent
-    for (let deg = 0; deg < 360; deg += 3) {
-      const isDetent = deg % stepDeg === 0;
-      const isMajor5 = deg % 5 === 0;
-      const rad = (deg * Math.PI) / 180;
-      const r1 = rOuter;
-      const r2 = isDetent ? rOuter - 13 : (isMajor5 ? rOuter - 7 : rOuter - 3.5);
-      wheelSvg.appendChild(svgEl('line', {
-        x1: (Math.cos(rad) * r1).toFixed(2),
-        y1: (Math.sin(rad) * r1).toFixed(2),
-        x2: (Math.cos(rad) * r2).toFixed(2),
-        y2: (Math.sin(rad) * r2).toFixed(2),
-        stroke: isDetent ? 'var(--accent)' : 'var(--dial-rim-stroke)',
-        'stroke-width': isDetent ? 2.1 : 0.85,
-        'stroke-opacity': isDetent ? 0.95 : 0.42,
-      }));
-    }
-
-    // Hollow concentric drafting circles
-    wheelSvg.appendChild(svgEl('circle', {
-      cx: 0, cy: 0, r: rPlate,
-      fill: 'none',
-      stroke: 'var(--dial-plate-stroke)',
-      'stroke-width': 1,
+      fill: 'var(--dial-rotor-fill)',
+      stroke: 'var(--steel-light)',
+      'stroke-width': 1.3,
     }));
     wheelSvg.appendChild(svgEl('circle', {
       cx: 0, cy: 0, r: rInner,
       fill: 'none',
-      stroke: 'var(--dial-plate-stroke)',
+      stroke: 'var(--border-strong)',
       'stroke-width': 0.9,
-      'stroke-dasharray': '3 4',
     }));
     wheelSvg.appendChild(svgEl('circle', {
       cx: 0, cy: 0, r: rHub,
-      fill: 'none',
-      stroke: 'var(--dial-plate-stroke)',
+      fill: 'var(--dial-disc-core)',
+      stroke: 'var(--steel-mid)',
       'stroke-width': 1,
     }));
 
-    // Topic detent spokes & live markers
-    for (let i = 0; i < count; i += 1) {
-      const deg = i * stepDeg;
+    // Bounded scale arc (strictly from topic 01 to topic N — NOT infinite!)
+    const startDeg = -9;
+    const endDeg = (count - 1) * STEP_DEG + 9;
+    for (let deg = 0; deg <= (count - 1) * STEP_DEG; deg += 3) {
+      const isDetent = deg % STEP_DEG === 0;
       const rad = (deg * Math.PI) / 180;
-      const dotR = rPlate - 15;
-      const implemented = Boolean(topics[i].implemented);
+      const r2 = isDetent ? rOuter - 11 : rOuter - 4;
+      wheelSvg.appendChild(svgEl('line', {
+        x1: (Math.cos(rad) * rOuter).toFixed(2),
+        y1: (Math.sin(rad) * rOuter).toFixed(2),
+        x2: (Math.cos(rad) * r2).toFixed(2),
+        y2: (Math.sin(rad) * r2).toFixed(2),
+        stroke: isDetent ? 'var(--accent)' : 'var(--steel-light)',
+        'stroke-width': isDetent ? 2 : 0.8,
+        'stroke-opacity': isDetent ? 0.95 : 0.4,
+      }));
+    }
 
+    // Topic detent spokes & dots
+    for (let i = 0; i < count; i += 1) {
+      const rad = (i * STEP_DEG * Math.PI) / 180;
+      const ready = Boolean(topics[i].implemented);
       wheelSvg.appendChild(svgEl('line', {
         x1: (Math.cos(rad) * (rInner + 2)).toFixed(2),
         y1: (Math.sin(rad) * (rInner + 2)).toFixed(2),
-        x2: (Math.cos(rad) * rPlate).toFixed(2),
-        y2: (Math.sin(rad) * rPlate).toFixed(2),
-        stroke: implemented ? 'var(--accent)' : 'var(--dial-plate-stroke)',
-        'stroke-width': implemented ? 1.7 : 0.9,
-        'stroke-opacity': implemented ? 0.95 : 0.7,
+        x2: (Math.cos(rad) * (rOuter - 12)).toFixed(2),
+        y2: (Math.sin(rad) * (rOuter - 12)).toFixed(2),
+        stroke: ready ? 'var(--accent)' : 'var(--border-strong)',
+        'stroke-width': ready ? 1.6 : 0.9,
       }));
-
       wheelSvg.appendChild(svgEl('circle', {
-        cx: (Math.cos(rad) * dotR).toFixed(2),
-        cy: (Math.sin(rad) * dotR).toFixed(2),
-        r: implemented ? 3.8 : 2.2,
-        fill: implemented ? 'var(--accent)' : 'var(--dial-rim-stroke)',
+        cx: (Math.cos(rad) * (rOuter - 19)).toFixed(2),
+        cy: (Math.sin(rad) * (rOuter - 19)).toFixed(2),
+        r: ready ? 3.5 : 2.1,
+        fill: ready ? 'var(--accent)' : 'var(--steel-light)',
       }));
     }
+
+    // Physical START and END stop pins showing the bounded range
+    [startDeg, endDeg].forEach((stopDeg) => {
+      const rad = (stopDeg * Math.PI) / 180;
+      wheelSvg.appendChild(svgEl('line', {
+        x1: (Math.cos(rad) * (rInner - 2)).toFixed(2),
+        y1: (Math.sin(rad) * (rInner - 2)).toFixed(2),
+        x2: (Math.cos(rad) * (rOuter - 1)).toFixed(2),
+        y2: (Math.sin(rad) * (rOuter - 1)).toFixed(2),
+        stroke: 'var(--bad)',
+        'stroke-width': 2.2,
+        'stroke-linecap': 'round',
+        'stroke-opacity': 0.8,
+      }));
+    });
   }
 
   function triggerPointerFlick(direction) {
-    if (getReducedMotion()) return;
-    pointerLine.classList.remove('flick-cw', 'flick-ccw');
-    void pointerLine.offsetWidth;
-    pointerLine.classList.add(direction >= 0 ? 'flick-cw' : 'flick-ccw');
-    clearTimeout(flickTimer);
-    flickTimer = window.setTimeout(() => {
-      pointerLine.classList.remove('flick-cw', 'flick-ccw');
-    }, 150);
+    if (getReducedMotion() || typeof pointerLine.animate !== 'function') return;
+    const kick = direction >= 0 ? 9 : -9;
+    pointerLine.animate(
+      [
+        { transform: 'rotate(0deg)' },
+        { transform: `rotate(${kick}deg)`, offset: 0.35 },
+        { transform: 'rotate(0deg)' },
+      ],
+      { duration: 125, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+    );
   }
 
   function triggerHapticTick() {
@@ -305,51 +346,58 @@ export function createTopicDial({
     if (!isCoarsePointer) return;
     const activated = hasUserGesture || Boolean(navigator.userActivation && navigator.userActivation.hasBeenActive);
     if (!activated) return;
-    try {
-      navigator.vibrate(10);
-    } catch {
-      // Ignore blocked vibration calls
-    }
+    try { navigator.vibrate(10); } catch {}
   }
 
   function getActiveIndexFromAngle(angle) {
-    return wrapIndex(Math.round(-angle / stepDeg), count);
+    return clamp(Math.round(-angle / STEP_DEG), 0, count - 1);
   }
 
-  function renderDialPosition() {
-    wheelSvg.style.transform = `rotate(${wheelAngleDeg.toFixed(2)}deg)`;
+  function renderNow() {
+    wheelSvg.style.transform = `translate3d(0,0,0) rotate(${wheelAngleDeg.toFixed(2)}deg)`;
 
     const activeIdx = getActiveIndexFromAngle(wheelAngleDeg);
-    hubCounter.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}`;
-    stage.setAttribute('aria-activedescendant', optionEls[activeIdx].id);
+    if (activeIdx !== lastRenderedActiveIdx) {
+      if (lastRenderedActiveIdx >= 0 && optionEls[lastRenderedActiveIdx]) {
+        optionEls[lastRenderedActiveIdx].classList.remove('is-active');
+        optionEls[lastRenderedActiveIdx].setAttribute('aria-selected', 'false');
+      }
+      optionEls[activeIdx].classList.add('is-active');
+      optionEls[activeIdx].setAttribute('aria-selected', 'true');
+      surface.setAttribute('aria-activedescendant', optionEls[activeIdx].id);
+      const numText = String(activeIdx + 1).padStart(2, '0');
+      hubCounter.textContent = `${numText} / ${String(count).padStart(2, '0')}`;
+      miniNumEl.textContent = numText;
+      lastRenderedActiveIdx = activeIdx;
+    }
 
+    // Position upright labels purely with GPU transform + opacity (constant box geometry!)
     for (let i = 0; i < count; i += 1) {
-      const worldDiff = normalizeDeg(wheelAngleDeg + i * stepDeg);
+      const worldDiff = wheelAngleDeg + i * STEP_DEG;
       const absDiff = Math.abs(worldDiff);
       const el = optionEls[i];
 
-      const isActive = i === activeIdx;
-      el.classList.toggle('is-active', isActive);
-      el.setAttribute('aria-selected', isActive ? 'true' : 'false');
-
-      if (absDiff > 72) {
-        el.style.visibility = 'hidden';
-        el.style.opacity = '0';
+      if (absDiff > 74) {
+        if (el.style.opacity !== '0') {
+          el.style.opacity = '0';
+          el.style.visibility = 'hidden';
+        }
         continue;
       }
 
       const rad = (worldDiff * Math.PI) / 180;
-      const x = Math.cos(rad) * labelRadius;
-      const y = Math.sin(rad) * labelRadius;
-      const opacity = isActive ? 1 : Math.max(0.22, 1 - (absDiff / 72) * 0.78);
-      const scale = isActive ? 1 : Math.max(0.88, 1 - (absDiff / 72) * 0.12);
+      const x = Math.cos(rad) * labelR;
+      const y = Math.sin(rad) * labelR;
+      const isActive = i === activeIdx;
+      const opacity = isActive ? 1 : Math.max(0.24, 1 - (absDiff / 74) * 0.76);
+      const scale = isActive ? 1.04 : Math.max(0.88, 1 - (absDiff / 74) * 0.12);
 
       el.style.visibility = 'visible';
       el.style.opacity = opacity.toFixed(3);
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translateY(-50%) scale(${scale.toFixed(3)})`;
     }
 
-    const detentStep = Math.round(wheelAngleDeg / stepDeg);
+    const detentStep = clamp(Math.round(wheelAngleDeg / STEP_DEG), -(count - 1), 0);
     if (detentStep !== lastDetentStep) {
       const dir = detentStep > lastDetentStep ? 1 : -1;
       lastDetentStep = detentStep;
@@ -358,10 +406,18 @@ export function createTopicDial({
     }
   }
 
+  function scheduleRender() {
+    if (renderRafId) return;
+    renderRafId = requestAnimationFrame(() => {
+      renderRafId = 0;
+      renderNow();
+    });
+  }
+
   function clearSettleTimer() {
     clearTimeout(settleTimer);
     settleTimer = 0;
-    pointer.classList.remove('is-settling');
+    reticleSlot.classList.remove('is-settling');
   }
 
   function scheduleLoadIfChanged(source) {
@@ -370,19 +426,20 @@ export function createTopicDial({
     pendingIndex = snappedIdx;
 
     if (snappedIdx === loadedIndex) {
-      hubStatus.textContent = 'Locked';
+      hubState.textContent = `1–${count}`;
       return;
     }
 
-    pointer.classList.add('is-settling');
-    hubStatus.textContent = 'Settling…';
+    reticleSlot.classList.add('is-settling');
+    hubState.textContent = 'Loading';
 
     settleTimer = window.setTimeout(() => {
-      pointer.classList.remove('is-settling');
+      reticleSlot.classList.remove('is-settling');
       loadedIndex = pendingIndex;
       const topic = topics[loadedIndex];
-      hubStatus.textContent = 'Locked';
-      liveRegion.textContent = `Loaded topic ${loadedIndex + 1} of ${count}: ${topic.title}, Lesson ${topic.lessons}`;
+      hubState.textContent = `1–${count}`;
+      miniBtn.setAttribute('aria-label', `Open ${chapterTitle} topic dialer (${String(loadedIndex + 1).padStart(2, '0')} of ${count})`);
+      liveRegion.textContent = `Topic ${loadedIndex + 1} of ${count}: ${topic.title}, Lesson ${topic.lessons}`;
       onSelect(topic, { index: loadedIndex, source });
 
       if (window.innerWidth < DESKTOP_BREAKPOINT) {
@@ -392,83 +449,89 @@ export function createTopicDial({
   }
 
   function cancelMotion() {
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
+    if (motionRafId) {
+      cancelAnimationFrame(motionRafId);
+      motionRafId = 0;
     }
   }
 
   function animateToAngle(targetDeg, source, durationMs = 190) {
     cancelMotion();
     clearSettleTimer();
+    const bounded = clamp(targetDeg, minAngle, maxAngle);
 
     if (getReducedMotion() || durationMs <= 0) {
-      wheelAngleDeg = targetDeg;
-      renderDialPosition();
+      wheelAngleDeg = bounded;
+      renderNow();
       scheduleLoadIfChanged(source);
       return;
     }
 
     const startDeg = wheelAngleDeg;
-    const delta = targetDeg - startDeg;
+    const delta = bounded - startDeg;
     const startTime = performance.now();
 
     function frame(now) {
       const t = Math.min(1, (now - startTime) / durationMs);
       const eased = 1 - Math.pow(1 - t, 3);
       wheelAngleDeg = startDeg + delta * eased;
-      renderDialPosition();
+      renderNow();
       if (t < 1) {
-        rafId = requestAnimationFrame(frame);
+        motionRafId = requestAnimationFrame(frame);
       } else {
-        rafId = 0;
-        wheelAngleDeg = targetDeg;
-        renderDialPosition();
+        motionRafId = 0;
+        wheelAngleDeg = bounded;
+        renderNow();
         scheduleLoadIfChanged(source);
       }
     }
-    rafId = requestAnimationFrame(frame);
+    motionRafId = requestAnimationFrame(frame);
   }
 
   function snapNearest(source) {
-    animateToAngle(Math.round(wheelAngleDeg / stepDeg) * stepDeg, source, 180);
+    const target = clamp(Math.round(wheelAngleDeg / STEP_DEG) * STEP_DEG, minAngle, maxAngle);
+    animateToAngle(target, source, 175);
   }
 
   function runInertiaThenSnap(initialVelDegPerMs, source) {
     cancelMotion();
-    if (getReducedMotion() || Math.abs(initialVelDegPerMs) < 0.08) {
+    if (getReducedMotion() || Math.abs(initialVelDegPerMs) < 0.08 || wheelAngleDeg > maxAngle || wheelAngleDeg < minAngle) {
       snapNearest(source);
       return;
     }
 
-    let vel = Math.max(-1.4, Math.min(1.4, initialVelDegPerMs));
+    let vel = clamp(initialVelDegPerMs, -1.2, 1.2);
     let lastTs = performance.now();
 
     function step(now) {
-      const dt = Math.min(40, now - lastTs);
+      const dt = Math.min(34, now - lastTs);
       lastTs = now;
-      wheelAngleDeg += vel * dt;
-      vel *= Math.pow(0.92, dt / 16.67);
-      renderDialPosition();
+      wheelAngleDeg = rubberBand(wheelAngleDeg + vel * dt, minAngle, maxAngle);
+      // Stronger damping near rubber-band ends
+      if (wheelAngleDeg > maxAngle || wheelAngleDeg < minAngle) vel *= 0.6;
+      else vel *= Math.pow(0.9, dt / 16.67);
+
+      renderNow();
       if (Math.abs(vel) > 0.045) {
-        rafId = requestAnimationFrame(step);
+        motionRafId = requestAnimationFrame(step);
       } else {
-        rafId = 0;
+        motionRafId = 0;
         snapNearest(source);
       }
     }
-    rafId = requestAnimationFrame(step);
+    motionRafId = requestAnimationFrame(step);
   }
 
   function getPointerAngleRad(clientX, clientY) {
-    const rect = stage.getBoundingClientRect();
-    const cx = rect.left;
-    const cy = rect.top + rect.height / 2;
-    return Math.atan2(clientY - cy, clientX - cx);
+    const rect = surface.getBoundingClientRect();
+    return Math.atan2(clientY - (rect.top + rect.height / 2), clientX - rect.left);
   }
 
-  function onStagePointerDown(e) {
+  function onSurfacePointerDown(e) {
+    if (e.target.closest('.dialer-close-btn')) return;
+    if (!isOpen) return;
     if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+
     hasUserGesture = true;
     cancelMotion();
     clearSettleTimer();
@@ -478,52 +541,49 @@ export function createTopicDial({
     activePointerId = e.pointerId;
     lastPointerRad = getPointerAngleRad(e.clientX, e.clientY);
     lastMoveTime = performance.now();
-    velocityDegPerMs = 0;
     velocitySamples = [];
-    hubStatus.textContent = 'Turning…';
 
-    try { stage.setPointerCapture(e.pointerId); } catch {}
+    try { surface.setPointerCapture(e.pointerId); } catch {}
   }
 
-  function onStagePointerMove(e) {
+  function onSurfacePointerMove(e) {
     if (!isDragging || e.pointerId !== activePointerId) return;
     e.preventDefault();
 
     const now = performance.now();
     const nextRad = getPointerAngleRad(e.clientX, e.clientY);
     const deltaDeg = (unwrapAngleDelta(lastPointerRad, nextRad) * 180) / Math.PI;
-    const dt = Math.max(1, now - lastMoveTime);
-
-    wheelAngleDeg += deltaDeg;
     lastPointerRad = nextRad;
     lastMoveTime = now;
 
+    // Update angle with soft rubber-band bounds
+    const rawTarget = clamp(wheelAngleDeg, minAngle - 24, maxAngle + 24) + deltaDeg;
+    wheelAngleDeg = rubberBand(rawTarget, minAngle, maxAngle);
+
     velocitySamples.push({ t: now, d: deltaDeg });
-    const cutoff = now - 85;
+    const cutoff = now - 80;
     while (velocitySamples.length && velocitySamples[0].t < cutoff) velocitySamples.shift();
 
-    renderDialPosition();
-    if (dt > 0) velocityDegPerMs = deltaDeg / dt;
+    scheduleRender();
   }
 
   function finishDrag(e) {
     if (!isDragging || e.pointerId !== activePointerId) return;
     isDragging = false;
     activePointerId = null;
-    try { stage.releasePointerCapture(e.pointerId); } catch {}
+    try { surface.releasePointerCapture(e.pointerId); } catch {}
 
     let avgVel = 0;
     if (velocitySamples.length >= 2) {
       const totalD = velocitySamples.reduce((s, item) => s + item.d, 0);
       const span = Math.max(16, velocitySamples[velocitySamples.length - 1].t - velocitySamples[0].t);
       avgVel = totalD / span;
-    } else {
-      avgVel = velocityDegPerMs * 0.4;
     }
     runInertiaThenSnap(avgVel, 'drag');
   }
 
-  function onStageWheel(e) {
+  function onSurfaceWheel(e) {
+    if (!isOpen) return;
     e.preventDefault();
     e.stopPropagation();
 
@@ -533,167 +593,130 @@ export function createTopicDial({
 
     const modeScale = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? 120 : 1);
     const rawDelta = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * modeScale;
-    wheelAngleDeg += Math.max(-36, Math.min(36, -rawDelta * 0.22));
-    hubStatus.textContent = 'Turning…';
-    renderDialPosition();
+    const step = clamp(-rawDelta * 0.2, -30, 30);
+    wheelAngleDeg = rubberBand(wheelAngleDeg + step, minAngle, maxAngle);
+    scheduleRender();
 
     wheelSnapTimer = window.setTimeout(() => snapNearest('wheel'), WHEEL_IDLE_SNAP_MS);
   }
 
-  function onStageKeyDown(e) {
+  function onSurfaceKeyDown(e) {
     hasUserGesture = true;
-    const baseStep = Math.round(wheelAngleDeg / stepDeg);
+    const curStep = clamp(Math.round(wheelAngleDeg / STEP_DEG), -(count - 1), 0);
     let nextStep = null;
 
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') nextStep = baseStep - 1;
-    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') nextStep = baseStep + 1;
-    else if (e.key === 'PageDown') nextStep = baseStep - 3;
-    else if (e.key === 'PageUp') nextStep = baseStep + 3;
-    else if (e.key === 'Home') nextStep = baseStep + getActiveIndexFromAngle(wheelAngleDeg);
-    else if (e.key === 'End') nextStep = baseStep - (count - 1 - getActiveIndexFromAngle(wheelAngleDeg));
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') nextStep = Math.max(-(count - 1), curStep - 1);
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') nextStep = Math.min(0, curStep + 1);
+    else if (e.key === 'PageDown') nextStep = Math.max(-(count - 1), curStep - 3);
+    else if (e.key === 'PageUp') nextStep = Math.min(0, curStep + 3);
+    else if (e.key === 'Home') nextStep = 0;
+    else if (e.key === 'End') nextStep = -(count - 1);
     else if (e.key === 'Escape' && isOpen) {
       e.preventDefault();
       setOpen(false);
-      handleBtn.focus();
+      miniBtn.focus();
       return;
     }
 
     if (nextStep !== null) {
       e.preventDefault();
-      animateToAngle(nextStep * stepDeg, 'keyboard', 140);
+      animateToAngle(nextStep * STEP_DEG, 'keyboard', 140);
     }
   }
 
   function setOpen(nextOpen) {
-    isOpen = Boolean(nextOpen);
-    wheelDock.classList.toggle('is-retracted', !isOpen);
-    wheelDock.style.transform = '';
-    wheelDock.classList.remove('is-handle-dragging');
-    handleBtn.classList.toggle('is-open', isOpen);
-    handleBtn.style.left = '';
-    handleBtn.setAttribute('aria-expanded', String(isOpen));
-    handleBtn.setAttribute('aria-label', isOpen ? 'Retract topic wheel' : 'Open topic wheel');
+    const target = Boolean(nextOpen);
+    if (isOpen === target) return;
+    isOpen = target;
+    if (isOpen) openedAtMs = performance.now();
+
     overlayEl.classList.toggle('is-open', isOpen);
-    document.body.classList.toggle('wheel-open', isOpen);
+    miniBtn.setAttribute('aria-expanded', String(isOpen));
+    surface.setAttribute('aria-hidden', String(!isOpen));
+
+    if (isOpen) {
+      window.setTimeout(() => {
+        if (isOpen) surface.focus({ preventScroll: true });
+      }, 60);
+    }
   }
 
-  function onHandlePointerDown(e) {
+  function autoCloseFromPageInteract() {
+    if (!isOpen) return;
+    // Brief cooldown so the tap opening the mini half-circle never immediately re-closes it
+    if (performance.now() - openedAtMs < 240) return;
+    setOpen(false);
+  }
+
+  function onMiniClick() {
     hasUserGesture = true;
-    handleDrag = {
-      pointerId: e.pointerId,
-      startX: e.clientX,
-      startOpen: isOpen,
-      moved: false,
-      width: ringRadius + 16,
-    };
-    try { handleBtn.setPointerCapture(e.pointerId); } catch {}
+    setOpen(true);
   }
 
-  function onHandlePointerMove(e) {
-    if (!handleDrag || e.pointerId !== handleDrag.pointerId) return;
-    const dx = e.clientX - handleDrag.startX;
-    if (Math.abs(dx) > 6) {
-      handleDrag.moved = true;
-      wheelDock.classList.add('is-handle-dragging');
-    }
-    if (!handleDrag.moved) return;
-
-    const base = handleDrag.startOpen ? 0 : -handleDrag.width;
-    const clamped = Math.max(-handleDrag.width, Math.min(0, base + dx));
-    wheelDock.style.transform = `translate3d(${clamped.toFixed(1)}px, 0, 0)`;
+  function onCloseClick(e) {
+    e.stopPropagation();
+    hasUserGesture = true;
+    setOpen(false);
+    miniBtn.focus();
   }
 
-  function onHandlePointerUp(e) {
-    if (!handleDrag || e.pointerId !== handleDrag.pointerId) return;
-    const drag = handleDrag;
-    handleDrag = null;
-    try { handleBtn.releasePointerCapture(e.pointerId); } catch {}
-
-    if (!drag.moved) {
-      setOpen(!drag.startOpen);
-      return;
-    }
-    const dx = e.clientX - drag.startX;
-    setOpen(drag.startOpen ? dx > -40 : dx > 40);
-  }
-
-  function onHandleClick(e) {
-    if (e.detail === 0) {
-      hasUserGesture = true;
-      setOpen(!isOpen);
-    }
+  // Close when clicking/tapping anywhere in parent document outside the dialer
+  function onDocPointerDown(e) {
+    if (!isOpen) return;
+    if (overlayEl.contains(e.target)) return;
+    autoCloseFromPageInteract();
   }
 
   function onResize() {
     computeMetrics();
-    renderDialPosition();
   }
 
   function syncTopicId(topicId) {
     const targetIdx = topics.findIndex((t) => t.id === topicId);
-    if (targetIdx === -1) return;
-
+    if (targetIdx < 0) return;
     loadedIndex = targetIdx;
     pendingIndex = targetIdx;
-
-    const currentIdx = getActiveIndexFromAngle(wheelAngleDeg);
-    if (currentIdx === targetIdx) {
-      hubStatus.textContent = 'Locked';
-      return;
-    }
-
-    let diffIdx = targetIdx - currentIdx;
-    if (diffIdx > count / 2) diffIdx -= count;
-    if (diffIdx < -count / 2) diffIdx += count;
-
-    const targetAngle = (Math.round(wheelAngleDeg / stepDeg) - diffIdx) * stepDeg;
     cancelMotion();
     clearSettleTimer();
-    wheelAngleDeg = targetAngle;
-    lastDetentStep = Math.round(targetAngle / stepDeg);
-    hubStatus.textContent = 'Locked';
-    renderDialPosition();
+    wheelAngleDeg = -targetIdx * STEP_DEG;
+    lastDetentStep = -targetIdx;
+    miniBtn.setAttribute('aria-label', `Open ${chapterTitle} topic dialer (${String(loadedIndex + 1).padStart(2, '0')} of ${count})`);
+    hubState.textContent = `1–${count}`;
+    renderNow();
   }
 
-  stage.addEventListener('pointerdown', onStagePointerDown);
-  stage.addEventListener('pointermove', onStagePointerMove);
-  stage.addEventListener('pointerup', finishDrag);
-  stage.addEventListener('pointercancel', finishDrag);
-  stage.addEventListener('wheel', onStageWheel, { passive: false });
-  stage.addEventListener('keydown', onStageKeyDown);
+  surface.addEventListener('pointerdown', onSurfacePointerDown);
+  surface.addEventListener('pointermove', onSurfacePointerMove);
+  surface.addEventListener('pointerup', finishDrag);
+  surface.addEventListener('pointercancel', finishDrag);
+  surface.addEventListener('wheel', onSurfaceWheel, { passive: false });
+  surface.addEventListener('keydown', onSurfaceKeyDown);
 
-  handleBtn.addEventListener('pointerdown', onHandlePointerDown);
-  handleBtn.addEventListener('pointermove', onHandlePointerMove);
-  handleBtn.addEventListener('pointerup', onHandlePointerUp);
-  handleBtn.addEventListener('pointercancel', onHandlePointerUp);
-  handleBtn.addEventListener('click', onHandleClick);
+  miniBtn.addEventListener('click', onMiniClick);
+  closeOrb.addEventListener('click', onCloseClick);
+  document.addEventListener('pointerdown', onDocPointerDown);
   window.addEventListener('resize', onResize);
 
   computeMetrics();
-  setOpen(isOpen);
-  hubStatus.textContent = 'Locked';
-  renderDialPosition();
 
   function destroy() {
     cancelMotion();
+    if (renderRafId) cancelAnimationFrame(renderRafId);
     clearSettleTimer();
     clearTimeout(wheelSnapTimer);
-    clearTimeout(flickTimer);
-    stage.removeEventListener('pointerdown', onStagePointerDown);
-    stage.removeEventListener('pointermove', onStagePointerMove);
-    stage.removeEventListener('pointerup', finishDrag);
-    stage.removeEventListener('pointercancel', finishDrag);
-    stage.removeEventListener('wheel', onStageWheel);
-    stage.removeEventListener('keydown', onStageKeyDown);
-    handleBtn.removeEventListener('pointerdown', onHandlePointerDown);
-    handleBtn.removeEventListener('pointermove', onHandlePointerMove);
-    handleBtn.removeEventListener('pointerup', onHandlePointerUp);
-    handleBtn.removeEventListener('pointercancel', onHandlePointerUp);
-    handleBtn.removeEventListener('click', onHandleClick);
+    surface.removeEventListener('pointerdown', onSurfacePointerDown);
+    surface.removeEventListener('pointermove', onSurfacePointerMove);
+    surface.removeEventListener('pointerup', finishDrag);
+    surface.removeEventListener('pointercancel', finishDrag);
+    surface.removeEventListener('wheel', onSurfaceWheel);
+    surface.removeEventListener('keydown', onSurfaceKeyDown);
+    miniBtn.removeEventListener('click', onMiniClick);
+    closeOrb.removeEventListener('click', onCloseClick);
+    document.removeEventListener('pointerdown', onDocPointerDown);
     window.removeEventListener('resize', onResize);
-    document.body.classList.remove('wheel-open');
+    overlayEl.classList.remove('is-open');
     overlayEl.innerHTML = '';
   }
 
-  return { syncTopicId, setOpen, destroy };
+  return { syncTopicId, setOpen, autoCloseFromPageInteract, destroy };
 }

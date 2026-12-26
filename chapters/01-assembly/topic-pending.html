@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 01 Topic | Fitter Trade Theory</title>
+  <script>
+    try {
+      const t = localStorage.getItem('fitter-theme-v1') || 'dark';
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    } catch {}
+    if (window.self !== window.top || new URLSearchParams(window.location.search).has('embed')) {
+      document.documentElement.classList.add('is-embedded');
+    }
+  </script>
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+</head>
+<body class="topic-page-body">
+  <header class="topbar standalone-bar">
+    <div class="topbar-left">
+      <a href="../../index.html#/01-assembly" class="icon-btn">← Assembly Dialer</a>
+      <span class="chapter-pill">Queued</span>
+    </div>
+  </header>
+
+  <main class="topic-page-main">
+    <div class="topic-container" id="pending-root"></div>
+  </main>
+
+  <script type="module">
+    import { CHAPTER_MANIFEST } from './manifest.js';
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const topicId = params.get('topic') || CHAPTER_MANIFEST.defaultTopic;
+    const idx = Math.max(0, CHAPTER_MANIFEST.topics.findIndex((t) => t.id === topicId));
+    const topic = CHAPTER_MANIFEST.topics[idx];
+    document.title = `${topic.title} (${topic.lessons}) · Assembly – 1`;
+
+    window.addEventListener('message', (e) => {
+      if (e.origin !== window.location.origin || !e.data) return;
+      if (e.data.type === 'fitter:theme') setTheme(e.data.theme);
+    });
+
+    // Notify parent shell when user interacts with this page so open dialer auto-collapses
+    let lastWheelPing = 0;
+    function notifyInteract() {
+      if (window.self !== window.top) {
+        window.parent.postMessage({ type: 'fitter:page-interact' }, window.location.origin);
+      }
+    }
+    window.addEventListener('pointerdown', notifyInteract, { passive: true });
+    window.addEventListener('touchstart', notifyInteract, { passive: true });
+    window.addEventListener('focusin', notifyInteract);
+    window.addEventListener('wheel', () => {
+      const now = Date.now();
+      if (now - lastWheelPing > 180) {
+        lastWheelPing = now;
+        notifyInteract();
+      }
+    }, { passive: true });
+
+    const legacyHref = topic.legacyAnchor
+      ? `../../${CHAPTER_MANIFEST.legacyPage}#${topic.legacyAnchor}`
+      : `../../${CHAPTER_MANIFEST.legacyPage}`;
+
+    const root = document.getElementById('pending-root');
+    root.innerHTML = `
+      <header class="topic-header">
+        <div class="topic-meta-row">
+          <span class="lesson-chip">Lesson ${escapeHtml(topic.lessons)}</span>
+          <span class="topic-meta-text">Module ${CHAPTER_MANIFEST.number} · Topic ${String(idx + 1).padStart(2, '0')} of ${CHAPTER_MANIFEST.topics.length} · ${escapeHtml(topic.phase)}</span>
+        </div>
+        <h1 class="topic-title">${escapeHtml(topic.title)}</h1>
+        <p class="topic-lead">Standalone animated HTML file (<code>${escapeHtml(topic.page)}</code>) will be authored from the full NIMI 2022 syllabus PDF — including all diagrams, tables, examples, and values.</p>
+      </header>
+
+      <section class="placeholder-sheet" aria-label="Queued topic overview">
+        <span class="placeholder-badge">${escapeHtml(topic.phase.toUpperCase())} · UPCOMING</span>
+        <h2>Full PDF-to-interactive build queued in sequence</h2>
+        <p>Work proceeds strictly from <strong>Topic 01 · Screws and fasteners</strong> through <strong>Topic 18 · Protective coatings</strong>, one topic per phase, transferring every picture, chart, table, and example into fluid motion-based interactive visuals (no Q&amp;A quizzes for now).</p>
+        <ul class="placeholder-list">
+          <li><strong>Planned interactive build:</strong> ${escapeHtml(topic.interaction)}</li>
+          <li><strong>Dedicated file:</strong> <code>${escapeHtml(topic.page)}</code></li>
+          <li><strong>Existing prototype:</strong> Topic <strong>09 · Sine bar</strong> (<code>09-sine-bar.html</code>) was built early and remains viewable as a preview.</li>
+        </ul>
+        <div class="placeholder-actions">
+          <button type="button" class="action-btn" id="jump-sine-bar">Preview 09 · Sine bar</button>
+          <a class="action-btn is-secondary" href="${legacyHref}" target="_top">Open legacy Module 01 page</a>
+        </div>
+      </section>
+    `;
+
+    document.getElementById('jump-sine-bar').addEventListener('click', () => {
+      if (window.self !== window.top) {
+        window.parent.postMessage({ type: 'fitter:navigate', chapter: CHAPTER_MANIFEST.id, topic: '09-sine-bar' }, window.location.origin);
+      } else {
+        window.location.href = '09-sine-bar.html';
+      }
+    });
+
+    if (window.self !== window.top) {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        window.parent.postMessage({ type: 'fitter:topic-ready', id: topic.id }, window.location.origin);
+      }));
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>

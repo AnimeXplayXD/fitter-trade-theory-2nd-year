@@ -1,124 +1,108 @@
-# Implementation Plan: Fitter Trade Theory (2nd Year) Learning Site
+# Implementation Plan: Fitter Trade Theory (2nd Year) Interactive Learning Site
 
-## 1. Brief
+## 1. Philosophy & Core Directives
 - **Repo:** https://github.com/AnimeXplayXD/fitter-trade-theory-2nd-year (deployed on GitHub Pages directly from **`main`**)
-- **Git workflow:** Commit and push all updates directly to **`main`**. Do not create side branches.
-- **Users:** ITI Fitter trainees, many likely on phones
-- **Goal:** turn text pages into an interactive, animated, accessible study site
-- **Scope now:** interactive 8-module home menu with expanding transition, completely background-transparent floating rotary wheel overlay, separate standalone HTML file per animated topic connected via `index.html`, and Module 1 (Assembly – 1) Sine bar topic
-- **Source of truth:** `Fitter - 2nd Year - TT (2022) (1).pdf` (*Fitter 2nd Year Trade Theory, NSQF Level 4, revised 2022*, NIMI), already present in the repository root. Use it as the factual source for all topics and verify the flagged source errors below before publishing values. Write explanations in original words and draw original SVGs.
+- **Git workflow:** Commit and push every update directly to **`main`**. Never create side branches.
+- **Users:** ITI Fitter trainees, primarily on mobile phones as well as desktop browsers.
+- **Mission:** Completely transform the official NIMI textbook PDF (`Fitter - 2nd Year - TT (2022) (1).pdf`, located in the repo root) into a fluid, motion-based interactive web experience.
+- **Zero content loss:** Every topic must transfer **everything** present in the PDF for that lesson—all facts, objectives, definitions, pictures/diagrams, charts, tables, numerical examples, practice assignments, notes, and safety precautions. Extra related explanation is welcome; cutting or omitting source content is not. Content may be reorganized for clearer learning, and static textbook images should be replaced with interactive SVG animations and high-quality 3D-modeled/shaded visuals wherever appropriate.
+- **No Q&A / quizzes per topic for now:** Individual topic HTML files do **not** include self-check quizzes or question-answer blocks at this stage.
+- **Source verification:** Verify numerical values and tables carefully against engineering standards (flagging obvious printing errors in the PDF rather than blindly copying them).
 
-## 2. Current state
-- Legacy pages `module1_assembly.html`–`module8_erection.html` remain in place and reachable so no existing links break.
-- `index.html` is the main app shell connecting the 8-module home menu, expanding chapter transition, transparent overlay topic wheel, and individual topic `.html` pages.
-- `Fitter - 2nd Year - TT (2022) (1).pdf` is stored at the repo root for syllabus verification.
+## 2. Experience & Navigation Rules
+1. **Home page (`index.html`, `#/`):** Visually appealing, interactive menu of all 8 modules in syllabus order with lesson ranges. Every module card includes a custom engineering SVG mechanism that reacts to hover, focus, or tap. Unfinished modules (02–08) are marked **Coming soon** while keeping their legacy `module*.html` pages directly reachable.
+2. **Card-to-chapter expansion:** Clicking a module card smoothly expands it across the screen into the chapter view (respecting `prefers-reduced-motion`). **`← Modules`** returns to the menu.
+3. **Full-width symmetric topic canvas:** Topic pages span cleanly edge-to-edge with symmetric left and right padding—**no** reserved vertical gutter, **no** straight vertical cutoff line, and **no** side margin stolen by the dialer.
+4. **Fluid, zero-shutter topic switching:** Each animated topic is its own standalone `.html` file, connected through `index.html` using a **warm LRU `<iframe>` pool** (preloading adjacent topics in the background) and GPU-composited opacity crossfading. Switching from Topic 1 → Topic 2 must show **zero flicker, blank flash, shutter, or pause**.
 
-## 3. Experience
-1. **Home (`index.html`, `#/`):** interactive, visually appealing menu of all 8 modules in syllabus order with lesson ranges. Every module card features an animated engineering SVG mechanism that reacts to hover, focus, or tap. Unfinished modules (2–8) show a **Coming soon** badge while keeping their legacy pages directly reachable.
-2. **Transition:** clicking a module card expands that card smoothly across the screen into the chapter view (respecting `prefers-reduced-motion`). **Back** returns to the module menu.
-3. **Chapter view:** the selected topic's standalone `.html` file fills the full viewport inside a connected `<iframe>` host. A **completely background-transparent rotary wheel** floats as an overlay on the left edge, listing that chapter's topics in syllabus order from **first to last** (`01` → last).
-4. **Topic page (separate `.html` file):** interactive visual first, then black dot-grid handwritten calculation panel (where math applies), short exam notes, key values table, and an accessible quiz. Works both embedded in `index.html` and opened directly.
+### Bounded Morphing Half-Circle Dialer
+- **Finite, module-sized range (NOT infinite):** Bounded strictly from Topic `01` to Topic `N` with uniform angular spacing (`18°` per step for Module 01's 18 topics), rubber-band resistance at both ends, and visible start/end stop pins.
+- **First topic selected by default:** Opening any module always starts on Topic `01` (first to last).
+- **No full-screen background / no dim / no blur:** Opening the dialer never darkens, blurs, or puts a backdrop curtain over the page behind it.
+- **Proper dialer background:** The **dialer half-circle itself** carries its own sleek machined radial disc background and contoured semicircular label track.
+- **Miniature half-circle morph animation (NO rectangular arrow button):** When closed, a compact miniature half-circle nub sits flush on the left edge showing the current topic number. Tapping it fluidly expands (`scale` morph from `0% 50%`) into the full half-circle dialer and shrinks cleanly back down when minimized.
+- **Auto-collapse on main screen interaction:** Touching, clicking, scrolling, or focusing anywhere on the main page (including inside the embedded topic HTML iframe) automatically collapses the dialer back to its miniature half-circle.
+- **Zero-glitch rendering:** All rotation and label positioning run on `requestAnimationFrame`-coalesced GPU `transform`/`opacity` updates with constant label box geometry, WAAPI pointer flick (no forced layout reflow), and guarded ARIA attribute updates.
+- **Interaction & haptic feedback:** Drag (touch/mouse) with light inertia, mouse wheel (only over the dialer surface), and Arrow keys (`role="listbox"`, `aria-activedescendant`, live region announcements). **No click-to-select on labels.** Waits ~250 ms after settling before switching topics. **Mobile-only haptic vibration** (`navigator.vibrate(10)` gated on coarse pointer + active user gesture; unsupported on iOS Safari). **No sound, no Web Audio click, and no sound toggle.** Desktop stays without vibration.
 
-### Transparent overlay rotary topic wheel
-- Holds the **topics of the open chapter** in order from first to last (`01` → `18` for Module 1).
-- **Completely background transparent overlay:** no solid rectangular sidebar box, no opaque backing rectangle, and no page-shifting side margin. The wheel and upright floating labels sit directly over the open screen using crisp hollow reticle geometry and subtle text halo contrast so both dark and light themes stay readable. Empty areas pass clicks and scrolling straight through to the topic page.
-- Large circular dial on the left edge with only its right half visible. Retractable by dragging or tapping its floating handle tab, and reachable by keyboard.
-- Fixed pointer (straight horizontal line at 3 o'clock) marks the active selection.
-- Rotates by dragging on touch/mouse, mouse wheel (only over the wheel hit zone, so the topic page scrolls normally), and Arrow keys.
-- **No click or button selects a topic.** When the dial settles, it snaps to the nearest detent and loads that topic's `.html` file after a ~250 ms delay so passing topics do not load.
-- Endless rotation; with 18 topics, detents are 20° apart. Labels stay upright.
-- Every detent gives a tick: a small visual pointer flick and **mobile-only haptic vibration** (`navigator.vibrate(10)` gated on coarse pointer + active user gesture; unsupported on iOS Safari). **No sound, no Web Audio click, and no sound toggle.** Desktop devices stay without vibration.
-- Listbox ARIA semantics (`role="listbox"`, `aria-activedescendant`, live announcements) and a visible focus ring.
-- On phones (`< 960 px`), starts retracted and automatically retracts after a newly selected topic loads.
-
-## 4. Technical approach
-- Static HTML, CSS, and vanilla ES modules with no build step, deployed straight from `main` to GitHub Pages.
-- SVG for diagrams and animated mechanism icons.
-- **Separate HTML file per animated topic**, connected through `index.html` via an embedded full-viewport `<iframe>` (with `postMessage` theme sync and direct standalone fallback header).
-- Hash routes: `#/` (8-module home menu), `#/assembly` (Module 1 starting at Topic 01), `#/assembly/sine-bar` (deep-link to a specific topic). Keep all legacy `module*.html` URLs working.
+## 3. Repository Folder Tree Organization
+Every module (chapter) gets its own numbered folder under `chapters/`. Every individual animated topic HTML file lives directly inside its module folder in syllabus order:
 
 ```
-index.html                              (8-module home menu + transition + transparent wheel overlay + iframe host)
+index.html                              (8-module home menu, expand transition, dialer, warm iframe pool)
+Fitter - 2nd Year - TT (2022) (1).pdf   (complete NIMI 2022 syllabus PDF — factual source of truth)
+README.md                               (project overview, folder structure, roadmap)
+IMPLEMENTATION_PLAN.md                  (this plan & architectural rules)
 css/
-  tokens.css                            (dark drafting + light vellum tokens + always-black dot-grid calc tokens)
-  layout.css                            (home cards, mechanisms, expand transition, transparent wheel, topic styles)
+  tokens.css                            (dark drafting, light vellum, dialer disc, black dot-grid tokens)
+  layout.css                            (home cards, morphing dialer, zero-shutter pool, topic layout)
 js/
-  router.js                             (hash router for #/, #/<chapter>, #/<chapter>/<topic>)
-  app.js                                (home menu, expand transition, dial-to-iframe bridge, theme sync)
-  dial.js                               (transparent overlay rotary wheel, mobile-only haptic ticks)
+  router.js                             (hash router: #/, #/01-assembly, #/01-assembly/<topic-id>)
+  app.js                                (home menu, expand transition, warm iframe pool, theme sync)
+  dial.js                               (bounded zero-glitch morphing half-circle dialer)
   handwriter.js                         (reusable single-line SVG stroke handwriting engine)
-  quiz.js                               (keyboard-accessible fieldset quiz renderer)
-chapters/assembly/
-  manifest.js                           (18 topics in syllabus order, lesson ranges, HTML paths, legacy anchors)
-  topic-pending.html                    (shared view for Module 1 topics queued for Phase 3)
-  topics/
-    sine-bar.html                       (standalone HTML topic with interactive SVG, M112 stack, DTI, calc, notes, quiz)
-    <next-topic>.html                   (one standalone HTML file per animated topic in Phase 3)
+  quiz.js                               (kept in repo, currently unused — quizzes removed per directive)
+chapters/
+  01-assembly/
+    manifest.js                         (18 ordered topics, metadata, HTML paths, legacy anchors)
+    topic-pending.html                  (shared placeholder for topics not yet built)
+    01-screws-and-fasteners.html        (Phase 1 — next to build)
+    02-screwdrivers-spanners-power-tools.html (Phase 2)
+    ...
+    09-sine-bar.html                    (early prototype; quiz removed, kept for preview until Phase 9 polish)
+    ...
+    18-protective-coatings.html         (Phase 18)
+  02-gauges/                            (planned after Module 01)
+  03-pipes-and-fittings/                (planned after Module 02)
+  04-drill-jig/                         (planned after Module 03)
+  05-repairing-technique/               (planned after Module 04)
+  06-hydraulics-and-pneumatics/         (planned after Module 05)
+  07-preventive-maintenance/            (planned after Module 06)
+  08-erection-and-testing/              (planned after Module 07)
+module1_assembly.html ... module8_erection.html   (legacy pages preserved intact)
 ```
 
-Each animated topic HTML page imports shared `css/tokens.css`, `css/layout.css`, `js/handwriter.js`, and `js/quiz.js`, renders cleanly both standalone and embedded (`?embed=1` or `window.self !== window.top`), and listens for theme sync messages from `index.html`.
+## 4. Visual, 3D & Calculation Rules
+- **Look:** Workshop engineering drawing — dark drafting surface, machined steel-grey parts, single amber accent, plus a light drafting-vellum theme toggle.
+- **High-quality 3D & interactive media:** Transfer every textbook picture into an interactive motion visual or high-quality 3D-modeled/rendered asset (keeping labels, parts, units, and proportions accurate).
+- **Calculation panels (every chapter):**
+  - Background: **solid black (`#000000`)** with faint white dots in a centred symmetrical `24 px` grid (`radial-gradient`). Stays black in light theme too.
+  - Handwriting: single-line vector SVG paths drawn stroke-by-stroke via `stroke-dashoffset` (`js/handwriter.js`), subtle human speed/baseline/spacing variance, pause before the boxed/underlined result, Play/Pause, Replay, Speed (`0.75×`–`2×`), Show all, instant finished state under `prefers-reduced-motion`, and MathML/text screen-reader mirror.
+- **Test values for calculators:**
+  - Sine bar, 200 mm at 25°: **84.52 mm**.
+  - Slip stack 44.8725 mm (M112): **1.0005 + 1.002 + 1.37 + 16.5 + 25**.
+  - Property class 5.8: tensile **500 N/mm²**, yield **400 N/mm²**.
+- **Known PDF printing errors to verify (do not copy blindly):**
+  - Torque table lists M4 as 270 Nm (likely 2.70 Nm).
+  - Tempering defined below 400 °C while table goes to 450–700 °C (toughening).
+  - Hardening temperature appears as both 30–50 °C and 30–60 °C above critical.
+  - Enamel baking temperature listed at 80–100 °C (far too low for glass-based enamel).
 
-## 5. Visual and motion rules
-- Workshop engineering drawing look: dark drafting surface, steel-grey machined parts, and one amber accent, plus a light drafting-vellum theme toggle.
-- Every topic has a moving, operable visual. Play a short demo on open, then respond to user input. Avoid unrelated looping motion behind text.
-- Respect `prefers-reduced-motion`: show step-by-step controls / finished calculations with the same information.
-- Every control works by touch and keyboard. Never rely on colour alone; include text descriptions and MathML mirrors.
-- Label parts and units. Keep geometry and relationships mathematically accurate.
+## 5. Topic-by-Topic Phase Plan — Module 01: Assembly – 1
+From now on, **every phase builds ONE single topic in strict order from Topic 01 to Topic 18** (no skipping ahead).
 
-## 6. Module 1 topics (18 dial positions, ordered first to last)
+> Note: `09-sine-bar.html` was created earlier out of order. It is preserved inside `chapters/01-assembly/` (with its quiz removed) as a preview; full PDF-complete build order begins cleanly at **Phase 1: Topic 01 — Screws and fasteners**.
 
-| # | Lesson | Topic | HTML file | Interaction | Must teach |
-|---|---|---|---|---|---|
-| 01 | 2.1.115 | Screws and fasteners | `screws-fasteners.html` | Drive a screw and see clamping | Machine, cap, set, self-tapping and stud types; set-screw points; engagement >= 1.5 × d; property classes |
-| 02 | 2.1.116–118 | Screwdrivers, spanners, power tools | `screwdrivers-spanners.html` | Match tool; pull torque wrench | Tool types and sizes, T = F × d, care |
-| 03 | 2.1.119 | Locking devices | `locking-devices.html` | Vibrate joints with/without locks | Lock, sawn, self-locking, slotted, castle and grooved nuts; plates and washers |
-| 04 | 2.1.120 | Keys and splines | `keys-splines.html` | Insert a key and drive a hub | Types, proportions, 1:100 taper, key puller |
-| 05 | 2.1.121–122 | Special files | `special-files.html` | Choose a file for a shape | Each special file and its use |
-| 06 | 2.1.123 | Templates and gauges | `templates-gauges.html` | Overlay and measure | Template, screw pitch, radius, feeler and hole gauges |
-| 07 | 2.1.124 | Slip gauges | `slip-gauges.html` | Wring a stack to target size | Grades 00, 0, I, II; M112, M103, M46 sets; care |
-| 08 | 2.1.125 | Slip gauge applications | `slip-gauge-apps.html` | Assemble accessories | Internal and external sizes, height, scribing, hole centres |
-| 09 | 2.1.126 | Sine bar | **`sine-bar.html` (ready)** | Change stack and watch angle; sweep DTI | sin θ = h / L; 45° limit; dial indicator check |
-| 10 | 2.1.127 | Specification and quality | `specification-quality.html` | Accept or reject parts | Procedure and listed ISO standards |
-| 11 | 2.1.128 | Lapping | `lapping.html` | Charge a lap and move work | Lap materials, abrasives, vehicles, wet and dry |
-| 12 | 2.1.129 | Surface finish | `surface-finish.html` | Morph a profile and read Ra | Roughness, waviness, N1–N12, instruments |
-| 13 | 2.1.130 | Honing | `honing.html` | Rotate and stroke cross-hatch | Stones, stroking methods, cutting fluid |
-| 14 | 2.1.131 | Frosting | `frosting.html` | Scrape a pattern | Purpose (oil retention) and steps |
-| 15 | 2.1.132–133 | Heat treatment | `heat-treatment.html` | Heat, soak and cool steel | Structures; hardening, tempering colours, annealing, normalising |
-| 16 | 2.1.134–135 | Surface hardening | `surface-hardening.html` | Watch carbon penetrate | Pack, liquid and gas carburising; case-hardening stages |
-| 17 | 2.1.136 | Tapers, keys, cotters | `tapers-cotters.html` | Drive a cotter and see wedge | Key 1:100, pin 1:50, cotter 1:48 to 1:24, tool tapers |
-| 18 | 2.1.137–138 | Protective coatings | `protective-coatings.html` | Expose coated and bare parts | Non-metallic coatings, cladding, spraying, electroplating, galvanising |
+| Phase | Lesson | File in `chapters/01-assembly/` | Core Interactive Focus | Status |
+|---|---|---|---|---|
+| Phase 1 | 2.1.115 | `01-screws-and-fasteners.html` | Drive screws, clamping, all fastener/head/point types, `>= 1.5 × d`, property classes + 3D models | **Next** |
+| Phase 2 | 2.1.116–118 | `02-screwdrivers-spanners-power-tools.html` | Screwdrivers, spanners, torque wrench (`T = F × d`), power tools, all PDF tables & care | Queued |
+| Phase 3 | 2.1.119 | `03-locking-devices.html` | Vibration test comparing lock/sawn/self-locking/slotted/castle/grooved nuts, plates & washers | Queued |
+| Phase 4 | 2.1.120 | `04-keys-and-splines.html` | Shaft-hub key insertion, proportions calc, 1:100 taper, pullers, splines | Queued |
+| Phase 5 | 2.1.121–122 | `05-special-files.html` | Match every special file shape to its profile & application | Queued |
+| Phase 6 | 2.1.123 | `06-templates-and-gauges.html` | Templates, screw pitch, radius, feeler & hole gauge overlays | Queued |
+| Phase 7 | 2.1.124 | `07-slip-gauges.html` | M112/M103/M46 wringing builder, grades 00/0/I/II, care & calc | Queued |
+| Phase 8 | 2.1.125 | `08-slip-gauge-applications.html` | Accessories assembly for internal/external sizes, height, scribing, hole centres | Queued |
+| Phase 9 | 2.1.126 | `09-sine-bar.html` | Complete PDF review/3D polish of early Sine bar prototype (currently previewed, quiz removed) | Early preview |
+| Phase 10 | 2.1.127 | `10-specification-and-quality.html` | Spec verification workflow & complete listed ISO quality standards | Queued |
+| Phase 11 | 2.1.128 | `11-lapping.html` | Lap charging, abrasives, vehicles, wet/dry motion & tables | Queued |
+| Phase 12 | 2.1.129 | `12-surface-finish.html` | Profile morphing, Ra, waviness, N1–N12 symbols & instruments | Queued |
+| Phase 13 | 2.1.130 | `13-honing.html` | Stone rotation + reciprocation cross-hatch bore animation & fluids | Queued |
+| Phase 14 | 2.1.131 | `14-frosting.html` | Hand-scraping oil-retention pattern steps & purpose | Queued |
+| Phase 15 | 2.1.132–133 | `15-heat-treatment.html` | Structures, hardening, tempering colours, annealing & normalising cycles | Queued |
+| Phase 16 | 2.1.134–135 | `16-surface-hardening.html` | Pack/liquid/gas carburising carbon diffusion & case-hardening stages | Queued |
+| Phase 17 | 2.1.136 | `17-tapers-keys-cotters.html` | Cotter wedge action, key 1:100, pin 1:50, cotter 1:48–1:24 & tool tapers | Queued |
+| Phase 18 | 2.1.137–138 | `18-protective-coatings.html` | Non-metallic coatings, cladding, spraying, electroplating & galvanising | Queued |
 
-### Test values for calculators
-- Sine bar, 200 mm at 25°: stack **84.52 mm**.
-- Slip stack 44.8725 mm (M112): **1.0005 + 1.002 + 1.37 + 16.5 + 25**.
-- Property class 5.8: tensile **500 N/mm²**, yield **400 N/mm²**.
-
-### Source errors in PDF to verify, not copy blindly
-- Torque table gives M4 as 270 Nm (clearly erroneous; likely 2.70 Nm).
-- Tempering is defined as below 400 °C, while the table extends to 450–700 °C for toughening.
-- Hardening temperature appears as both 30–50 °C and 30–60 °C above critical.
-- Enamel baking at 80–100 °C is far too low for glass-based enamel.
-
-Check these against standard references and flag unresolved values when authoring those topics.
-
-## 7. Calculation areas (every chapter)
-- **Background:** solid black (`#000000`) with faint white dots in an evenly spaced, symmetrical 24 px centred grid (`radial-gradient`, `background-position: center`). Stays black in light theme too.
-- **Handwriting:** single-line SVG paths drawn stroke-by-stroke via `stroke-dashoffset` in natural pen order (`js/handwriter.js`), slight human speed/baseline/spacing variation, longer pause before the boxed/underlined result, Play/Pause, Replay, speed selector, Show all, instant finished working under reduced motion, and MathML/text screen-reader mirror.
-- Module 1 coverage: property class, torque, key proportions, slip-gauge build-up, and sine bar.
-
-## 8. Build order
-
-| Phase | Deliverable | Status |
-|---|---|---|
-| 1 | Shell, router, haptic-only rotary dial, handwriting writer & dot-grid panel, sine bar | Done; updated to standalone `sine-bar.html` + transparent overlay wheel |
-| 2 | Interactive 8-module home page, animated mechanism cards, expanding card-to-chapter transition | Building now on `main` |
-| 3 | Remaining 17 Module 1 standalone topic `.html` files, checked against the repo PDF, in batches of 4–5 | Next |
-| 4 | Accessibility and performance pass | Queued |
-
-## 9. Rules for the implementer
-- Commit and push directly to **`main`** (no feature branches).
-- Use `Fitter - 2nd Year - TT (2022) (1).pdf` in the repo root as the factual source (rewritten in original words with original SVGs).
-- Keep every animated topic in its own separate `.html` file connected through `index.html`.
-- Keep the rotary wheel completely background transparent as an overlay with mobile-only haptic vibration (no sound).
-- Do not start Modules 2–8 until Module 1 is reviewed and approved.
-- Report anything that could not be verified or tested.
+## 6. Modules 02–08
+Modules 02–08 remain untouched (`Coming soon` in the home menu, legacy HTML pages linked directly) until Module 01 finishes.

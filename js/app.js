@@ -2,21 +2,22 @@
  * Main app controller connecting:
  *  - Interactive 8-module home menu (with animated SVG mechanisms)
  *  - Expanding card-to-chapter transition
- *  - Completely background-transparent floating rotary wheel overlay
- *  - Separate standalone HTML topic files loaded inside `#topic-frame`
+ *  - Bounded morphing half-circle dialer (mini half-circle -> full dialer)
+ *  - Zero-shutter warm LRU iframe pool for instant topic-to-topic crossfading
  */
 
-import { CHAPTER_MANIFEST, MODULES_CATALOG } from '../chapters/assembly/manifest.js';
+import { CHAPTER_MANIFEST, MODULES_CATALOG } from '../chapters/01-assembly/manifest.js';
 import { createRouter } from './router.js';
 import { createTopicDial } from './dial.js';
 
 const THEME_KEY = 'fitter-theme-v1';
+const MAX_WARM_FRAMES = 6;
 
 const homeView = document.getElementById('home-view');
 const modulesGrid = document.getElementById('modules-grid');
 const chapterView = document.getElementById('chapter-view');
 const comingSoonView = document.getElementById('coming-soon-view');
-const topicFrame = document.getElementById('topic-frame');
+const topicFramesWrap = document.getElementById('topic-frames');
 const wheelOverlay = document.getElementById('wheel-overlay');
 const backBtn = document.getElementById('back-home-btn');
 const headerTitle = document.getElementById('header-chapter-pill');
@@ -27,19 +28,33 @@ const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 let reducedMotion = motionQuery.matches;
 const getReducedMotion = () => reducedMotion;
 
-function broadcastToFrame(payload) {
-  if (!topicFrame.contentWindow) return;
-  try {
-    topicFrame.contentWindow.postMessage(payload, window.location.origin);
-  } catch {
-    // Ignore cross-origin or uninitialized frame
-  }
+// Warm LRU iframe pool: topicId -> { el, ready, url, lastUsed }
+const framePool = new Map();
+let activeTopicId = '';
+let pendingTargetId = '';
+let dial = null;
+
+function getTopicUrl(topic) {
+  return topic.implemented
+    ? `${topic.page}?embed=1`
+    : `chapters/01-assembly/topic-pending.html?topic=${encodeURIComponent(topic.id)}&embed=1`;
+}
+
+function broadcastToAllFrames(payload) {
+  framePool.forEach((entry) => {
+    if (!entry.el.contentWindow) return;
+    try {
+      entry.el.contentWindow.postMessage(payload, window.location.origin);
+    } catch {
+      // Ignore uninitialized frame
+    }
+  });
 }
 
 if (typeof motionQuery.addEventListener === 'function') {
   motionQuery.addEventListener('change', (e) => {
     reducedMotion = e.matches;
-    broadcastToFrame({ type: 'fitter:reduced-motion', value: reducedMotion });
+    broadcastToAllFrames({ type: 'fitter:reduced-motion', value: reducedMotion });
   });
 }
 
@@ -50,7 +65,7 @@ function applyTheme(theme) {
   themeLabel.textContent = isLight ? 'Dark' : 'Light';
   themeBtn.setAttribute('aria-label', isLight ? 'Switch to dark drafting theme' : 'Switch to light drafting theme');
   try { localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark'); } catch {}
-  broadcastToFrame({ type: 'fitter:theme', theme: isLight ? 'light' : 'dark' });
+  broadcastToAllFrames({ type: 'fitter:theme', theme: isLight ? 'light' : 'dark' });
 }
 
 let savedTheme = 'dark';
@@ -62,17 +77,35 @@ themeBtn.addEventListener('click', () => {
   applyTheme(cur === 'light' ? 'dark' : 'light');
 });
 
-topicFrame.addEventListener('load', () => {
-  const curTheme = document.documentElement.getAttribute('data-theme') || 'dark';
-  broadcastToFrame({ type: 'fitter:theme', theme: curTheme });
-  broadcastToFrame({ type: 'fitter:reduced-motion', value: reducedMotion });
-});
-
-// Listen for internal links inside embedded topic HTML files
+// Listen for messages from embedded topic HTML files
 window.addEventListener('message', (e) => {
   if (e.origin !== window.location.origin || !e.data) return;
+
+  if (e.data.type === 'fitter:page-interact') {
+    if (dial) dial.autoCloseFromPageInteract();
+    return;
+  }
+
   if (e.data.type === 'fitter:navigate') {
-    router.navigate(e.data.chapter, e.data.topic);
+    const ch = e.data.chapter === 'assembly' ? CHAPTER_MANIFEST.id : e.data.chapter;
+    const tp = e.data.topic === 'sine-bar' ? '09-sine-bar' : e.data.topic;
+    router.navigate(ch, tp);
+    return;
+  }
+
+  if (e.data.type === 'fitter:topic-ready' && e.data.id) {
+    const entry = framePool.get(e.data.id);
+    if (entry) {
+      entry.ready = true;
+      const curTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+      try {
+        entry.el.contentWindow.postMessage({ type: 'fitter:theme', theme: curTheme }, window.location.origin);
+        entry.el.contentWindow.postMessage({ type: 'fitter:reduced-motion', value: reducedMotion }, window.location.origin);
+      } catch {}
+      if (pendingTargetId === e.data.id) {
+        revealFrame(e.data.id);
+      }
+    }
   }
 });
 
@@ -164,7 +197,6 @@ function getMechanismSvg(kind) {
 }
 
 // Render 8 module cards on the Home menu
-const cardElsById = new Map();
 MODULES_CATALOG.forEach((mod) => {
   const card = document.createElement('article');
   card.className = `module-card${mod.implemented ? ' is-live' : ''}`;
@@ -177,7 +209,7 @@ MODULES_CATALOG.forEach((mod) => {
   trigger.innerHTML = `
     <div class="mech-stage">
       <span class="mech-num-tag">MODULE ${mod.number}</span>
-      <span class="mech-status">${mod.status}</span>
+      <span class="mech-status">${escapeHtml(mod.status)}</span>
       ${getMechanismSvg(mod.mechanism)}
     </div>
     <div class="module-body">
@@ -189,12 +221,7 @@ MODULES_CATALOG.forEach((mod) => {
 
   trigger.addEventListener('click', () => {
     expandFromCard(card, () => {
-      if (mod.implemented) {
-        // Opens chapter wheel starting at Topic 01 (first to last)!
-        router.navigate(mod.id);
-      } else {
-        router.navigate(mod.id);
-      }
+      router.navigate(mod.id);
     });
   });
 
@@ -202,12 +229,11 @@ MODULES_CATALOG.forEach((mod) => {
   foot.className = 'module-foot';
   foot.innerHTML = `
     <a class="module-legacy-link" href="${mod.legacyPage}">Legacy page ↗</a>
-    <span class="module-open-cue">${mod.implemented ? 'Open wheel →' : 'Preview →'}</span>
+    <span class="module-open-cue">${mod.implemented ? 'Open dialer →' : 'Preview →'}</span>
   `;
 
   card.append(trigger, foot);
   modulesGrid.appendChild(card);
-  cardElsById.set(mod.id, card);
 });
 
 // ---------------- Expanding Card-to-Chapter Transition ----------------
@@ -218,7 +244,6 @@ function expandFromCard(cardEl, onDone) {
     onDone();
     return;
   }
-
   if (activeTransitionEl) activeTransitionEl.remove();
 
   const rect = cardEl.getBoundingClientRect();
@@ -234,7 +259,6 @@ function expandFromCard(cardEl, onDone) {
   document.body.appendChild(ghost);
   activeTransitionEl = ghost;
 
-  // Trigger layout then expand cleanly across viewport below topbar
   requestAnimationFrame(() => {
     ghost.style.top = `${topbarH}px`;
     ghost.style.left = '0px';
@@ -253,10 +277,126 @@ function expandFromCard(cardEl, onDone) {
   }, 280);
 }
 
-// ---------------- Dial & Iframe Management ----------------
-let dial = null;
-let loadedIframeSrc = '';
+// ---------------- Zero-Shutter Warm Iframe Pool ----------------
+function prunePool(keepIds) {
+  if (framePool.size <= MAX_WARM_FRAMES) return;
+  const candidates = Array.from(framePool.entries())
+    .filter(([id]) => !keepIds.has(id))
+    .sort((a, b) => a[1].lastUsed - b[1].lastUsed);
 
+  while (framePool.size > MAX_WARM_FRAMES && candidates.length) {
+    const [evictId, entry] = candidates.shift();
+    entry.el.remove();
+    framePool.delete(evictId);
+  }
+}
+
+function getOrCreateFrame(topic) {
+  if (framePool.has(topic.id)) {
+    const entry = framePool.get(topic.id);
+    entry.lastUsed = performance.now();
+    return entry;
+  }
+
+  const iframe = document.createElement('iframe');
+  iframe.className = 'topic-frame';
+  iframe.title = `${topic.title} (${topic.lessons})`;
+  iframe.setAttribute('aria-hidden', 'true');
+  const url = getTopicUrl(topic);
+
+  const entry = { el: iframe, ready: false, url, lastUsed: performance.now() };
+  iframe.addEventListener('load', () => {
+    const curTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+    try {
+      iframe.contentWindow.postMessage({ type: 'fitter:theme', theme: curTheme }, window.location.origin);
+      iframe.contentWindow.postMessage({ type: 'fitter:reduced-motion', value: reducedMotion }, window.location.origin);
+    } catch {}
+    // Fallback if a page doesn't post fitter:topic-ready manually
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      entry.ready = true;
+      if (pendingTargetId === topic.id) {
+        revealFrame(topic.id);
+      }
+    }));
+  });
+
+  iframe.src = url;
+  topicFramesWrap.appendChild(iframe);
+  framePool.set(topic.id, entry);
+  return entry;
+}
+
+function revealFrame(topicId) {
+  const nextEntry = framePool.get(topicId);
+  if (!nextEntry) return;
+  pendingTargetId = '';
+
+  const prevId = activeTopicId;
+  activeTopicId = topicId;
+  nextEntry.lastUsed = performance.now();
+
+  if (prevId === topicId) {
+    nextEntry.el.classList.add('is-active');
+    nextEntry.el.removeAttribute('aria-hidden');
+    return;
+  }
+
+  const prevEntry = prevId ? framePool.get(prevId) : null;
+  if (prevEntry) {
+    prevEntry.el.classList.remove('is-active');
+    prevEntry.el.classList.add('is-exiting');
+    prevEntry.el.setAttribute('aria-hidden', 'true');
+  }
+
+  nextEntry.el.removeAttribute('aria-hidden');
+  nextEntry.el.classList.add('is-active');
+
+  // Remove exiting class strictly after crossfade completes so zero blank gap ever occurs
+  window.setTimeout(() => {
+    if (prevEntry && prevEntry.el !== nextEntry.el && activeTopicId !== prevId) {
+      prevEntry.el.classList.remove('is-exiting');
+    }
+  }, getReducedMotion() ? 0 : 190);
+}
+
+function warmNeighbors(centerIdx) {
+  const keep = new Set([CHAPTER_MANIFEST.topics[centerIdx].id]);
+  const offsets = [1, -1, 2];
+  offsets.forEach((off) => {
+    const idx = centerIdx + off;
+    if (idx >= 0 && idx < CHAPTER_MANIFEST.topics.length) {
+      const t = CHAPTER_MANIFEST.topics[idx];
+      keep.add(t.id);
+      getOrCreateFrame(t);
+    }
+  });
+  // Always keep Topic 09 (Sine bar prototype) warm for zero-delay jump preview
+  const sineTopic = CHAPTER_MANIFEST.topics.find((t) => t.id === '09-sine-bar');
+  if (sineTopic) {
+    keep.add(sineTopic.id);
+    getOrCreateFrame(sineTopic);
+  }
+  prunePool(keep);
+}
+
+function loadTopicSeamless(topic, idx) {
+  pendingTargetId = topic.id;
+  const entry = getOrCreateFrame(topic);
+  if (entry.ready) {
+    revealFrame(topic.id);
+  }
+  // Warm adjacent topics quietly after current frame settles
+  window.setTimeout(() => warmNeighbors(idx), 120);
+}
+
+function clearFramePool() {
+  framePool.forEach((entry) => entry.el.remove());
+  framePool.clear();
+  activeTopicId = '';
+  pendingTargetId = '';
+}
+
+// ---------------- Dial Lifecycle ----------------
 function ensureDial(initialTopicId) {
   if (dial) {
     dial.syncTopicId(initialTopicId);
@@ -281,18 +421,8 @@ function destroyDial() {
   }
 }
 
-function loadTopicInFrame(topic) {
-  const targetUrl = topic.implemented
-    ? `${topic.page}?embed=1`
-    : `chapters/assembly/topic-pending.html?topic=${encodeURIComponent(topic.id)}&embed=1`;
-
-  if (loadedIframeSrc === targetUrl) return;
-  loadedIframeSrc = targetUrl;
-  topicFrame.src = targetUrl;
-}
-
 function showHome() {
-  document.body.classList.remove('in-chapter', 'wheel-open');
+  document.body.classList.remove('in-chapter');
   homeView.hidden = false;
   chapterView.hidden = true;
   comingSoonView.hidden = true;
@@ -301,15 +431,22 @@ function showHome() {
   headerTitle.textContent = '2nd Year · NSQF Level 4';
   document.title = 'Fitter Trade Theory (2nd Year) | Interactive Learning';
   destroyDial();
-  loadedIframeSrc = '';
-  topicFrame.removeAttribute('src');
+  clearFramePool();
 }
 
-function showAssemblyChapter(topicId) {
+function resolveTopicId(rawTopic) {
+  if (!rawTopic) return CHAPTER_MANIFEST.defaultTopic;
+  if (rawTopic === 'sine-bar') return '09-sine-bar';
+  const exact = CHAPTER_MANIFEST.topics.find((t) => t.id === rawTopic);
+  if (exact) return exact.id;
+  return CHAPTER_MANIFEST.defaultTopic;
+}
+
+function showAssemblyChapter(rawTopicId) {
   document.body.classList.add('in-chapter');
-  const idx = CHAPTER_MANIFEST.topics.findIndex((t) => t.id === topicId);
-  const safeIdx = idx >= 0 ? idx : 0; // Starts at first topic (01) when opening module!
-  const topic = CHAPTER_MANIFEST.topics[safeIdx];
+  const topicId = resolveTopicId(rawTopicId);
+  const idx = Math.max(0, CHAPTER_MANIFEST.topics.findIndex((t) => t.id === topicId));
+  const topic = CHAPTER_MANIFEST.topics[idx];
 
   homeView.hidden = true;
   comingSoonView.hidden = true;
@@ -317,22 +454,22 @@ function showAssemblyChapter(topicId) {
   wheelOverlay.hidden = false;
   backBtn.hidden = false;
 
-  headerTitle.textContent = `M01 · ${String(safeIdx + 1).padStart(2, '0')}/${CHAPTER_MANIFEST.topics.length} ${topic.shortTitle}`;
+  headerTitle.textContent = `M01 · ${String(idx + 1).padStart(2, '0')}/${CHAPTER_MANIFEST.topics.length} ${topic.shortTitle}`;
   document.title = `${topic.title} (${topic.lessons}) · Assembly – 1 | Fitter Trade Theory`;
 
   ensureDial(topic.id);
-  loadTopicInFrame(topic);
+  loadTopicSeamless(topic, idx);
 }
 
 function showModuleComingSoon(mod) {
   document.body.classList.add('in-chapter');
-  document.body.classList.remove('wheel-open');
   homeView.hidden = true;
   chapterView.hidden = true;
   wheelOverlay.hidden = true;
   comingSoonView.hidden = false;
   backBtn.hidden = false;
   destroyDial();
+  clearFramePool();
 
   headerTitle.textContent = `Module ${mod.number} · ${mod.title}`;
   document.title = `Module ${mod.number}: ${mod.title} | Fitter Trade Theory`;
@@ -341,18 +478,18 @@ function showModuleComingSoon(mod) {
     <header class="topic-header">
       <div class="topic-meta-row">
         <span class="lesson-chip">${escapeHtml(mod.lessonRange)}</span>
-        <span class="topic-meta-text">Module ${mod.number} of 08</span>
+        <span class="topic-meta-text">Module ${mod.number} of 08 · ${escapeHtml(mod.folder)}</span>
       </div>
       <h1 class="topic-title">${escapeHtml(mod.title)}</h1>
       <p class="topic-lead">${escapeHtml(mod.desc)}</p>
     </header>
     <section class="placeholder-sheet">
       <span class="placeholder-badge">COMING SOON</span>
-      <h2>Interactive wheel for Module ${mod.number} is not built yet</h2>
-      <p>Module 01 (Assembly – 1) is being completed first from <em>Fitter - 2nd Year - TT (2022) (1).pdf</em>. Meanwhile, the existing study page for Module ${mod.number} remains available directly below.</p>
+      <h2>Interactive module queued after Module 01</h2>
+      <p>Module 01 (Assembly – 1) is being converted topic by topic from <em>Fitter - 2nd Year - TT (2022) (1).pdf</em> starting with Topic 01 (Screws and fasteners). Meanwhile, the existing study page for Module ${mod.number} stays available below.</p>
       <div class="placeholder-actions">
         <a class="action-btn" href="${mod.legacyPage}">Open legacy Module ${mod.number} page</a>
-        <a class="action-btn is-secondary" href="#/assembly/sine-bar">Try live Sine bar (M01)</a>
+        <a class="action-btn is-secondary" href="#/01-assembly/09-sine-bar">Preview 09 · Sine bar (M01)</a>
         <a class="action-btn is-secondary" href="#/">← Back to all modules</a>
       </div>
     </section>
@@ -370,11 +507,8 @@ const router = createRouter({
       return;
     }
 
-    if (route.chapter === CHAPTER_MANIFEST.id) {
-      const targetTopic = route.topic && CHAPTER_MANIFEST.topics.some((t) => t.id === route.topic)
-        ? route.topic
-        : CHAPTER_MANIFEST.defaultTopic; // Topic 01 (first to last)
-      showAssemblyChapter(targetTopic);
+    if (route.chapter === CHAPTER_MANIFEST.id || route.chapter === CHAPTER_MANIFEST.legacyId) {
+      showAssemblyChapter(route.topic);
       return;
     }
 
