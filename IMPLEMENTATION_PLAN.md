@@ -19,7 +19,8 @@
 - **Finite, module-sized range (NOT infinite):** Bounded strictly from Topic `01` to Topic `N` with uniform angular spacing (`18°` per step for Module 01's 18 topics), rubber-band resistance at both ends, and visible start/end stop pins.
 - **First topic selected by default:** Opening any module always starts on Topic `01` (first to last).
 - **No full-screen background / no dim / no blur:** Opening the dialer never darkens, blurs, or puts a backdrop curtain over the page behind it.
-- **Proper dialer background:** The **dialer half-circle itself** carries its own sleek machined radial disc background and contoured semicircular label track.
+- **Wheel background only (NO background behind topic names):** The rotating inner steel wheel disc carries its own machined background; **the floating topic names themselves have zero background fill** (just crisp text-shadow halos and a hairline 3 o'clock underline).
+- **Top-bar Legacy icon:** Legacy single-page module links do not appear inline inside module cards or topic pages; they live solely as a compact history icon button in the top bar (dynamically linking to the active module's legacy HTML page).
 - **Miniature half-circle morph animation (NO rectangular arrow button):** When closed, a compact miniature half-circle nub sits flush on the left edge showing the current topic number. Tapping it fluidly expands (`scale` morph from `0% 50%`) into the full half-circle dialer and shrinks cleanly back down when minimized.
 - **Auto-collapse on main screen interaction:** Touching, clicking, scrolling, or focusing anywhere on the main page (including inside the embedded topic HTML iframe) automatically collapses the dialer back to its miniature half-circle.
 - **Zero-glitch rendering:** All rotation and label positioning run on `requestAnimationFrame`-coalesced GPU `transform`/`opacity` updates with constant label box geometry, WAAPI pointer flick (no forced layout reflow), and guarded ARIA attribute updates.
@@ -85,8 +86,8 @@ From now on, **every phase builds ONE single topic in strict order from Topic 01
 
 | Phase | Lesson | File in `chapters/01-assembly/` | Core Interactive Focus | Status |
 |---|---|---|---|---|
-| Phase 1 | 2.1.115 | `01-screws-and-fasteners.html` | Drive screws, clamping, all fastener/head/point types, `>= 1.5 × d`, property classes + 3D models | **Next** |
-| Phase 2 | 2.1.116–118 | `02-screwdrivers-spanners-power-tools.html` | Screwdrivers, spanners, torque wrench (`T = F × d`), power tools, all PDF tables & care | Queued |
+| Phase 1 | 2.1.115 | `01-screws-and-fasteners.html` | Drive screws, clamping, all fastener/head/point types, `>= 1.5 × d`, property classes + 3D renders | **Done** |
+| Phase 2 | 2.1.116–118 | `02-screwdrivers-spanners-power-tools.html` | Screwdrivers, spanners, torque wrench (`T = F × d`), power tools, all PDF tables & care | **Next** |
 | Phase 3 | 2.1.119 | `03-locking-devices.html` | Vibration test comparing lock/sawn/self-locking/slotted/castle/grooved nuts, plates & washers | Queued |
 | Phase 4 | 2.1.120 | `04-keys-and-splines.html` | Shaft-hub key insertion, proportions calc, 1:100 taper, pullers, splines | Queued |
 | Phase 5 | 2.1.121–122 | `05-special-files.html` | Match every special file shape to its profile & application | Queued |

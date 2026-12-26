@@ -64,10 +64,6 @@
       }
     }, { passive: true });
 
-    const legacyHref = topic.legacyAnchor
-      ? `../../${CHAPTER_MANIFEST.legacyPage}#${topic.legacyAnchor}`
-      : `../../${CHAPTER_MANIFEST.legacyPage}`;
-
     const root = document.getElementById('pending-root');
     root.innerHTML = `
       <header class="topic-header">
@@ -90,7 +86,6 @@
         </ul>
         <div class="placeholder-actions">
           <button type="button" class="action-btn" id="jump-sine-bar">Preview 09 · Sine bar</button>
-          <a class="action-btn is-secondary" href="${legacyHref}" target="_top">Open legacy Module 01 page</a>
         </div>
       </section>
     `;

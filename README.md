@@ -13,9 +13,10 @@ An interactive, motion-based learning site transforming the complete **NIMI Fitt
 - **Bounded Morphing Half-Circle Dialer:**
   - Starts minimized as a compact **miniature half-circle nub** flush against the left edge (no rectangular arrow button, no page cutoff line).
   - Expands fluidly into a machined **bounded** semicircular dialer (exact count of topics in the module, starting on Topic `01`, rubber-band ends).
-  - Carries its **own** semicircular background with **no** dimming, blur, or backdrop curtain over the page behind it.
+  - Inner rotating wheel disc carries its own machined background, while **topic names have zero background fill** and there is **no** dimming, blur, or backdrop curtain over the page behind it.
   - Auto-collapses cleanly back into the miniature half-circle whenever you interact with the main topic page.
   - **Mobile-only haptic ticks** (`navigator.vibrate(10)` where supported on coarse-pointer devices). **No audio / no sound toggle**; desktop stays silent without vibration.
+- **Top-Bar Legacy Icon:** Legacy HTML pages remain reachable through a compact history icon in the top bar (not cluttered inline across cards or topic sheets).
 - **Black Dot-Grid Handwriting Calculation Panels:** Single-line SVG vector strokes drawn stroke-by-stroke (`js/handwriter.js`) over a centred 24 px solid-black white dot grid (stays black in both dark and light themes), complete with Play/Pause, Replay, Speed selector, Show all, reduced-motion instant mode, and MathML accessibility mirror.
 - **Dark Drafting & Light Vellum Themes:** Toggle cleanly across the shell and embedded topic pages; full `prefers-reduced-motion` support throughout.
 
@@ -25,6 +26,7 @@ An interactive, motion-based learning site transforming the complete **NIMI Fitt
 ├── index.html                                  # 8-module hub, transitions, dialer & warm iframe pool
 ├── Fitter - 2nd Year - TT (2022) (1).pdf       # Complete NIMI 2022 syllabus PDF (source of truth)
 ├── IMPLEMENTATION_PLAN.md                      # Detailed architecture, rules & topic-by-topic phases
+├── PROGRESS.md                                 # Completed work, past issues & fixes, future watch-list
 ├── README.md                                   # Project overview & roadmap
 ├── css/
 │   ├── tokens.css                              # Theme, drafting, dialer & always-black calc tokens
@@ -37,9 +39,10 @@ An interactive, motion-based learning site transforming the complete **NIMI Fitt
 │   └── quiz.js                                 # Retained in repo (currently paused/unused)
 ├── chapters/
 │   ├── 01-assembly/                            # Module 01: Assembly – 1 (Lessons 2.1.115 – 2.1.138)
+│   │   ├── assets/                             # Studio 3D CAD renders for Module 01 topics
 │   │   ├── manifest.js                         # 18 ordered topics & metadata
 │   │   ├── topic-pending.html                  # Shared view for topics queued for build
-│   │   ├── 01-screws-and-fasteners.html        # Phase 1 (next to build)
+│   │   ├── 01-screws-and-fasteners.html        # Phase 1 (done)
 │   │   ├── 09-sine-bar.html                    # Early interactive preview (quiz removed)
 │   │   └── ... (02–18 added sequentially)
 │   ├── 02-gauges/                              # Planned after Module 01
@@ -57,8 +60,8 @@ Work advances strictly in syllabus order from Topic 01 to Topic 18. (`09-sine-ba
 
 | Phase | Lesson | Topic | Status |
 |---|---|---|---|
-| Phase 1 | 2.1.115 | Screws and fasteners | Next |
-| Phase 2 | 2.1.116–118 | Screwdrivers, spanners, power tools | Queued |
+| Phase 1 | 2.1.115 | Screws and fasteners | **Done** |
+| Phase 2 | 2.1.116–118 | Screwdrivers, spanners, power tools | **Next** |
 | Phase 3 | 2.1.119 | Locking devices | Queued |
 | Phase 4 | 2.1.120 | Keys and splines | Queued |
 | Phase 5 | 2.1.121–122 | Special files | Queued |

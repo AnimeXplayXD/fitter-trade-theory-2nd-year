@@ -190,12 +190,12 @@ export function createTopicDial({
       labelR = 132;
     }
 
-    surface.style.width = `${outerR}px`;
-    surface.style.height = `${outerR * 2}px`;
-    surface.style.marginTop = `${-outerR}px`;
+    surface.style.width = `${wheelR + 22}px`;
+    surface.style.height = `${wheelR * 2 + 24}px`;
+    surface.style.marginTop = `${-(wheelR + 12)}px`;
 
-    reticleSlot.style.left = `${wheelR + 2}px`;
-    reticleSlot.style.width = `${outerR - wheelR - 14}px`;
+    reticleSlot.style.left = `${wheelR + 6}px`;
+    reticleSlot.style.width = `${outerR - wheelR - 22}px`;
 
     pointerLine.style.left = `${wheelR - 10}px`;
 
@@ -205,37 +205,20 @@ export function createTopicDial({
   }
 
   function drawHousingSvg() {
-    const h = outerR * 2;
+    const halfH = wheelR + 12;
     housingSvg.innerHTML = '';
-    housingSvg.setAttribute('width', String(outerR));
-    housingSvg.setAttribute('height', String(h));
-    housingSvg.setAttribute('viewBox', `0 ${-outerR} ${outerR} ${h}`);
+    housingSvg.setAttribute('width', String(wheelR + 20));
+    housingSvg.setAttribute('height', String(halfH * 2));
+    housingSvg.setAttribute('viewBox', `0 ${-halfH} ${wheelR + 20} ${halfH * 2}`);
 
-    const defs = svgEl('defs');
-    const bgGrad = svgEl('radialGradient', { id: 'dialerBgGrad', cx: '0%', cy: '50%', r: '100%', fx: '0%', fy: '50%' });
-    bgGrad.append(
-      svgEl('stop', { offset: '0%', 'stop-color': 'var(--dial-disc-core)' }),
-      svgEl('stop', { offset: '42%', 'stop-color': 'var(--dial-disc-mid)' }),
-      svgEl('stop', { offset: '100%', 'stop-color': 'var(--dial-disc-edge)' })
-    );
-    defs.appendChild(bgGrad);
-    housingSvg.appendChild(defs);
-
-    // Semicircular machined housing (the dialer's own proper background — nothing outside it!)
+    // Outer area behind topic names stays completely transparent (no disc behind names!)
+    // Only draw a delicate arc hairline hugging the rotating wheel rim.
     housingSvg.appendChild(svgEl('path', {
-      d: `M 0 ${-outerR} A ${outerR} ${outerR} 0 0 1 0 ${outerR} Z`,
-      fill: 'url(#dialerBgGrad)',
-      stroke: 'var(--dial-rim-stroke)',
-      'stroke-width': 1.5,
-    }));
-
-    // Subtle track groove separating rotating wheel from upright label crescent
-    housingSvg.appendChild(svgEl('path', {
-      d: `M 0 ${-wheelR - 4} A ${wheelR + 4} ${wheelR + 4} 0 0 1 0 ${wheelR + 4}`,
+      d: `M 0 ${-wheelR - 5} A ${wheelR + 5} ${wheelR + 5} 0 0 1 0 ${wheelR + 5}`,
       fill: 'none',
       stroke: 'var(--accent-border)',
-      'stroke-width': 1.2,
-      'stroke-opacity': 0.55,
+      'stroke-width': 1.25,
+      'stroke-opacity': 0.65,
     }));
   }
 
@@ -252,12 +235,22 @@ export function createTopicDial({
     wheelSvg.style.left = `${-rOuter - 12}px`;
     wheelSvg.style.top = `calc(50% - ${rOuter + 12}px)`;
 
-    // Main rotating wheel disc
+    const defs = svgEl('defs');
+    const rotorGrad = svgEl('radialGradient', { id: 'dialerRotorGrad', cx: '50%', cy: '50%', r: '50%' });
+    rotorGrad.append(
+      svgEl('stop', { offset: '0%', 'stop-color': 'var(--dial-disc-core)' }),
+      svgEl('stop', { offset: '55%', 'stop-color': 'var(--dial-disc-mid)' }),
+      svgEl('stop', { offset: '100%', 'stop-color': 'var(--dial-rotor-fill)' })
+    );
+    defs.appendChild(rotorGrad);
+    wheelSvg.appendChild(defs);
+
+    // Main rotating wheel disc (dialer wheel keeps its own machined background)
     wheelSvg.appendChild(svgEl('circle', {
       cx: 0, cy: 0, r: rOuter,
-      fill: 'var(--dial-rotor-fill)',
+      fill: 'url(#dialerRotorGrad)',
       stroke: 'var(--steel-light)',
-      'stroke-width': 1.3,
+      'stroke-width': 1.4,
     }));
     wheelSvg.appendChild(svgEl('circle', {
       cx: 0, cy: 0, r: rInner,

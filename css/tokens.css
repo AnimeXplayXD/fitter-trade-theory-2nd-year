@@ -38,9 +38,10 @@
   --dial-disc-core: #0f151d;
   --dial-disc-mid: #161f2b;
   --dial-disc-edge: rgba(21, 29, 40, 0.96);
-  --dial-rotor-fill: rgba(25, 34, 46, 0.92);
+  --dial-rotor-fill: rgba(25, 34, 46, 0.96);
   --dial-rim-stroke: rgba(196, 206, 218, 0.45);
-  --dial-shadow: 12px 0 36px rgba(0, 0, 0, 0.55);
+  --dial-shadow: 10px 0 30px rgba(0, 0, 0, 0.52);
+  --dial-name-halo: 0 1px 2px rgba(0, 0, 0, 0.98), 0 0 8px rgba(0, 0, 0, 0.95), 0 0 16px rgba(14, 19, 24, 0.88);
 
   /* Machined steel palette for SVGs & wheel */
   --steel-dark: #2a3441;
@@ -122,9 +123,10 @@
   --dial-disc-core: #e3ded4;
   --dial-disc-mid: #eeebe4;
   --dial-disc-edge: rgba(248, 246, 242, 0.97);
-  --dial-rotor-fill: rgba(235, 231, 223, 0.94);
+  --dial-rotor-fill: rgba(235, 231, 223, 0.96);
   --dial-rim-stroke: rgba(55, 68, 85, 0.42);
-  --dial-shadow: 10px 0 28px rgba(15, 23, 42, 0.18);
+  --dial-shadow: 8px 0 24px rgba(15, 23, 42, 0.18);
+  --dial-name-halo: 0 1px 2px rgba(255, 255, 255, 0.98), 0 0 8px rgba(241, 239, 233, 0.98), 0 0 14px rgba(255, 255, 255, 0.92);
 
   --steel-dark: #475569;
   --steel-mid: #748294;

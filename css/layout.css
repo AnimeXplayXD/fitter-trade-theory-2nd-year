@@ -177,6 +177,10 @@ button, input, select {
   height: 15px;
   flex-shrink: 0;
 }
+.icon-btn.icon-only {
+  width: 34px;
+  padding: 0;
+}
 
 [hidden] {
   display: none !important;
@@ -675,9 +679,8 @@ button, input, select {
   left: 0;
   top: 50%;
   border-radius: 0 999px 999px 0;
-  overflow: hidden;
+  overflow: visible;
   background: transparent;
-  filter: drop-shadow(var(--dial-shadow));
   pointer-events: none;
   touch-action: none;
   user-select: none;
@@ -712,19 +715,19 @@ button, input, select {
 .dialer-wheel-svg {
   position: absolute;
   pointer-events: none;
+  filter: drop-shadow(var(--dial-shadow));
   will-change: transform;
 }
 
-/* Stationary subtle slot highlight at 3 o'clock behind the active label */
+/* Hairline reticle indicator at 3 o'clock — transparent interior (no background behind name!) */
 .dialer-reticle-slot {
   position: absolute;
   top: 50%;
-  height: 30px;
-  margin-top: -15px;
-  border-radius: 4px 999px 999px 4px;
-  background: var(--accent-dim);
-  border-top: 1px solid var(--accent-border);
-  border-bottom: 1px solid var(--accent-border);
+  height: 28px;
+  margin-top: -14px;
+  border-radius: 0;
+  background: transparent;
+  border-bottom: 1.5px solid var(--accent-border);
   pointer-events: none;
   transition: border-color 140ms ease;
 }
@@ -757,7 +760,7 @@ button, input, select {
 
 .dialer-hub-readout {
   position: absolute;
-  left: 10px;
+  left: 8px;
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
@@ -765,7 +768,7 @@ button, input, select {
 }
 .dialer-hub-counter {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.66rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--accent);
@@ -773,7 +776,7 @@ button, input, select {
 }
 .dialer-hub-state {
   font-family: var(--font-mono);
-  font-size: 0.56rem;
+  font-size: 0.52rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -791,7 +794,8 @@ button, input, select {
   pointer-events: none;
 }
 
-/* Constant box geometry across active & inactive states -> zero reflow glitching! */
+/* Constant box geometry across active & inactive states -> zero reflow glitching!
+ * Zero background fill behind topic names — halo keeps text crisp over any surface. */
 .dialer-option {
   position: absolute;
   left: 0;
@@ -801,10 +805,13 @@ button, input, select {
   align-items: center;
   gap: 6px;
   padding: 0 4px;
+  background: transparent;
+  border: none;
   transform-origin: left center;
   white-space: nowrap;
   pointer-events: none;
   color: var(--text-secondary);
+  text-shadow: var(--dial-name-halo);
   will-change: transform, opacity;
 }
 .dialer-opt-num {
@@ -817,15 +824,15 @@ button, input, select {
   text-align: right;
 }
 .dialer-opt-title {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  max-width: 146px;
+  max-width: 210px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 @media (max-width: 959px) {
   .dialer-opt-title {
-    max-width: 128px;
+    max-width: 185px;
   }
 }
 .dialer-option.is-active {

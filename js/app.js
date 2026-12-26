@@ -21,6 +21,7 @@ const topicFramesWrap = document.getElementById('topic-frames');
 const wheelOverlay = document.getElementById('wheel-overlay');
 const backBtn = document.getElementById('back-home-btn');
 const headerTitle = document.getElementById('header-chapter-pill');
+const legacyIconBtn = document.getElementById('legacy-icon-btn');
 const themeBtn = document.getElementById('theme-toggle');
 const themeLabel = document.getElementById('theme-label');
 
@@ -227,8 +228,8 @@ MODULES_CATALOG.forEach((mod) => {
 
   const foot = document.createElement('div');
   foot.className = 'module-foot';
+  foot.style.justifyContent = 'flex-end';
   foot.innerHTML = `
-    <a class="module-legacy-link" href="${mod.legacyPage}">Legacy page ↗</a>
     <span class="module-open-cue">${mod.implemented ? 'Open dialer →' : 'Preview →'}</span>
   `;
 
@@ -421,6 +422,13 @@ function destroyDial() {
   }
 }
 
+function syncLegacyIcon(href, label) {
+  if (!legacyIconBtn) return;
+  legacyIconBtn.setAttribute('href', href);
+  legacyIconBtn.setAttribute('title', label);
+  legacyIconBtn.setAttribute('aria-label', label);
+}
+
 function showHome() {
   document.body.classList.remove('in-chapter');
   homeView.hidden = false;
@@ -429,6 +437,7 @@ function showHome() {
   wheelOverlay.hidden = true;
   backBtn.hidden = true;
   headerTitle.textContent = '2nd Year · NSQF Level 4';
+  syncLegacyIcon('module1_assembly.html', 'Open legacy Module 01 page');
   document.title = 'Fitter Trade Theory (2nd Year) | Interactive Learning';
   destroyDial();
   clearFramePool();
@@ -454,6 +463,10 @@ function showAssemblyChapter(rawTopicId) {
   wheelOverlay.hidden = false;
   backBtn.hidden = false;
 
+  const legacyHref = topic.legacyAnchor
+    ? `${CHAPTER_MANIFEST.legacyPage}#${topic.legacyAnchor}`
+    : CHAPTER_MANIFEST.legacyPage;
+  syncLegacyIcon(legacyHref, 'Open legacy Module 01 page');
   headerTitle.textContent = `M01 · ${String(idx + 1).padStart(2, '0')}/${CHAPTER_MANIFEST.topics.length} ${topic.shortTitle}`;
   document.title = `${topic.title} (${topic.lessons}) · Assembly – 1 | Fitter Trade Theory`;
 
@@ -471,6 +484,7 @@ function showModuleComingSoon(mod) {
   destroyDial();
   clearFramePool();
 
+  syncLegacyIcon(mod.legacyPage, `Open legacy Module ${mod.number} page`);
   headerTitle.textContent = `Module ${mod.number} · ${mod.title}`;
   document.title = `Module ${mod.number}: ${mod.title} | Fitter Trade Theory`;
 
@@ -486,10 +500,9 @@ function showModuleComingSoon(mod) {
     <section class="placeholder-sheet">
       <span class="placeholder-badge">COMING SOON</span>
       <h2>Interactive module queued after Module 01</h2>
-      <p>Module 01 (Assembly – 1) is being converted topic by topic from <em>Fitter - 2nd Year - TT (2022) (1).pdf</em> starting with Topic 01 (Screws and fasteners). Meanwhile, the existing study page for Module ${mod.number} stays available below.</p>
+      <p>Module 01 (Assembly – 1) is being converted topic by topic from <em>Fitter - 2nd Year - TT (2022) (1).pdf</em> starting with Topic 01 (Screws and fasteners). Use the history icon in the top bar anytime to open the legacy Module ${mod.number} page.</p>
       <div class="placeholder-actions">
-        <a class="action-btn" href="${mod.legacyPage}">Open legacy Module ${mod.number} page</a>
-        <a class="action-btn is-secondary" href="#/01-assembly/09-sine-bar">Preview 09 · Sine bar (M01)</a>
+        <a class="action-btn" href="#/01-assembly/01-screws-and-fasteners">Start Module 01 (Topic 01)</a>
         <a class="action-btn is-secondary" href="#/">← Back to all modules</a>
       </div>
     </section>

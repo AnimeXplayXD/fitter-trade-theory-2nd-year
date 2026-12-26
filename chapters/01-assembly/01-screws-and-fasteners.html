@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Screws and fasteners (2.1.115) · Assembly – 1 | Fitter Trade Theory</title>
+  <script>
+    try {
+      const t = localStorage.getItem('fitter-theme-v1') || 'dark';
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    } catch {}
+    if (window.self !== window.top || new URLSearchParams(window.location.search).has('embed')) {
+      document.documentElement.classList.add('is-embedded');
+    }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23151c24'/%3E%3Cpath d='M6 24h20L26 10z' fill='none' stroke='%23f0a52b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='7.5' cy='24' r='2.5' fill='%23c4ceda'/%3E%3Ccircle cx='24.5' cy='10' r='2.5' fill='%23c4ceda'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <style>
+    .render-frame {
+      position: relative;
+      background: #151c24;
+      border-bottom: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+    .render-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+    .render-pins {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .render-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.5px solid #f0a52b;
+      background: rgba(14, 19, 24, 0.82);
+      color: #f8be56;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: transform 160ms var(--ease-out), background 160ms ease, color 160ms ease;
+    }
+    .render-pin:hover,
+    .render-pin[aria-pressed="true"] {
+      background: #f0a52b;
+      color: #0e1318;
+      transform: translate(-50%, -50%) scale(1.16);
+    }
+    .render-caption-bar {
+      padding: 12px 14px;
+      background: var(--bg-panel);
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border-subtle);
+    }
+    .render-caption-bar strong {
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      margin-right: 6px;
+    }
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .cat-pill-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-top: 2px solid var(--accent-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .cat-pill-card h4 {
+      margin: 0 0 3px;
+      font-size: 0.86rem;
+      color: var(--text-primary);
+    }
+    .cat-pill-card p {
+      margin: 0;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .risk-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .risk-card {
+      background: var(--bad-bg);
+      border: 1px solid var(--bad);
+      border-left: 4px solid var(--bad);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+    .risk-card strong {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--text-primary);
+    }
+    .head-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 8px;
+      padding: 14px;
+    }
+    .head-tile {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 6px 10px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: border-color var(--t-fast), background var(--t-fast);
+    }
+    .head-tile:hover,
+    .head-tile[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .head-tile svg {
+      width: 66px;
+      height: 70px;
+    }
+    .head-tile-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .head-tile-sub {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+    .desig-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+    }
+    .desig-token {
+      padding: 8px 14px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-panel);
+      text-align: center;
+    }
+    .desig-token.is-accent {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .desig-token-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+    .desig-token-lbl {
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .footnotes-box {
+      margin: -10px 0 20px;
+      padding: 12px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+    .footnotes-box ul {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+    .footnotes-box li + li {
+      margin-top: 4px;
+    }
+    .obj-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+    .obj-list li + li { margin-top: 3px; }
+    .spec-grid-two {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      padding: 14px;
+      align-items: center;
+    }
+    .highlight-row {
+      background: var(--accent-dim);
+    }
+    .ref-table .is-discouraged {
+      color: var(--warn);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="topic-page-body">
+  <header class="topbar standalone-bar">
+    <div class="topbar-left">
+      <a href="../../index.html#/01-assembly/01-screws-and-fasteners" class="icon-btn">← Assembly Dialer</a>
+      <span class="chapter-pill">Topic 01 · Lesson 2.1.115</span>
+    </div>
+    <div class="topbar-right">
+      <button type="button" id="local-theme-toggle" class="icon-btn" aria-pressed="false">Light</button>
+    </div>
+  </header>
+
+  <main class="topic-page-main">
+    <div class="topic-container">
+
+      <!-- Header & Learning Objectives (PDF p. 1 & p. 2) -->
+      <header class="topic-header">
+        <div class="topic-meta-row">
+          <span class="lesson-chip">Lesson 2.1.115</span>
+          <span class="topic-meta-text">Module 01 · Topic 01 of 18 · Complete NIMI 2022 PDF Transfer</span>
+        </div>
+        <h1 class="topic-title">Screws &amp; Threaded Fasteners</h1>
+        <p class="topic-lead">How industrial fasteners hold assemblies safely using thread wedging action, minimum 1.5×D engagement, head/point geometry, self-tapping and drive screws, stud bolts, dowel pins, and IS:1367 property classes.</p>
+        <ul class="obj-list" aria-label="Lesson objectives">
+          <li>State the consequences of poorly selected fasteners and list the 7 industrial fastener categories.</li>
+          <li>Distinguish machine screws, machine bolts, cap screws, set screws (points A–E), self-tapping / thread-cutting / drive screws, stud bolts, and dowel pins.</li>
+          <li>Interpret metric designations (e.g., <code>M 8 × 35</code>), IS:1367 property classes (e.g., <code>5.8</code>), chemical composition limits, tempering temperatures, and nut mating rules.</li>
+        </ul>
+      </header>
+
+      <!-- Consequences of poor fastener selection -->
+      <h2 class="section-heading">Why Fastener Selection Matters</h2>
+      <div class="risk-row" role="list" aria-label="Results of poor fastener selection">
+        <div class="risk-card" role="listitem"><strong>⚠ Unsafe conditions</strong>Undersized or wrong-grade fasteners can shear, loosen, or fail in service.</div>
+        <div class="risk-card" role="listitem"><strong>⚠ Increased assembly cost</strong>Wrong thread series, lengths, or heads slow down fitting and cause rework.</div>
+        <div class="risk-card" role="listitem"><strong>⚠ Inferior product quality</strong>Poor clamping causes misalignment, vibration, leakage, or early wear.</div>
+      </div>
+
+      <!-- All 7 Industrial Fastener Categories (PDF p. 1) -->
+      <h2 class="section-heading">Industrial Fastener Categories (All 7)</h2>
+      <div class="mini-grid">
+        <div class="cat-pill-card"><h4>1. Threaded fasteners</h4><p>Wedging action of screw threads produces clamping pressure.</p></div>
+        <div class="cat-pill-card"><h4>2. Rivets</h4><p>Permanent joints by deforming the shank end.</p></div>
+        <div class="cat-pill-card"><h4>3. Pins</h4><p>Location, alignment &amp; retaining (e.g., dowel pins).</p></div>
+        <div class="cat-pill-card"><h4>4. Retaining rings / Circlips</h4><p>Axial retention on shafts or inside bores.</p></div>
+        <div class="cat-pill-card"><h4>5. Keys</h4><p>Transmit torque between shafts and hubs.</p></div>
+        <div class="cat-pill-card"><h4>6. Staples</h4><p>Light fastening of sheet/packing materials.</p></div>
+        <div class="cat-pill-card"><h4>7. Adhesives</h4><p>Chemical bonding for sealing or joint strength.</p></div>
+      </div>
+
+      <!-- 3D CAD Studio Lineup of the 6 Core Fasteners (PDF p. 1-3) -->
+      <section class="sheet-card" aria-label="3D fastener lineup">
+        <div class="sheet-card-head">
+          <div class="sheet-card-title">3D Fastener Overview · Tap pins 1–6</div>
+          <span class="topic-meta-text">Studio 3D render · Machined steel</span>
+        </div>
+        <div class="render-frame">
+          <img src="assets/fasteners-3d.jpg" alt="Studio 3D render of 6 precision steel fasteners from left to right: hex machine bolt with nut, knurled socket cap screw, slotted countersunk machine screw, cone-point socket set screw, double-ended stud bolt, and cylindrical dowel pin.">
+          <div class="render-pins" id="lineup-pins">
+            <button type="button" class="render-pin" data-idx="0" aria-pressed="true" style="left:12.5%; top:24%;" aria-label="1. Machine bolt and nut">1</button>
+            <button type="button" class="render-pin" data-idx="1" aria-pressed="false" style="left:28%; top:24%;" aria-label="2. Cap screw">2</button>
+            <button type="button" class="render-pin" data-idx="2" aria-pressed="false" style="left:43%; top:24%;" aria-label="3. Machine screw">3</button>
+            <button type="button" class="render-pin" data-idx="3" aria-pressed="false" style="left:58%; top:24%;" aria-label="4. Set screw">4</button>
+            <button type="button" class="render-pin" data-idx="4" aria-pressed="false" style="left:73%; top:24%;" aria-label="5. Stud bolt">5</button>
+            <button type="button" class="render-pin" data-idx="5" aria-pressed="false" style="left:87%; top:24%;" aria-label="6. Dowel pin">6</button>
+          </div>
+        </div>
+        <div class="render-caption-bar" id="lineup-caption" aria-live="polite"></div>
+      </section>
+
+      <!-- Interactive Drive-a-Screw & 1.5xD Clamping Simulator (PDF p. 1 Fig 1, Fig 4, Fig 5, Fig 6; p. 3 Fig 6) -->
+      <section class="sheet-card" aria-label="Interactive clamping and engagement simulation">
+        <div class="sheet-card-head">
+          <div class="sheet-card-title">Interactive Clamping &amp; 1.5 × D Engagement · Fig 1, 4, 5, 6</div>
+          <button type="button" class="action-btn is-secondary" id="clamp-anim-btn" style="min-height:32px; padding:3px 10px; font-size:0.74rem;">Animate tighten</button>
+        </div>
+        <div class="diagram-viewport">
+          <svg id="clamp-svg" viewBox="0 0 740 310" role="img" aria-labelledby="cl-title cl-desc">
+            <title id="cl-title">Cross-section clamping simulation</title>
+            <desc id="cl-desc">Interactive cross-section comparing machine bolt with nut, cap screw in tapped hole, and double-ended stud bolt showing minimum 1.5 times diameter engagement.</desc>
+            <defs>
+              <pattern id="plateHatchA" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="10" stroke="var(--datum-hatch)" stroke-width="1.8"/>
+              </pattern>
+              <pattern id="plateHatchB" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+                <line x1="0" y1="0" x2="0" y2="10" stroke="var(--datum-hatch)" stroke-width="1.8"/>
+              </pattern>
+              <linearGradient id="boltSteel" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="var(--steel-dark)"/>
+                <stop offset="32%" stop-color="var(--steel-hi)"/>
+                <stop offset="68%" stop-color="var(--steel-light)"/>
+                <stop offset="100%" stop-color="var(--steel-dark)"/>
+              </linearGradient>
+            </defs>
+            <g id="clamp-scene"></g>
+          </svg>
+        </div>
+        <div class="diagram-readout-strip">
+          <div class="readout-cell"><div class="readout-label">Diameter D</div><div class="readout-value" id="cl-out-d">12 mm</div></div>
+          <div class="readout-cell"><div class="readout-label">Min engage (1.5×D)</div><div class="readout-value is-accent" id="cl-out-min">18.0 mm</div></div>
+          <div class="readout-cell"><div class="readout-label">Actual engage</div><div class="readout-value is-ok" id="cl-out-act">18.0 mm</div></div>
+          <div class="readout-cell"><div class="readout-label">Bolt thread (2D+6)</div><div class="readout-value" id="cl-out-thr">30 mm</div></div>
+        </div>
+        <div class="controls-grid">
+          <div class="control-group">
+            <div class="control-label-row"><span>Joint type</span></div>
+            <div class="seg-group" role="group" aria-label="Fastener joint type">
+              <button type="button" class="seg-btn" data-joint="bolt" aria-pressed="true">Machine bolt</button>
+              <button type="button" class="seg-btn" data-joint="cap" aria-pressed="false">Cap screw</button>
+              <button type="button" class="seg-btn" data-joint="stud" aria-pressed="false">Stud bolt</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <div class="control-label-row"><label for="cl-dia">Nominal diameter D</label><span class="control-val" id="cl-lbl-dia">12 mm</span></div>
+            <input type="range" id="cl-dia" min="6" max="30" step="2" value="12">
+          </div>
+          <div class="control-group">
+            <div class="control-label-row"><label for="cl-eng">Engagement depth</label><span class="control-val" id="cl-lbl-eng">1.5 × D</span></div>
+            <input type="range" id="cl-eng" min="0.5" max="2.5" step="0.1" value="1.5">
+          </div>
+          <div class="control-group">
+            <div class="control-label-row"><label for="cl-tight">Tighten / clamp progress</label><span class="control-val" id="cl-lbl-tight">100%</span></div>
+            <input type="range" id="cl-tight" min="0" max="100" step="1" value="100">
+          </div>
+        </div>
+        <div class="status-banner is-ok" id="cl-banner" role="status"></div>
+      </section>
+
+      <!-- Interactive Head Styles & Self-Tapping Length Measurement (PDF p. 1 Fig 2-3, p. 2 Fig 7 & Fig 1) -->
+      <section class="sheet-card" aria-label="Screw head styles and length measurement">
+        <div class="sheet-card-head">
+          <div class="sheet-card-title">Head Styles &amp; Length Measurement · PDF Fig 3, 7 &amp; 1</div>
+          <div class="seg-group" role="group" aria-label="Head style category">
+            <button type="button" class="seg-btn" data-hcat="machine" aria-pressed="true">Machine (6)</button>
+            <button type="button" class="seg-btn" data-hcat="cap" aria-pressed="false">Cap (5)</button>
+            <button type="button" class="seg-btn" data-hcat="tapping" aria-pressed="false">Self-tapping (6)</button>
+          </div>
+        </div>
+        <div class="head-gallery" id="head-gallery"></div>
+        <div class="render-caption-bar" id="head-detail" aria-live="polite"></div>
+      </section>
+
+      <!-- Set Screw Points A–E (PDF p. 2 Fig 8 & Fig 9 + 3D Studio Render) -->
+      <section class="sheet-card" aria-label="Set screw points A to E">
+        <div class="sheet-card-head">
+          <div class="sheet-card-title">Set Screw Points (A–E) · Pulley &amp; Shaft Locking · Fig 8–9</div>
+          <div class="seg-group" role="group" aria-label="Select set screw point">
+            <button type="button" class="seg-btn" data-pt="A" aria-pressed="true">A · Flat</button>
+            <button type="button" class="seg-btn" data-pt="B" aria-pressed="false">B · Oval</button>
+            <button type="button" class="seg-btn" data-pt="C" aria-pressed="false">C · Cone</button>
+            <button type="button" class="seg-btn" data-pt="D" aria-pressed="false">D · Half-dog</button>
+            <button type="button" class="seg-btn" data-pt="E" aria-pressed="false">E · Full-dog</button>
+          </div>
+        </div>
+        <div class="render-frame">
+          <img src="assets/set-screw-points-3d.jpg" alt="Studio 3D render of five headless set screws side by side showing point profiles left to right: Flat, Oval, Cone, Half-dog, and Full-dog.">
+          <div class="render-pins" id="point-pins">
+            <button type="button" class="render-pin" data-pt="A" aria-pressed="true" style="left:16%; top:76%;" aria-label="Point A Flat">A</button>
+            <button type="button" class="render-pin" data-pt="B" aria-pressed="false" style="left:33%; top:76%;" aria-label="Point B Oval">B</button>
+            <button type="button" class="render-pin" data-pt="C" aria-pressed="false" style="left:50%; top:79%;" aria-label="Point C Cone">C</button>
+            <button type="button" class="render-pin" data-pt="D" aria-pressed="false" style="left:67%; top:77%;" aria-label="Point D Half-dog">D</button>
+            <button type="button" class="render-pin" data-pt="E" aria-pressed="false" style="left:84%; top:80%;" aria-label="Point E Full-dog">E</button>
+          </div>
+        </div>
+        <div class="spec-grid-two">
+          <div>
+            <svg id="set-screw-svg" viewBox="0 0 360 190" role="img" aria-label="Pulley hub and shaft locked with selected headless set screw point" style="width:100%; height:auto; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-sm);"></svg>
+          </div>
+          <div id="point-info" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- Self-Tapping, Thread-Cutting (F, BF, L) & Drive Screws (Type 21, Type U) (PDF p. 2-3 Fig 1–5) -->
+      <section class="sheet-card" aria-label="Thread-forming, thread-cutting and drive screws">
+        <div class="sheet-card-head">
+          <div class="sheet-card-title">Thread-Forming, Cutting &amp; Drive Screws · PDF Fig 1–5</div>
+          <button type="button" class="action-btn is-secondary" id="drive-sim-btn" style="min-height:32px; padding:3px 10px; font-size:0.74rem;">Drive into hole</button>
+        </div>
+        <div class="controls-grid" style="padding-bottom:6px;">
+          <div class="control-group" style="grid-column: 1 / -1;">
+            <div class="seg-group" role="group" aria-label="Fastening screw type">
+              <button type="button" class="seg-btn" data-stype="forming" aria-pressed="true">Self-tapping (forming)</button>
+              <button type="button" class="seg-btn" data-stype="F" aria-pressed="false">Type F (cut)</button>
+              <button type="button" class="seg-btn" data-stype="BF" aria-pressed="false">Type BF (cut)</button>
+              <button type="button" class="seg-btn" data-stype="L" aria-pressed="false">Type L (cut)</button>
+              <button type="button" class="seg-btn" data-stype="T21" aria-pressed="false">Drive Type 21</button>
+              <button type="button" class="seg-btn" data-stype="TU" aria-pressed="false">Drive Type U</button>
+            </div>
+          </div>
+        </div>
+        <div class="spec-grid-two" style="padding-top:4px;">
+          <svg id="special-screw-svg" viewBox="0 0 360 190" role="img" aria-label="Animated cross-section showing fastening screw entering material" style="width:100%; height:auto; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-sm);"></svg>
+          <div id="special-screw-info" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- Metric Designation Decoder (PDF p. 3: M 8 x 35) -->
+      <section class="sheet-card" aria-label="Metric bolt and screw designation decoder">
+        <div class="sheet-card-head">
+          <div class="sheet-card-title">Metric Thread Designation Decoder · PDF Example: M 8 × 35</div>
+        </div>
+        <div class="desig-box" aria-live="polite">
+          <div class="desig-token is-accent">
+            <div class="desig-token-val">M</div>
+            <div class="desig-token-lbl">Thread profile</div>
+          </div>
+          <div class="desig-token">
+            <div class="desig-token-val" id="desig-d-val">8</div>
+            <div class="desig-token-lbl">Nominal Ø (mm)</div>
+          </div>
+          <span style="font-size:1.3rem; color:var(--text-muted);">×</span>
+          <div class="desig-token">
+            <div class="desig-token-val" id="desig-l-val">35</div>
+            <div class="desig-token-lbl">Nominal length (mm)</div>
+          </div>
+        </div>
+        <div class="controls-grid">
+          <div class="control-group">
+            <div class="control-label-row"><label for="desig-d">Nominal diameter</label><span class="control-val" id="desig-d-lbl">8 mm</span></div>
+            <input type="range" id="desig-d" min="2" max="50" step="1" value="8">
+          </div>
+          <div class="control-group">
+            <div class="control-label-row"><label for="desig-l">Nominal length</label><span class="control-val" id="desig-l-lbl">35 mm</span></div>
+            <input type="range" id="desig-l" min="6" max="200" step="1" value="35">
+          </div>
+        </div>
+      </section>
+
+      <!-- Property Class Selector + Black Dot-Grid Handwritten Calculation Panel (PDF p. 3 IS: 1367) -->
+      <section class="sheet-card" aria-label="Property class selection">
+        <div class="sheet-card-head">
+          <div class="sheet-card-title">Property Classes (IS/ISO — IS: 1367) · Select Class</div>
+          <span class="topic-meta-text">Default PDF example: <strong>5.8</strong></span>
+        </div>
+        <div class="preset-row" style="padding:12px 14px;">
+          <div class="seg-group" id="pc-btns" role="group" aria-label="Select property class"></div>
+        </div>
+        <div class="diagram-readout-strip">
+          <div class="readout-cell"><div class="readout-label">Tensile strength</div><div class="readout-value is-accent" id="pc-out-ts">500 N/mm²</div></div>
+          <div class="readout-cell"><div class="readout-label">Yield ratio</div><div class="readout-value" id="pc-out-yr">80%</div></div>
+          <div class="readout-cell"><div class="readout-label">Yield stress</div><div class="readout-value is-ok" id="pc-out-ys">400 N/mm²</div></div>
+          <div class="readout-cell"><div class="readout-label">Mating nut class</div><div class="readout-value is-accent" id="pc-out-nut">5</div></div>
+        </div>
+        <div class="render-caption-bar" id="pc-meta" aria-live="polite"></div>
+      </section>
+
+      <div id="pc-calc-wrap"></div>
+
+      <!-- Complete PDF Reference Notes & Size Summary -->
+      <h2 class="section-heading">Fastener Specifications &amp; Summary</h2>
+      <div class="notes-grid">
+        <article class="note-card">
+          <h3>Machine screws (Fig 2–3)</h3>
+          <p>General assembly work. Coarse &amp; fine series, slotted or recessed heads. <strong>Ø 1.5–12 mm</strong>, length <strong>2–75 mm</strong>.</p>
+        </article>
+        <article class="note-card">
+          <h3>Machine bolts (Fig 4–5)</h3>
+          <p>Square &amp; hex heads for assemblies not needing close tolerance. Thread length <strong>2D + 6 mm</strong>. <strong>Ø 6–75 mm</strong>, length <strong>12–300 mm</strong>. Clamps by tightening the nut.</p>
+        </article>
+        <article class="note-card">
+          <h3>Cap screws (Fig 6–7)</h3>
+          <p>Closer tolerance, semi-finished bearing face, no nut. <strong>Ø 6–50 mm</strong>, length <strong>10–200 mm</strong>. Materials: aluminium, brass, bronze, mild steel, heat-treated alloy steel, stainless steel, titanium. Coarse, fine &amp; special threads.</p>
+        </article>
+        <article class="note-card">
+          <h3>Stud bolts &amp; dowel pins</h3>
+          <p><strong>Stud bolts:</strong> threaded both ends (<em>tap end</em> semi-permanent + <em>nut end</em> clamping). <strong>Dowel pins:</strong> non-threaded heat-treated alloy steel for absolute alignment &amp; fast exact reassembly.</p>
+        </article>
+      </div>
+
+      <!-- FULL Chemical Composition & Tempering Temp Table (PDF p. 4) -->
+      <h2 class="section-heading">Chemical Composition &amp; Minimum Tempering Temperature (IS: 1367)</h2>
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th>Property Class</th>
+              <th>Material &amp; Treatment</th>
+              <th>C min %</th>
+              <th>C max %</th>
+              <th>P max %</th>
+              <th>S max %</th>
+              <th>Min Tempering °C</th>
+            </tr>
+          </thead>
+          <tbody id="chem-tbody">
+            <tr data-row="4.6,4.8,5.8,6.8">
+              <td class="mono"><strong>4.6, 4.8, 5.8, 6.8*</strong></td>
+              <td>Low or medium carbon steel</td>
+              <td class="mono">—</td><td class="mono">0.55</td><td class="mono">0.05</td><td class="mono">0.06</td><td class="mono">—</td>
+            </tr>
+            <tr data-row="8.8">
+              <td class="mono"><strong>8.8</strong></td>
+              <td>Medium carbon steel, quenched &amp; tempered</td>
+              <td class="mono">0.25</td><td class="mono">0.55</td><td class="mono">0.04</td><td class="mono">0.05</td><td class="mono">425</td>
+            </tr>
+            <tr data-row="9.8">
+              <td class="mono"><strong class="is-discouraged">9.8†</strong></td>
+              <td>Medium carbon steel, quenched &amp; tempered</td>
+              <td class="mono">0.25</td><td class="mono">0.55</td><td class="mono">0.04</td><td class="mono">0.05</td><td class="mono">425</td>
+            </tr>
+            <tr data-row="10.9">
+              <td class="mono"><strong>10.9</strong></td>
+              <td>Medium carbon steel w/ additives (B, Mn, Cr) or alloy steel, Q&amp;T</td>
+              <td class="mono">0.20</td><td class="mono">0.55</td><td class="mono">0.04</td><td class="mono">0.05</td><td class="mono">425</td>
+            </tr>
+            <tr data-row="12.9">
+              <td class="mono"><strong>12.9</strong></td>
+              <td>Alloy steel, quenched &amp; tempered</td>
+              <td class="mono">0.20</td><td class="mono">0.50</td><td class="mono">0.035</td><td class="mono">0.035</td><td class="mono">380‡</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footnotes-box">
+        <strong>Table notes from NIMI 2022 PDF (p. 4):</strong>
+        <ul>
+          <li><code>*</code> Free-cutting steel is permitted for classes 4.6, 4.8, 5.8, and 6.8 with maximum limits: <strong>S 0.34%</strong>, <strong>P 0.11%</strong>, <strong>Lead 0.35%</strong>.</li>
+          <li>Alloy steel must contain one or more of: <strong>chromium (Cr), nickel (Ni), molybdenum (Mo), or vanadium (V)</strong>.</li>
+          <li>Minimum tempering temperatures listed above are <strong>mandatory</strong> for property classes 8.8 through 12.9 in all cases.</li>
+          <li><code>†</code> Property class <strong>9.8</strong> applies only up to <strong>16 mm</strong> thread diameter; listed for information only and manufacture is discouraged.</li>
+          <li><code>‡</code> For <strong>M20 and larger</strong> sizes of class 12.9, a minimum tempering temperature of <strong>425 °C</strong> may be used.</li>
+        </ul>
+      </div>
+
+      <!-- FULL Mating Screws and Nuts Table (PDF p. 4) -->
+      <h2 class="section-heading">Mating Property Classes — Screws, Bolts, Studs &amp; Nuts</h2>
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th>Bolts / Screws / Studs</th>
+              <th class="mono">3.6</th><th class="mono">4.6</th><th class="mono">4.8</th><th class="mono">5.6</th><th class="mono">5.8</th>
+              <th class="mono">6.8</th><th class="mono">8.8</th><th class="mono">9.8</th><th class="mono">10.9</th><th class="mono">12.9</th><th class="mono">14.9*</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Mating Nut Class</strong></td>
+              <td class="mono" colspan="5" style="text-align:center;"><strong>5</strong></td>
+              <td class="mono"><strong>6</strong></td>
+              <td class="mono"><strong>8</strong></td>
+              <td class="mono"><strong>9</strong></td>
+              <td class="mono"><strong>10</strong></td>
+              <td class="mono"><strong>12</strong></td>
+              <td class="mono"><strong>14</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footnotes-box">
+        <ul>
+          <li>A nut of a <strong>higher property class</strong> can normally be used in place of a lower property class nut.</li>
+          <li><code>*</code> Property class <strong>14.9</strong> is <strong>not</strong> an ISO or ANSI standard (quenched &amp; tempered).</li>
+        </ul>
+      </div>
+
+    </div>
+  </main>
+
+  <script type="module">
+    import { createHandwriter } from '../../js/handwriter.js';
+
+    const THEME_KEY = 'fitter-theme-v1';
+    const localThemeBtn = document.getElementById('local-theme-toggle');
+    function setTheme(theme) {
+      const isLight = theme === 'light';
+      document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
+      if (localThemeBtn) {
+        localThemeBtn.textContent = isLight ? 'Dark' : 'Light';
+        localThemeBtn.setAttribute('aria-pressed', String(isLight));
+      }
+      try { localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark'); } catch {}
+    }
+    setTheme(document.documentElement.getAttribute('data-theme') || 'dark');
+    if (localThemeBtn) {
+      localThemeBtn.addEventListener('click', () => {
+        setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+      });
+    }
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedMotion = motionQuery.matches;
+    const getReducedMotion = () => reducedMotion;
+    if (typeof motionQuery.addEventListener === 'function') {
+      motionQuery.addEventListener('change', (e) => { reducedMotion = e.matches; });
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.origin !== window.location.origin || !e.data) return;
+      if (e.data.type === 'fitter:theme') setTheme(e.data.theme);
+      if (e.data.type === 'fitter:reduced-motion') reducedMotion = Boolean(e.data.value);
+    });
+
+    // Notify shell on page interaction so expanded dialer auto-collapses to mini half-circle
+    let lastWheelPing = 0;
+    function notifyInteract() {
+      if (window.self !== window.top) {
+        window.parent.postMessage({ type: 'fitter:page-interact' }, window.location.origin);
+      }
+    }
+    window.addEventListener('pointerdown', notifyInteract, { passive: true });
+    window.addEventListener('touchstart', notifyInteract, { passive: true });
+    window.addEventListener('focusin', notifyInteract);
+    window.addEventListener('wheel', () => {
+      const now = Date.now();
+      if (now - lastWheelPing > 180) { lastWheelPing = now; notifyInteract(); }
+    }, { passive: true });
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function svgEl(tag, attrs = {}) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+      return el;
+    }
+
+    // ---- 1. 3D Fastener Lineup Pins ----
+    const LINEUP = [
+      { tag: '1 · MACHINE BOLT & NUT', text: 'Square or hex head. Used where close tolerance is not required. Thread length = 2D + 6 mm. Sizes: Ø 6–75 mm, length 12–300 mm. Tightening the nut creates clamping.' },
+      { tag: '2 · CAP SCREW', text: 'Stronger, closer-tolerance, better finish; semi-finished bearing face, no nut. Fits clearance hole into tapped hole. Sizes: Ø 6–50 mm, length 10–200 mm.' },
+      { tag: '3 · MACHINE SCREW', text: 'General assembly work; coarse & fine series; slotted or recessed heads (round, oval, flat, pan, truss, fillister). Sizes: Ø 1.5–12 mm, length 2–75 mm.' },
+      { tag: '4 · SET SCREW', text: 'Headless, slotted or socket drive, threaded full length. Prevents pulleys slipping on shafts, positions collars, holds shafts in assemblies (points A–E).' },
+      { tag: '5 · STUD BOLT', text: 'Threaded both ends: tap end screws semi-permanently into a tapped hole while nut end accepts a standard nut to clamp components together.' },
+      { tag: '6 · DOWEL PIN', text: 'Non-threaded heat-treated alloy steel locating pin. Guarantees exact alignment between mating parts and allows quick, repeatable reassembly.' },
+    ];
+    const lineupCaption = document.getElementById('lineup-caption');
+    const lineupPins = Array.from(document.querySelectorAll('#lineup-pins .render-pin'));
+    function selectLineup(idx) {
+      lineupPins.forEach((p, i) => p.setAttribute('aria-pressed', String(i === idx)));
+      lineupCaption.innerHTML = `<strong>${LINEUP[idx].tag}:</strong> ${LINEUP[idx].text}`;
+    }
+    lineupPins.forEach((p) => p.addEventListener('click', () => selectLineup(Number(p.dataset.idx))));
+    selectLineup(0);
+
+    // ---- 2. Interactive Clamping & 1.5 x D Engagement Simulator ----
+    const clampState = { joint: 'bolt', D: 12, engRatio: 1.5, tighten: 100 };
+    const clampScene = document.getElementById('clamp-scene');
+    const clDia = document.getElementById('cl-dia');
+    const clEng = document.getElementById('cl-eng');
+    const clTight = document.getElementById('cl-tight');
+    const clBanner = document.getElementById('cl-banner');
+    const jointBtns = Array.from(document.querySelectorAll('[data-joint]'));
+    let clampAnimRaf = 0;
+
+    function renderClamp() {
+      const { joint, D, engRatio, tighten } = clampState;
+      const minEng = 1.5 * D;
+      const actEng = engRatio * D;
+      const thrLen = 2 * D + 6;
+      const tNorm = tighten / 100;
+
+      document.getElementById('cl-out-d').textContent = `${D} mm`;
+      document.getElementById('cl-out-min').textContent = `${minEng.toFixed(1)} mm`;
+      const outAct = document.getElementById('cl-out-act');
+      outAct.textContent = `${actEng.toFixed(1)} mm`;
+      outAct.className = `readout-value ${engRatio >= 1.5 ? 'is-ok' : 'is-warn'}`;
+      document.getElementById('cl-out-thr').textContent = `${thrLen} mm`;
+      document.getElementById('cl-lbl-dia').textContent = `${D} mm`;
+      document.getElementById('cl-lbl-eng').textContent = `${engRatio.toFixed(1)} × D`;
+      document.getElementById('cl-lbl-tight').textContent = `${Math.round(tighten)}%`;
+
+      if (engRatio < 1.5) {
+        clBanner.className = 'status-banner is-warn';
+        clBanner.innerHTML = `<span><strong>⚠ Below minimum 1.5 × D (${actEng.toFixed(1)} &lt; ${minEng.toFixed(1)} mm):</strong> Insufficient thread engagement risks stripping the mating threads under load.</span>`;
+      } else {
+        clBanner.className = 'status-banner is-ok';
+        clBanner.innerHTML = `<span><strong>✓ Safe clamping engagement (${engRatio.toFixed(1)} × D):</strong> Engaged length ${actEng.toFixed(1)} mm meets the minimum 1.5 × D (${minEng.toFixed(1)} mm) rule for maximum strength.</span>`;
+      }
+
+      clampScene.innerHTML = '';
+      const cx = 330;
+      const shankW = Math.max(24, Math.min(62, D * 2.1));
+      const plateGap = (1 - tNorm) * 18;
+      const upperTop = 94;
+      const plateH = 58;
+      const lowerTop = upperTop + plateH + plateGap;
+      const engPx = Math.max(20, Math.min(96, actEng * 1.9));
+      const lowerH = Math.max(plateH + 18, engPx + 24);
+      const liftY = (1 - tNorm) * 28;
+
+      // Upper plate (clearance hole)
+      clampScene.appendChild(svgEl('rect', { x: 140, y: upperTop, width: cx - shankW / 2 - 148, height: plateH, fill: 'var(--datum-fill)', stroke: 'var(--steel-light)', 'stroke-width': 1.4 }));
+      clampScene.appendChild(svgEl('rect', { x: 140, y: upperTop, width: cx - shankW / 2 - 148, height: plateH, fill: 'url(#plateHatchA)' }));
+      clampScene.appendChild(svgEl('rect', { x: cx + shankW / 2 + 8, y: upperTop, width: 520 - (cx + shankW / 2 + 8), height: plateH, fill: 'var(--datum-fill)', stroke: 'var(--steel-light)', 'stroke-width': 1.4 }));
+      clampScene.appendChild(svgEl('rect', { x: cx + shankW / 2 + 8, y: upperTop, width: 520 - (cx + shankW / 2 + 8), height: plateH, fill: 'url(#plateHatchA)' }));
+
+      // Lower plate (through clearance for bolt, blind tapped hole for cap screw / stud)
+      if (joint === 'bolt') {
+        clampScene.appendChild(svgEl('rect', { x: 140, y: lowerTop, width: cx - shankW / 2 - 148, height: plateH, fill: 'var(--work-fill)', stroke: 'var(--work-stroke)', 'stroke-width': 1.4 }));
+        clampScene.appendChild(svgEl('rect', { x: 140, y: lowerTop, width: cx - shankW / 2 - 148, height: plateH, fill: 'url(#plateHatchB)' }));
+        clampScene.appendChild(svgEl('rect', { x: cx + shankW / 2 + 8, y: lowerTop, width: 520 - (cx + shankW / 2 + 8), height: plateH, fill: 'var(--work-fill)', stroke: 'var(--work-stroke)', 'stroke-width': 1.4 }));
+        clampScene.appendChild(svgEl('rect', { x: cx + shankW / 2 + 8, y: lowerTop, width: 520 - (cx + shankW / 2 + 8), height: plateH, fill: 'url(#plateHatchB)' }));
+      } else {
+        const holePath = `M 140 ${lowerTop} L ${cx - shankW / 2} ${lowerTop} L ${cx - shankW / 2} ${lowerTop + engPx} L ${cx} ${lowerTop + engPx + 10} L ${cx + shankW / 2} ${lowerTop + engPx} L ${cx + shankW / 2} ${lowerTop} L 520 ${lowerTop} L 520 ${lowerTop + lowerH} L 140 ${lowerTop + lowerH} Z`;
+        clampScene.appendChild(svgEl('path', { d: holePath, fill: 'var(--work-fill)', stroke: 'var(--work-stroke)', 'stroke-width': 1.4 }));
+        clampScene.appendChild(svgEl('path', { d: holePath, fill: 'url(#plateHatchB)' }));
+      }
+
+      // Draw fastener body
+      const boltBottom = joint === 'bolt' ? lowerTop + plateH + 34 : lowerTop + engPx;
+      const boltTop = joint === 'stud' ? upperTop - 38 : upperTop - liftY;
+      clampScene.appendChild(svgEl('rect', {
+        x: cx - shankW / 2, y: boltTop, width: shankW, height: boltBottom - boltTop,
+        fill: 'url(#boltSteel)', stroke: 'var(--steel-hi)', 'stroke-width': 1.2,
+      }));
+
+      // Thread pitch ridges
+      const threadStart = joint === 'bolt' ? lowerTop + 12 : (joint === 'stud' ? upperTop - 32 : lowerTop - 6);
+      for (let ty = threadStart; ty < boltBottom - 4; ty += 7) {
+        if (joint === 'stud' && ty > upperTop - 4 && ty < lowerTop - 4) continue; // smooth center waist
+        clampScene.appendChild(svgEl('line', {
+          x1: cx - shankW / 2 - 1, y1: ty, x2: cx + shankW / 2 + 1, y2: ty + 3,
+          stroke: 'var(--steel-dark)', 'stroke-width': 1.3,
+        }));
+      }
+
+      // Head / Nut geometry
+      if (joint === 'bolt') {
+        const hw = shankW * 1.65;
+        clampScene.appendChild(svgEl('rect', { x: cx - hw / 2, y: upperTop - 26 - liftY, width: hw, height: 26, rx: 3, fill: 'url(#boltSteel)', stroke: 'var(--steel-hi)', 'stroke-width': 1.3 }));
+        // Nut rises from bottom as tightened
+        const nutY = lowerTop + plateH + (1 - tNorm) * 20;
+        clampScene.appendChild(svgEl('rect', { x: cx - hw / 2, y: nutY, width: hw, height: 24, rx: 3, fill: 'url(#boltSteel)', stroke: 'var(--accent)', 'stroke-width': 1.6 }));
+      } else if (joint === 'cap') {
+        const hw = shankW * 1.5;
+        clampScene.appendChild(svgEl('rect', { x: cx - hw / 2, y: upperTop - 28 - liftY, width: hw, height: 28, rx: 2, fill: 'url(#boltSteel)', stroke: 'var(--accent)', 'stroke-width': 1.5 }));
+        clampScene.appendChild(svgEl('rect', { x: cx - shankW * 0.34, y: upperTop - 28 - liftY, width: shankW * 0.68, height: 12, fill: 'var(--steel-dark)' }));
+      } else {
+        // Stud top nut travels down onto upper plate
+        const hw = shankW * 1.65;
+        const nutY = upperTop - 24 - liftY * 0.7;
+        clampScene.appendChild(svgEl('rect', { x: cx - hw / 2, y: nutY, width: hw, height: 24, rx: 3, fill: 'url(#boltSteel)', stroke: 'var(--accent)', 'stroke-width': 1.6 }));
+        const tapLbl = svgEl('text', { x: cx - shankW / 2 - 14, y: lowerTop + engPx / 2 + 4, 'text-anchor': 'end', fill: 'var(--accent)', 'font-family': 'var(--font-mono)', 'font-size': '10', 'font-weight': '700' });
+        tapLbl.textContent = 'TAP END';
+        const nutLbl = svgEl('text', { x: cx - hw / 2 - 10, y: upperTop - 8, 'text-anchor': 'end', fill: 'var(--accent)', 'font-family': 'var(--font-mono)', 'font-size': '10', 'font-weight': '700' });
+        nutLbl.textContent = 'NUT END';
+        clampScene.append(tapLbl, nutLbl);
+      }
+
+      // Clamping force arrows (stronger amber as tightened)
+      if (tNorm > 0.25) {
+        const arrowX = 438;
+        clampScene.appendChild(svgEl('line', { x1: arrowX, y1: upperTop - 28, x2: arrowX, y2: upperTop - 4, stroke: 'var(--accent)', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+        clampScene.appendChild(svgEl('polygon', { points: `${arrowX - 6},${upperTop - 11} ${arrowX + 6},${upperTop - 11} ${arrowX},${upperTop - 2}`, fill: 'var(--accent)' }));
+        const upBase = lowerTop + (joint === 'bolt' ? plateH : lowerH);
+        clampScene.appendChild(svgEl('line', { x1: arrowX, y1: upBase + 28, x2: arrowX, y2: upBase + 4, stroke: 'var(--accent)', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+        clampScene.appendChild(svgEl('polygon', { points: `${arrowX - 6},${upBase + 11} ${arrowX + 6},${upBase + 11} ${arrowX},${upBase + 2}`, fill: 'var(--accent)' }));
+      }
+
+      // Engagement dimension bracket
+      const dimX = 550;
+      const dTop = lowerTop;
+      const dBot = joint === 'bolt' ? lowerTop + plateH : lowerTop + engPx;
+      clampScene.appendChild(svgEl('line', { x1: 526, y1: dTop, x2: dimX + 6, y2: dTop, stroke: 'var(--text-muted)', 'stroke-width': 1 }));
+      clampScene.appendChild(svgEl('line', { x1: 526, y1: dBot, x2: dimX + 6, y2: dBot, stroke: 'var(--text-muted)', 'stroke-width': 1 }));
+      clampScene.appendChild(svgEl('line', { x1: dimX, y1: dTop, x2: dimX, y2: dBot, stroke: engRatio >= 1.5 ? 'var(--ok)' : 'var(--warn)', 'stroke-width': 2 }));
+      const engText = svgEl('text', { x: dimX + 12, y: (dTop + dBot) / 2 + 4, fill: engRatio >= 1.5 ? 'var(--ok)' : 'var(--warn)', 'font-family': 'var(--font-mono)', 'font-size': '11.5', 'font-weight': '700' });
+      engText.textContent = `Engage = ${engRatio.toFixed(1)}×D (${actEng.toFixed(1)} mm)`;
+      clampScene.appendChild(engText);
+
+      // Center axis line
+      clampScene.appendChild(svgEl('line', { x1: cx, y1: 30, x2: cx, y2: 292, stroke: 'var(--accent)', 'stroke-width': 0.9, 'stroke-dasharray': '7 4 2 4', 'stroke-opacity': 0.5 }));
+    }
+
+    jointBtns.forEach((b) => b.addEventListener('click', () => {
+      clampState.joint = b.dataset.joint;
+      jointBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      renderClamp();
+    }));
+    clDia.addEventListener('input', () => { clampState.D = Number(clDia.value); renderClamp(); });
+    clEng.addEventListener('input', () => { clampState.engRatio = Number(clEng.value); renderClamp(); });
+    clTight.addEventListener('input', () => { cancelAnimationFrame(clampAnimRaf); clampState.tighten = Number(clTight.value); renderClamp(); });
+    document.getElementById('clamp-anim-btn').addEventListener('click', () => {
+      if (reducedMotion) { clampState.tighten = clampState.tighten > 50 ? 0 : 100; clTight.value = String(clampState.tighten); renderClamp(); return; }
+      cancelAnimationFrame(clampAnimRaf);
+      const start = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - start) / 1100);
+        clampState.tighten = p * 100;
+        clTight.value = String(Math.round(clampState.tighten));
+        renderClamp();
+        if (p < 1) clampAnimRaf = requestAnimationFrame(step);
+      }
+      clampAnimRaf = requestAnimationFrame(step);
+    });
+    renderClamp();
+
+    // ---- 3. Head Styles & Length Measurement Explorer (PDF p. 1 Fig 3, p. 2 Fig 7 & Fig 1) ----
+    const HEADS = {
+      machine: [
+        { name: 'Round', sub: 'Slotted / recessed', desc: 'Domed round head for general-purpose light machine assembly.', path: 'M14 26 A19 14 0 0 1 52 26 Z', lenY1: 26, lenY2: 64 },
+        { name: 'Oval', sub: 'Raised countersunk', desc: 'Countersunk underside with lightly domed top for finished appearance.', path: 'M14 16 Q33 8 52 16 L41 29 L25 29 Z', lenY1: 16, lenY2: 64 },
+        { name: 'Flat', sub: 'Flush countersunk', desc: 'Sits flush inside a countersunk hole; length includes the head.', path: 'M14 16 L52 16 L41 29 L25 29 Z', lenY1: 16, lenY2: 64 },
+        { name: 'Pan', sub: 'Wide low dome', desc: 'Flat bearing surface with rounded shoulder for strong sheet clamping.', path: 'M15 26 Q15 16 33 16 Q51 16 51 26 Z', lenY1: 26, lenY2: 64 },
+        { name: 'Truss', sub: 'Extra wide low', desc: 'Extra-wide low curved head spreads clamping load on thin sheets.', path: 'M10 26 Q33 12 56 26 Z', lenY1: 26, lenY2: 64 },
+        { name: 'Fillister', sub: 'Tall cylinder', desc: 'Deep cylindrical head gives deep driver slot engagement & extra torque.', path: 'M18 14 Q33 9 48 14 L48 26 L18 26 Z', lenY1: 26, lenY2: 64 },
+      ],
+      cap: [
+        { name: 'A · Flat CSK', sub: 'Slotted or socket', desc: 'Flush-seating countersunk cap screw for high-strength precision faces.', path: 'M14 16 L52 16 L41 29 L25 29 Z', lenY1: 16, lenY2: 64 },
+        { name: 'B · Round', sub: 'Slotted or socket', desc: 'Low domed bearing head used where protruding smooth contour is wanted.', path: 'M15 26 A18 13 0 0 1 51 26 Z', lenY1: 26, lenY2: 64 },
+        { name: 'C · Fillister', sub: 'Socket head', desc: 'Heavy cylindrical socket head for counterbored high-torque assemblies.', path: 'M17 12 L49 12 L49 26 L17 26 Z', lenY1: 26, lenY2: 64 },
+        { name: 'D · Oval', sub: 'Slotted', desc: 'Semi-countersunk oval head combining flush seating with rounded crown.', path: 'M14 16 Q33 8 52 16 L41 29 L25 29 Z', lenY1: 16, lenY2: 64 },
+        { name: 'E · Hexagon', sub: 'Hex wrench', desc: 'Six-sided external hex cap screw tightened by ring/open spanner or socket.', path: 'M16 14 L50 14 L50 26 L16 26 Z', lenY1: 26, lenY2: 64 },
+      ],
+      tapping: [
+        { name: 'A · Round', sub: 'Measure under head', desc: 'Standard round head self-tapping screw. Length is measured from underside of head to tip.', path: 'M14 26 A19 13 0 0 1 52 26 Z', lenY1: 26, lenY2: 64 },
+        { name: 'B · Binding / Pan', sub: 'Measure under head', desc: 'Wide bearing face for thin sheet work. Length measured under head to tip.', path: 'M14 26 Q14 16 33 16 Q52 16 52 26 Z', lenY1: 26, lenY2: 64 },
+        { name: 'C · Stove / Truss', sub: 'Measure under head', desc: 'Low broad dome prevents pull-through in soft sheets. Length under head to tip.', path: 'M9 26 Q33 12 57 26 Z', lenY1: 26, lenY2: 64 },
+        { name: 'D · CSK Flat', sub: 'Includes head!', desc: 'Countersunk flat head: nominal length includes the ENTIRE head from flat top to tip.', path: 'M14 16 L52 16 L41 29 L25 29 Z', lenY1: 16, lenY2: 64 },
+        { name: 'E · CSK Oval', sub: 'To bevel edge', desc: 'Countersunk oval head: length is measured from the bevel rim edge (not dome crown) to tip.', path: 'M14 18 Q33 9 52 18 L41 29 L25 29 Z', lenY1: 18, lenY2: 64 },
+        { name: 'F · Hexagon', sub: 'Measure under head', desc: 'Hex head for power nut-driver torque. Length measured from underside of head to tip.', path: 'M16 14 L50 14 L50 26 L16 26 Z', lenY1: 26, lenY2: 64 },
+      ],
+    };
+    const headGallery = document.getElementById('head-gallery');
+    const headDetail = document.getElementById('head-detail');
+    const hCatBtns = Array.from(document.querySelectorAll('[data-hcat]'));
+    function renderHeads(cat, selIdx = 0) {
+      headGallery.innerHTML = '';
+      HEADS[cat].forEach((h, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'head-tile';
+        btn.setAttribute('aria-pressed', String(i === selIdx));
+        btn.innerHTML = `
+          <svg viewBox="0 0 66 72" aria-hidden="true">
+            <rect x="25" y="26" width="16" height="36" fill="var(--steel-light)" stroke="var(--steel-hi)" stroke-width="1"/>
+            <line x1="25" y1="33" x2="41" y2="36" stroke="var(--steel-dark)" stroke-width="1.3"/>
+            <line x1="25" y1="40" x2="41" y2="43" stroke="var(--steel-dark)" stroke-width="1.3"/>
+            <line x1="25" y1="47" x2="41" y2="50" stroke="var(--steel-dark)" stroke-width="1.3"/>
+            <line x1="25" y1="54" x2="41" y2="57" stroke="var(--steel-dark)" stroke-width="1.3"/>
+            <path d="${h.path}" fill="var(--steel-hi)" stroke="var(--steel-dark)" stroke-width="1.2"/>
+            ${i === selIdx ? `<line x1="5" y1="${h.lenY1}" x2="5" y2="${h.lenY2}" stroke="var(--accent)" stroke-width="2"/><line x1="2" y1="${h.lenY1}" x2="14" y2="${h.lenY1}" stroke="var(--accent)" stroke-width="1.3"/><line x1="2" y1="${h.lenY2}" x2="25" y2="${h.lenY2}" stroke="var(--accent)" stroke-width="1.3"/>` : ''}
+          </svg>
+          <span class="head-tile-label">${h.name}</span>
+          <span class="head-tile-sub">${h.sub}</span>
+        `;
+        btn.addEventListener('click', () => renderHeads(cat, i));
+        headGallery.appendChild(btn);
+      });
+      const item = HEADS[cat][selIdx];
+      headDetail.innerHTML = `<strong>${item.name.toUpperCase()} (${item.sub}):</strong> ${item.desc}`;
+    }
+    hCatBtns.forEach((b) => b.addEventListener('click', () => {
+      hCatBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      renderHeads(b.dataset.hcat, 0);
+    }));
+    renderHeads('machine', 0);
+
+    // ---- 4. Set Screw Points A–E Explorer (PDF p. 2 Fig 8–9) ----
+    const POINTS = {
+      A: { name: 'A — Flat point', use: 'Used on parts requiring frequent adjustment.', tip: 'M165 86 L195 86', seat: '' },
+      B: { name: 'B — Oval point', use: 'Used against a shaft that has been spotted (dimpled) to receive it.', tip: 'M165 86 Q180 96 195 86', seat: 'M167 86 Q180 95 193 86' },
+      C: { name: 'C — Cone point', use: 'Used for setting machine parts permanently on a shaft, and as a pivot, hanger, or adjustment.', tip: 'M165 86 L180 101 L195 86', seat: 'M166 86 L180 101 L194 86' },
+      D: { name: 'D — Half-dog point', use: 'Most useful general-purpose locking point; acts as a dowel entering a drilled hole in the shaft.', tip: 'M165 86 L171 86 L171 95 L189 95 L189 86 L195 86', seat: 'M171 86 L171 96 L189 96 L189 86' },
+      E: { name: 'E — Full-dog point', use: 'Acts like a key that slides axially along a machined keyway in the shaft.', tip: 'M165 86 L172 86 L172 108 L188 108 L188 86 L195 86', seat: 'M172 86 L172 109 L188 109 L188 86' },
+    };
+    const setSvg = document.getElementById('set-screw-svg');
+    const ptInfo = document.getElementById('point-info');
+    const ptBtns = Array.from(document.querySelectorAll('[data-pt]'));
+    function selectPoint(code) {
+      ptBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pt === code)));
+      const p = POINTS[code];
+      ptInfo.innerHTML = `
+        <h3 style="margin:0 0 6px; color:var(--accent);">${p.name}</h3>
+        <p style="margin:0 0 10px; font-size:0.9rem; color:var(--text-secondary);">${p.use}</p>
+        <p style="margin:0; font-size:0.78rem; color:var(--text-muted); font-family:var(--font-mono);">PDF Fig 8–9 · Headless slotted or socket drive, full-length thread.</p>
+      `;
+      setSvg.innerHTML = `
+        <rect x="40" y="34" width="280" height="52" fill="var(--datum-fill)" stroke="var(--steel-light)" stroke-width="1.3"/>
+        <text x="52" y="54" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">PULLEY HUB</text>
+        <rect x="40" y="86" width="280" height="72" fill="var(--work-fill)" stroke="var(--work-stroke)" stroke-width="1.4"/>
+        <text x="52" y="136" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10">SHAFT</text>
+        ${p.seat ? `<path d="${p.seat}" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1.5"/>` : ''}
+        <path d="M165 20 L195 20 L195 86 L165 86 Z" fill="var(--steel-hi)" stroke="var(--steel-dark)" stroke-width="1.2"/>
+        <rect x="172" y="20" width="16" height="9" fill="var(--steel-dark)"/>
+        <path d="${p.tip} L195 86 L165 86 Z" fill="var(--accent)"/>
+        <line x1="165" y1="34" x2="195" y2="38" stroke="var(--steel-dark)" stroke-width="1.3"/>
+        <line x1="165" y1="45" x2="195" y2="49" stroke="var(--steel-dark)" stroke-width="1.3"/>
+        <line x1="165" y1="56" x2="195" y2="60" stroke="var(--steel-dark)" stroke-width="1.3"/>
+        <line x1="165" y1="67" x2="195" y2="71" stroke="var(--steel-dark)" stroke-width="1.3"/>
+      `;
+    }
+    ptBtns.forEach((b) => b.addEventListener('click', () => selectPoint(b.dataset.pt)));
+    selectPoint('A');
+
+    // ---- 5. Special Fastening Screws Simulator (PDF p. 2-3 Fig 1–5) ----
+    const SPECIALS = {
+      forming: { title: 'Self-tapping (thread-forming)', action: 'rotate', note: 'Eliminates the cost of pre-tapping by plastically displacing material to form its own mating thread as it is driven into a pilot hole.' },
+      F: { title: 'Type F — Thread-cutting screw', action: 'rotate', note: 'Hardened flutes actually cut (remove chips) a standard machine thread. Used in castings and forgings.' },
+      BF: { title: 'Type BF — Thread-cutting screw', action: 'rotate', note: 'Spaced cutting thread profile recommended specifically for die castings and plastics.' },
+      L: { title: 'Type L — Thread-cutting screw', action: 'rotate', note: 'Widely used with plastics for clean cutting without cracking bosses.' },
+      T21: { title: 'Type 21 Drive screw (pointed)', action: 'hammer', note: 'Hammered directly into a drilled or punched hole of proper size to form a permanent joint.' },
+      TU: { title: 'Type U Drive screw (blunt pilot)', action: 'hammer', note: 'Blunt pilot tip with spiral multi-start flutes; hammered permanently into drilled/punched holes.' },
+    };
+    const spSvg = document.getElementById('special-screw-svg');
+    const spInfo = document.getElementById('special-screw-info');
+    const spBtns = Array.from(document.querySelectorAll('[data-stype]'));
+    let spType = 'forming';
+    let spDepth = 0.65;
+    let spRaf = 0;
+
+    function renderSpecial() {
+      const s = SPECIALS[spType];
+      const travelY = -28 + spDepth * 68;
+      const tipShape = spType === 'TU'
+        ? `M165 ${travelY + 66} L168 ${travelY + 78} L192 ${travelY + 78} L195 ${travelY + 66}`
+        : `M165 ${travelY + 66} L180 ${travelY + 86} L195 ${travelY + 66}`;
+      const isCut = spType === 'F' || spType === 'BF' || spType === 'L';
+      spSvg.innerHTML = `
+        <rect x="44" y="88" width="122" height="72" fill="var(--work-fill)" stroke="var(--work-stroke)" stroke-width="1.3"/>
+        <rect x="194" y="88" width="122" height="72" fill="var(--work-fill)" stroke="var(--work-stroke)" stroke-width="1.3"/>
+        <rect x="166" y="88" width="28" height="72" fill="var(--bg-surface)"/>
+        <path d="M152 ${travelY} Q180 ${travelY - 12} 208 ${travelY} L208 ${travelY + 8} L152 ${travelY + 8} Z" fill="var(--steel-hi)" stroke="var(--steel-dark)" stroke-width="1.2"/>
+        <rect x="165" y="${travelY + 8}" width="30" height="58" fill="var(--steel-light)" stroke="var(--steel-dark)" stroke-width="1.2"/>
+        <path d="${tipShape} Z" fill="${isCut ? 'var(--accent)' : 'var(--steel-mid)'}" stroke="var(--steel-dark)" stroke-width="1.1"/>
+        ${[16, 26, 36, 46, 56].map((o) => `<line x1="164" y1="${travelY + o}" x2="196" y2="${travelY + o + (spType.startsWith('T') ? 9 : 4)}" stroke="var(--steel-dark)" stroke-width="1.6"/>`).join('')}
+        ${isCut ? `<rect x="177" y="${travelY + 46}" width="6" height="30" fill="var(--bg-surface)"/>` : ''}
+        <text x="54" y="108" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10">${s.action === 'hammer' ? 'HAMMERED IN' : 'DRIVEN & ROTATED'}</text>
+      `;
+      spInfo.innerHTML = `
+        <h3 style="margin:0 0 6px; color:var(--accent);">${s.title}</h3>
+        <p style="margin:0 0 8px; font-size:0.9rem; color:var(--text-secondary);">${s.note}</p>
+        <p style="margin:0; font-size:0.78rem; color:var(--text-muted); font-family:var(--font-mono);">Action: ${s.action === 'hammer' ? 'Hammer blow → permanent joint' : 'Torque rotation → internal thread'}</p>
+      `;
+    }
+    spBtns.forEach((b) => b.addEventListener('click', () => {
+      spType = b.dataset.stype;
+      spBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      renderSpecial();
+    }));
+    document.getElementById('drive-sim-btn').addEventListener('click', () => {
+      if (reducedMotion) { spDepth = spDepth > 0.5 ? 0.05 : 0.9; renderSpecial(); return; }
+      cancelAnimationFrame(spRaf);
+      const start = performance.now();
+      function frame(now) {
+        const p = Math.min(1, (now - start) / (SPECIALS[spType].action === 'hammer' ? 550 : 950));
+        spDepth = p < 0.85 ? p / 0.85 : 1 - (p - 0.85) * 0.2;
+        renderSpecial();
+        if (p < 1) spRaf = requestAnimationFrame(frame);
+      }
+      spRaf = requestAnimationFrame(frame);
+    });
+    renderSpecial();
+
+    // ---- 6. Metric Designation Decoder ----
+    const dSlider = document.getElementById('desig-d');
+    const lSlider = document.getElementById('desig-l');
+    function updateDesig() {
+      document.getElementById('desig-d-val').textContent = dSlider.value;
+      document.getElementById('desig-d-lbl').textContent = `${dSlider.value} mm`;
+      document.getElementById('desig-l-val').textContent = lSlider.value;
+      document.getElementById('desig-l-lbl').textContent = `${lSlider.value} mm`;
+    }
+    dSlider.addEventListener('input', updateDesig);
+    lSlider.addEventListener('input', updateDesig);
+
+    // ---- 7. IS:1367 Property Class Calculator + Black Dot-Grid Handwriter ----
+    const CLASSES = [
+      { code: '3.6', a: 3, b: 6, nut: '5', row: '', note: 'Low carbon steel; general light fastening.' },
+      { code: '4.6', a: 4, b: 6, nut: '5', row: '4.6,4.8,5.8,6.8', note: 'Low or medium carbon steel; free-cutting steel allowed (*).' },
+      { code: '4.8', a: 4, b: 8, nut: '5', row: '4.6,4.8,5.8,6.8', note: 'Low or medium carbon steel; free-cutting steel allowed (*).' },
+      { code: '5.6', a: 5, b: 6, nut: '5', row: '', note: 'Low or medium carbon steel; structural applications.' },
+      { code: '5.8', a: 5, b: 8, nut: '5', row: '4.6,4.8,5.8,6.8', note: 'PDF worked example (p. 3). Free-cutting steel allowed (*).' },
+      { code: '6.8', a: 6, b: 8, nut: '6', row: '4.6,4.8,5.8,6.8', note: 'Low or medium carbon steel; free-cutting steel allowed (*).' },
+      { code: '8.8', a: 8, b: 8, nut: '8', row: '8.8', note: 'Medium carbon steel, quenched & tempered. Min tempering 425 °C (mandatory).' },
+      { code: '9.8', a: 9, b: 8, nut: '9', row: '9.8', note: 'Up to 16 mm only; listed for info only, manufacture discouraged. Min temp 425 °C.' },
+      { code: '10.9', a: 10, b: 9, nut: '10', row: '10.9', note: 'Medium carbon w/ additives (B, Mn, Cr) or alloy steel, Q&T. Min temp 425 °C.' },
+      { code: '12.9', a: 12, b: 9, nut: '12', row: '12.9', note: 'Alloy steel, quenched & tempered. Min temp 380 °C (425 °C allowed for M20+).' },
+      { code: '14.9', a: 14, b: 9, nut: '14', row: '', note: 'NOT ISO or ANSI standard; quenched & tempered.' },
+    ];
+    const pcBtnsWrap = document.getElementById('pc-btns');
+    const chemRows = Array.from(document.querySelectorAll('#chem-tbody tr'));
+    let writer = null;
+
+    function buildPcCalc(cls) {
+      const tensile = cls.a * 100;
+      const ratio = cls.b * 10;
+      const yieldS = (tensile * ratio) / 100;
+      return {
+        steps: [
+          { text: `Class ${cls.code}  (IS: 1367)`, pauseBefore: 80 },
+          { text: `Tensile = ${cls.a} × 100 = ${tensile} N/mm²`, pauseBefore: 200 },
+          { text: `Yield ratio = ${cls.b} × 10 = ${ratio}%`, pauseBefore: 200 },
+          { text: `Yield = ${ratio}% of ${tensile}`, pauseBefore: 220 },
+          { text: `Yield = ${yieldS} N/mm² (MPa)`, accent: true, box: true, pauseBefore: 480 },
+        ],
+        ariaSummary: `Property class ${cls.code}: tensile strength is ${cls.a} times 100 equals ${tensile} N per mm squared. Yield ratio is ${cls.b} times 10 equals ${ratio} percent. Yield stress is ${yieldS} N per mm squared.`,
+        mathml: `<math display="block"><mrow><msub><mi>σ</mi><mi>t</mi></msub><mo>=</mo><mn>${cls.a}</mn><mo>×</mo><mn>100</mn><mo>=</mo><mn>${tensile}</mn><mtext> MPa, </mtext><msub><mi>σ</mi><mi>y</mi></msub><mo>=</mo><mn>${ratio}%</mn><mo>×</mo><mn>${tensile}</mn><mo>=</mo><mn>${yieldS}</mn><mtext> MPa</mtext></mrow></math>`,
+        footerNote: `Rule: 1st fig × 100 = tensile N/mm² · 1st × 2nd × 10 = yield N/mm² · Nut class: ${cls.nut}`,
+      };
+    }
+
+    function selectClass(code, instant = false) {
+      const cls = CLASSES.find((c) => c.code === code) || CLASSES[4];
+      const tensile = cls.a * 100;
+      const ratio = cls.b * 10;
+      const yieldS = (tensile * ratio) / 100;
+
+      Array.from(pcBtnsWrap.children).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.code === cls.code)));
+      document.getElementById('pc-out-ts').textContent = `${tensile} N/mm²`;
+      document.getElementById('pc-out-yr').textContent = `${ratio}%`;
+      document.getElementById('pc-out-ys').textContent = `${yieldS} N/mm²`;
+      document.getElementById('pc-out-nut').textContent = cls.nut;
+      document.getElementById('pc-meta').innerHTML = `<strong>CLASS ${cls.code}:</strong> ${cls.note}`;
+      chemRows.forEach((tr) => tr.classList.toggle('highlight-row', tr.dataset.row === cls.row && cls.row !== ''));
+
+      const payload = buildPcCalc(cls);
+      if (writer) writer.update({ ...payload, instant: instant || getReducedMotion() });
+      else writer = createHandwriter(document.getElementById('pc-calc-wrap'), { title: 'Worked Calculation · IS: 1367 Property Class', ...payload, getReducedMotion });
+    }
+
+    CLASSES.forEach((cls) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'seg-btn';
+      btn.dataset.code = cls.code;
+      btn.textContent = cls.code;
+      btn.setAttribute('aria-pressed', String(cls.code === '5.8'));
+      btn.addEventListener('click', () => selectClass(cls.code, false));
+      pcBtnsWrap.appendChild(btn);
+    });
+    selectClass('5.8', false);
+
+    if (window.self !== window.top) {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        window.parent.postMessage({ type: 'fitter:topic-ready', id: '01-screws-and-fasteners' }, window.location.origin);
+      }));
+    }
+  </script>
+</body>
+</html>
