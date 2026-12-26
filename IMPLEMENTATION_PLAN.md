@@ -21,7 +21,8 @@
 - **No full-screen background / no dim / no blur:** Opening the dialer never darkens, blurs, or puts a backdrop curtain over the page behind it.
 - **Wheel background only (NO background behind topic names):** The rotating inner steel wheel disc carries its own machined background; **the floating topic names themselves have zero background fill** (just crisp text-shadow halos and a hairline 3 o'clock underline).
 - **Top-bar Legacy icon:** Legacy single-page module links do not appear inline inside module cards or topic pages; they live solely as a compact history icon button in the top bar (dynamically linking to the active module's legacy HTML page).
-- **Miniature half-circle morph animation (NO rectangular arrow button):** When closed, a compact miniature half-circle nub sits flush on the left edge showing the current topic number. Tapping it fluidly expands (`scale` morph from `0% 50%`) into the full half-circle dialer and shrinks cleanly back down when minimized.
+- **Miniature half-circle morph animation (NO rectangular arrow button):** When closed, a compact miniature half-circle nub sits flush on the left edge showing the current topic number. Tapping it opens immediately on `pointerdown` (zero click delay) and fluidly expands (`scale` morph from `0% 50%`) into the full half-circle dialer and shrinks cleanly back down when minimized.
+- **Extended label hit zone:** Dragging, holding, or mouse-wheeling directly across the floating topic names rotates the dialer smoothly (not restricted to the steel wheel rim), while topic names keep zero background fill.
 - **Auto-collapse on main screen interaction:** Touching, clicking, scrolling, or focusing anywhere on the main page (including inside the embedded topic HTML iframe) automatically collapses the dialer back to its miniature half-circle.
 - **Zero-glitch rendering:** All rotation and label positioning run on `requestAnimationFrame`-coalesced GPU `transform`/`opacity` updates with constant label box geometry, WAAPI pointer flick (no forced layout reflow), and guarded ARIA attribute updates.
 - **Interaction & haptic feedback:** Drag (touch/mouse) with light inertia, mouse wheel (only over the dialer surface), and Arrow keys (`role="listbox"`, `aria-activedescendant`, live region announcements). **No click-to-select on labels.** Waits ~250 ms after settling before switching topics. **Mobile-only haptic vibration** (`navigator.vibrate(10)` gated on coarse pointer + active user gesture; unsupported on iOS Safari). **No sound, no Web Audio click, and no sound toggle.** Desktop stays without vibration.
@@ -34,6 +35,7 @@ index.html                              (8-module home menu, expand transition, 
 Fitter - 2nd Year - TT (2022) (1).pdf   (complete NIMI 2022 syllabus PDF — factual source of truth)
 README.md                               (project overview, folder structure, roadmap)
 IMPLEMENTATION_PLAN.md                  (this plan & architectural rules)
+PROGRESS.md                             (completed work, solved issues, future watch-list)
 css/
   tokens.css                            (dark drafting, light vellum, dialer disc, black dot-grid tokens)
   layout.css                            (home cards, morphing dialer, zero-shutter pool, topic layout)
@@ -42,13 +44,16 @@ js/
   app.js                                (home menu, expand transition, warm iframe pool, theme sync)
   dial.js                               (bounded zero-glitch morphing half-circle dialer)
   handwriter.js                         (reusable single-line SVG stroke handwriting engine)
+  mini3d.js                               (zero-dependency Canvas 2D axis-locked interactive 3D renderer)
   quiz.js                               (kept in repo, currently unused — quizzes removed per directive)
 chapters/
   01-assembly/
+    assets/                             (Phase 1 3D CAD renders; rotatable upgrade queued)
     manifest.js                         (18 ordered topics, metadata, HTML paths, legacy anchors)
     topic-pending.html                  (shared placeholder for topics not yet built)
-    01-screws-and-fasteners.html        (Phase 1 — next to build)
-    02-screwdrivers-spanners-power-tools.html (Phase 2)
+    01-screws-and-fasteners.html        (Phase 1 — done; rotatable axis-locked 3D upgrade queued)
+    02-screwdrivers-spanners-power-tools.html (Phase 2 — done)
+    03-locking-devices.html             (Phase 3 — next)
     ...
     09-sine-bar.html                    (early prototype; quiz removed, kept for preview until Phase 9 polish)
     ...
@@ -65,7 +70,7 @@ module1_assembly.html ... module8_erection.html   (legacy pages preserved intact
 
 ## 4. Visual, 3D & Calculation Rules
 - **Look:** Workshop engineering drawing — dark drafting surface, machined steel-grey parts, single amber accent, plus a light drafting-vellum theme toggle.
-- **High-quality 3D & interactive media:** Transfer every textbook picture into an interactive motion visual or high-quality 3D-modeled/rendered asset (keeping labels, parts, units, and proportions accurate).
+- **True interactive 3D & motion media:** Transfer every textbook picture into an interactive motion visual or **real rotatable axis-locked 3D model** (`js/mini3d.js`, rotating on a stable fixed mechanical axis with drag/inertia/auto-spin) where applicable, keeping labels, parts, units, and proportions accurate. *(Phase 1's static 3D JPEG renders are queued for upgrade to individual rotatable axis-locked 3D models in a dedicated follow-up pass.)*
 - **Calculation panels (every chapter):**
   - Background: **solid black (`#000000`)** with faint white dots in a centred symmetrical `24 px` grid (`radial-gradient`). Stays black in light theme too.
   - Handwriting: single-line vector SVG paths drawn stroke-by-stroke via `stroke-dashoffset` (`js/handwriter.js`), subtle human speed/baseline/spacing variance, pause before the boxed/underlined result, Play/Pause, Replay, Speed (`0.75×`–`2×`), Show all, instant finished state under `prefers-reduced-motion`, and MathML/text screen-reader mirror.
@@ -74,7 +79,7 @@ module1_assembly.html ... module8_erection.html   (legacy pages preserved intact
   - Slip stack 44.8725 mm (M112): **1.0005 + 1.002 + 1.37 + 16.5 + 25**.
   - Property class 5.8: tensile **500 N/mm²**, yield **400 N/mm²**.
 - **Known PDF printing errors to verify (do not copy blindly):**
-  - Torque table lists M4 as 270 Nm (likely 2.70 Nm).
+  - Torque table lists M4 as 270 Nm (**verified & corrected to 2.70 N·m*** in Phase 2).
   - Tempering defined below 400 °C while table goes to 450–700 °C (toughening).
   - Hardening temperature appears as both 30–50 °C and 30–60 °C above critical.
   - Enamel baking temperature listed at 80–100 °C (far too low for glass-based enamel).
@@ -86,9 +91,9 @@ From now on, **every phase builds ONE single topic in strict order from Topic 01
 
 | Phase | Lesson | File in `chapters/01-assembly/` | Core Interactive Focus | Status |
 |---|---|---|---|---|
-| Phase 1 | 2.1.115 | `01-screws-and-fasteners.html` | Drive screws, clamping, all fastener/head/point types, `>= 1.5 × d`, property classes + 3D renders | **Done** |
-| Phase 2 | 2.1.116–118 | `02-screwdrivers-spanners-power-tools.html` | Screwdrivers, spanners, torque wrench (`T = F × d`), power tools, all PDF tables & care | **Next** |
-| Phase 3 | 2.1.119 | `03-locking-devices.html` | Vibration test comparing lock/sawn/self-locking/slotted/castle/grooved nuts, plates & washers | Queued |
+| Phase 1 | 2.1.115 | `01-screws-and-fasteners.html` | Drive screws, clamping, all fastener/head/point types, `>= 1.5 × d`, property classes + 3D renders *(rotatable 3D upgrade queued)* | **Done** |
+| Phase 2 | 2.1.116–118 | `02-screwdrivers-spanners-power-tools.html` | 9 axis-locked 3D rotatable tools, screwdriver fit, spanner sets, adjustable pull-direction, power tools, `T = F × L` black dot-grid calc, torque table (M4 fix), care checklist | **Done** |
+| Phase 3 | 2.1.119 | `03-locking-devices.html` | Vibration test comparing lock/sawn/self-locking/slotted/castle/grooved nuts, plates & washers | **Next** |
 | Phase 4 | 2.1.120 | `04-keys-and-splines.html` | Shaft-hub key insertion, proportions calc, 1:100 taper, pullers, splines | Queued |
 | Phase 5 | 2.1.121–122 | `05-special-files.html` | Match every special file shape to its profile & application | Queued |
 | Phase 6 | 2.1.123 | `06-templates-and-gauges.html` | Templates, screw pitch, radius, feeler & hole gauge overlays | Queued |

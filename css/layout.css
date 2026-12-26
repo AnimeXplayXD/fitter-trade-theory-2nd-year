@@ -631,10 +631,11 @@ button, input, select {
   justify-content: center;
   cursor: pointer;
   pointer-events: auto;
+  touch-action: manipulation;
   transform-origin: 0% 50%;
   transform: scale(1);
   opacity: 1;
-  transition: transform 280ms var(--ease-out), opacity 180ms ease, border-color var(--t-fast);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 100ms linear, border-color var(--t-fast);
 }
 .dialer-mini:hover {
   border-color: var(--accent);
@@ -668,12 +669,12 @@ button, input, select {
 }
 
 .wheel-overlay.is-open .dialer-mini {
-  transform: scale(1.65);
+  transform: scale(1.35);
   opacity: 0;
   pointer-events: none;
 }
 
-/* Full semicircular dialer expanding seamlessly out of the mini half-circle */
+/* Full semicircular dialer expanding instantaneously out of the mini half-circle */
 .dialer-surface {
   position: absolute;
   left: 0;
@@ -688,10 +689,10 @@ button, input, select {
   cursor: grab;
   outline: none;
   transform-origin: 0% 50%;
-  transform: translate3d(0, 0, 0) scale(0.09);
+  transform: translate3d(0, 0, 0) scale(0.3);
   opacity: 0;
   will-change: transform, opacity;
-  transition: transform 340ms var(--ease-out), opacity 220ms ease;
+  transition: transform 195ms cubic-bezier(0.16, 1, 0.3, 1), opacity 90ms linear;
 }
 .dialer-surface:active {
   cursor: grabbing;

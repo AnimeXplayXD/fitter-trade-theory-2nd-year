@@ -190,12 +190,14 @@ export function createTopicDial({
       labelR = 132;
     }
 
-    surface.style.width = `${wheelR + 22}px`;
-    surface.style.height = `${wheelR * 2 + 24}px`;
-    surface.style.marginTop = `${-(wheelR + 12)}px`;
+    surface.style.width = `${outerR + 8}px`;
+    surface.style.height = `${wheelR * 2 + 120}px`;
+    surface.style.marginTop = `${-(wheelR + 60)}px`;
+
+    housingSvg.style.top = `calc(50% - ${wheelR + 12}px)`;
 
     reticleSlot.style.left = `${wheelR + 6}px`;
-    reticleSlot.style.width = `${outerR - wheelR - 22}px`;
+    reticleSlot.style.width = `${outerR - wheelR - 18}px`;
 
     pointerLine.style.left = `${wheelR - 10}px`;
 
@@ -628,22 +630,29 @@ export function createTopicDial({
     surface.setAttribute('aria-hidden', String(!isOpen));
 
     if (isOpen) {
-      window.setTimeout(() => {
-        if (isOpen) surface.focus({ preventScroll: true });
-      }, 60);
+      surface.focus({ preventScroll: true });
     }
   }
 
   function autoCloseFromPageInteract() {
     if (!isOpen) return;
-    // Brief cooldown so the tap opening the mini half-circle never immediately re-closes it
-    if (performance.now() - openedAtMs < 240) return;
+    if (performance.now() - openedAtMs < 200) return;
     setOpen(false);
   }
 
-  function onMiniClick() {
+  function onMiniPointerDown(e) {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    e.stopPropagation();
     hasUserGesture = true;
     setOpen(true);
+  }
+
+  function onMiniClick(e) {
+    // Keyboard activation (Enter / Space) fires click with detail === 0
+    if (e.detail === 0) {
+      hasUserGesture = true;
+      setOpen(true);
+    }
   }
 
   function onCloseClick(e) {
@@ -685,6 +694,7 @@ export function createTopicDial({
   surface.addEventListener('wheel', onSurfaceWheel, { passive: false });
   surface.addEventListener('keydown', onSurfaceKeyDown);
 
+  miniBtn.addEventListener('pointerdown', onMiniPointerDown);
   miniBtn.addEventListener('click', onMiniClick);
   closeOrb.addEventListener('click', onCloseClick);
   document.addEventListener('pointerdown', onDocPointerDown);
@@ -703,6 +713,7 @@ export function createTopicDial({
     surface.removeEventListener('pointercancel', finishDrag);
     surface.removeEventListener('wheel', onSurfaceWheel);
     surface.removeEventListener('keydown', onSurfaceKeyDown);
+    miniBtn.removeEventListener('pointerdown', onMiniPointerDown);
     miniBtn.removeEventListener('click', onMiniClick);
     closeOrb.removeEventListener('click', onCloseClick);
     document.removeEventListener('pointerdown', onDocPointerDown);

@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Screwdrivers, spanners &amp; power tools (2.1.116–118) · Assembly – 1 | Fitter Trade Theory</title>
+  <script>
+    try {
+      const t = localStorage.getItem('fitter-theme-v1') || 'dark';
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    } catch {}
+    if (window.self !== window.top || new URLSearchParams(window.location.search).has('embed')) {
+      document.documentElement.classList.add('is-embedded');
+    }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23151c24'/%3E%3Cpath d='M6 24h20L26 10z' fill='none' stroke='%23f0a52b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='7.5' cy='24' r='2.5' fill='%23c4ceda'/%3E%3Ccircle cx='24.5' cy='10' r='2.5' fill='%23c4ceda'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <style>
+    .viewer-3d-wrap {
+      position: relative;
+      width: 100%;
+      height: 330px;
+      border-bottom: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+    @media (max-width: 639px) {
+      .viewer-3d-wrap { height: 270px; }
+    }
+    .viewer-3d-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .viewer-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-secondary);
+      background: rgba(14, 19, 24, 0.72);
+      border: 1px solid var(--border-subtle);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    :root[data-theme="light"] .viewer-hint {
+      background: rgba(255, 255, 255, 0.85);
+    }
+    .obj-list { margin: 8px 0 0; padding-left: 18px; font-size: 0.85rem; color: var(--text-secondary); }
+    .obj-list li + li { margin-top: 3px; }
+    .spanner-set-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 12px 14px;
+    }
+    .size-chip {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+    .size-chip.is-diff {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+    .step-track {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      padding: 14px;
+    }
+    @media (max-width: 580px) {
+      .step-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .torque-step {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .torque-step[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .torque-step-pct {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .torque-step-lbl { font-size: 0.72rem; color: var(--text-secondary); margin-top: 2px; }
+    .errata-note {
+      margin: -10px 0 20px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--warn);
+      border-left: 4px solid var(--warn);
+      background: var(--warn-bg);
+      font-size: 0.82rem;
+      color: var(--text-primary);
+    }
+    .two-col-svg {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      padding: 14px;
+      align-items: center;
+    }
+    .preload-bar-wrap { padding: 14px; }
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      padding: 14px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .check-item input { margin-top: 3px; accent-color: var(--accent); }
+    .check-item.is-done { border-color: var(--ok); background: var(--ok-bg); color: var(--text-primary); }
+  </style>
+</head>
+<body class="topic-page-body">
+  <header class="topbar standalone-bar">
+    <div class="topbar-left">
+      <a href="../../index.html#/01-assembly/02-screwdrivers-spanners-power-tools" class="icon-btn">← Assembly Dialer</a>
+      <span class="chapter-pill">Topic 02 · Lessons 2.1.116–118</span>
+    </div>
+    <div class="topbar-right">
+      <button type="button" id="local-theme-toggle" class="icon-btn" aria-pressed="false">Light</button>
+    </div>
+  </header>
+
+  <main class="topic-page-main">
+    <div class="topic-container">
+
+      <!-- Header & Objectives (PDF p. 5, 8, 10) -->
+      <header class="topic-header">
+        <div class="topic-meta-row">
+          <span class="lesson-chip">Lessons 2.1.116–118</span>
+          <span class="topic-meta-text">Module 01 · Topic 02 of 18 · Complete NIMI 2022 PDF Transfer (p. 5–12)</span>
+        </div>
+        <h1 class="topic-title">Screwdrivers, Spanners &amp; Power Tools</h1>
+        <p class="topic-lead">Inspect every screwdriver, spanner, and power tool rotating on its own fixed 3D axis, compare standard metric sets, test preload and torque leverage (<code>T = F × L</code>), and review verified maximum tightening torque and maintenance standards.</p>
+        <ul class="obj-list" aria-label="Lesson objectives">
+          <li><strong>Screwdrivers:</strong> Identify types &amp; uses, specify blade length/tip width &amp; Phillips point sizes, and follow safe grinding &amp; handling precautions.</li>
+          <li><strong>Spanners:</strong> Identify open-end, 15°-offset ring, tubular box, socket, adjustable, and C-hook spanners plus standard 8–27 mm sets.</li>
+          <li><strong>Power tools &amp; torque:</strong> Define power tool, torque, and torque wrench; apply incremental tightening, air-wrench specs, and proper storage/maintenance.</li>
+        </ul>
+      </header>
+
+      <!-- ================= REAL INTERACTIVE AXIS-LOCKED 3D TOOL BENCH ================= -->
+      <section class="sheet-card" aria-label="Interactive 3D axis-locked tool viewer">
+        <div class="sheet-card-head">
+          <div class="sheet-card-title">Interactive 3D Tool Bench · Rotates on Fixed Axis</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="seg-btn" id="spin-toggle" aria-pressed="true">Auto spin</button>
+            <button type="button" class="seg-btn" id="view-reset">Reset axis</button>
+          </div>
+        </div>
+        <div class="viewer-3d-wrap">
+          <canvas id="tool-3d-canvas" class="viewer-3d-canvas" role="img" aria-label="Interactive 3D mechanical tool rotating around its fixed axis. Drag horizontally to spin around the axis or vertically to tilt."></canvas>
+          <div class="viewer-hint">Drag ↔ to rotate on fixed axis · Drag ↕ to tilt</div>
+        </div>
+        <div class="preset-row" style="padding:12px 14px 8px;">
+          <div class="seg-group" id="tool-3d-tabs" role="group" aria-label="Select 3D tool"></div>
+        </div>
+        <div class="render-caption-bar" id="tool-3d-info" aria-live="polite" style="padding:12px 14px; border-top:1px solid var(--border-subtle); font-size:0.88rem; color:var(--text-secondary);"></div>
+      </section>
+
+      <!-- ================= SCREWDRIVERS: SPECIFICATION, FIT & PRECAUTIONS (PDF p. 5–7) ================= -->
+      <section class="sheet-card" aria-label="Screwdriver specifications and tip fit">
+        <div class="sheet-card-head">
+          <div class="sheet-card-title">Screwdriver Specification &amp; Tip Fit · PDF Fig 12–17</div>
+          <div class="seg-group" role="group" aria-label="Screwdriver tip fit check">
+            <button type="button" class="seg-btn" data-fit="narrow" aria-pressed="false">Too narrow</button>
+            <button type="button" class="seg-btn" data-fit="good" aria-pressed="true">Correct fit ✓</button>
+            <button type="button" class="seg-btn" data-fit="wide" aria-pressed="false">Too wide</button>
+          </div>
+        </div>
+        <div class="two-col-svg">
+          <svg id="sd-fit-svg" viewBox="0 0 360 200" role="img" aria-label="Screwdriver tip fit in screw slot comparison" style="width:100%; height:auto; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-sm);"></svg>
+          <div>
+            <div class="control-group" style="margin-bottom:10px;">
+              <div class="control-label-row"><label for="sd-len">Blade length (a): 45–300 mm</label><span class="control-val" id="sd-len-val">150 mm</span></div>
+              <input type="range" id="sd-len" min="45" max="300" step="5" value="150">
+            </div>
+            <div class="control-group" style="margin-bottom:10px;">
+              <div class="control-label-row"><label for="sd-wid">Tip width (b): 3–10 mm</label><span class="control-val" id="sd-wid-val">6 mm</span></div>
+              <input type="range" id="sd-wid" min="3" max="10" step="0.5" value="6">
+            </div>
+            <p id="sd-fit-note" style="margin:0; font-size:0.86rem; color:var(--text-secondary);" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <h2 class="section-heading">All Hand-Held Screwdriver Types &amp; Precautions (PDF p. 5–7)</h2>
+      <div class="notes-grid">
+        <article class="note-card">
+          <h3>Standard (Light &amp; Heavy duty)</h3>
+          <p><strong>Light duty (Fig 1):</strong> Round shank/blade; metal, wood, or moulded insulated handle.<br><strong>Heavy duty (Fig 2–3):</strong> Square blade &amp; shank so a <strong>spanner</strong> can apply extra twisting force.</p>
+        </article>
+        <article class="note-card">
+          <h3>London Pattern &amp; Phillips</h3>
+          <p><strong>London pattern (Fig 4):</strong> Heavy-duty flat blade, mostly used by carpenters for wood screws.<br><strong>Phillips (Fig 5–8):</strong> Cruciform tip resists cam-out/slipping; specified by <strong>point sizes 1, 2, 3 &amp; 4</strong>.</p>
+        </article>
+        <article class="note-card">
+          <h3>Offset &amp; Special Uses</h3>
+          <p><strong>Offset (Fig 9–11):</strong> For restricted spaces where handle length blocks straight drivers, and extra leverage. Ratchet offset types have renewable tips.<br><strong>Stubby (Fig 13):</strong> Short &amp; sturdy for tight spots. <strong>Electrician's (Fig 14):</strong> Blade sheathed in insulation.</p>
+        </article>
+        <article class="note-card">
+          <h3>Material &amp; All Precautions (Fig 15–17)</h3>
+          <ul>
+            <li>Blades: carbon steel or alloy steel, hardened &amp; tempered.</li>
+            <li>Match tip cleanly to slot; keep hand &amp; handle <strong>dry</strong>.</li>
+            <li>Hold axis inline with screw; apply extra downward force on Phillips.</li>
+            <li>Keep free hand clear of slip path; hold small work on bench/vice.</li>
+            <li>Never use split/defective handles; regrind worn tips parallel to slot walls, with tip end as thick as the screw slot.</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- ================= SPANNERS COMPLETE SETS & PULL DIRECTION (PDF p. 8–9) ================= -->
+      <section class="sheet-card" aria-label="Spanner sets and adjustable spanner pull direction">
+        <div class="sheet-card-head">
+          <div class="sheet-card-title">Standard 8-Piece Spanner Sets (8–27 mm) · PDF p. 8–9</div>
+          <span class="topic-meta-text">Marked across jaw opening in mm</span>
+        </div>
+        <div style="padding:12px 14px 4px; font-size:0.84rem; color:var(--text-secondary);">
+          <strong>Double-ended Open-End Set (Chrome Vanadium / Drop-forged heat-treated alloy steel, &gt;27 mm also available):</strong>
+        </div>
+        <div class="spanner-set-grid">
+          <span class="size-chip is-diff" title="Differs from ring spanner 8×9">8×10</span>
+          <span class="size-chip is-diff" title="Differs from ring spanner 10×11">9×11</span>
+          <span class="size-chip">12×13</span><span class="size-chip">14×15</span>
+          <span class="size-chip">16×17</span><span class="size-chip">18×19</span>
+          <span class="size-chip">20×22</span><span class="size-chip">24×27</span>
+        </div>
+        <div style="padding:6px 14px 4px; font-size:0.84rem; color:var(--text-secondary);">
+          <strong>Ring Spanner Set (15° offset clears side obstructions — note first 2 pairs differ!):</strong>
+        </div>
+        <div class="spanner-set-grid" style="padding-bottom:14px;">
+          <span class="size-chip is-diff">8×9</span>
+          <span class="size-chip is-diff">10×11</span>
+          <span class="size-chip">12×13</span><span class="size-chip">14×15</span>
+          <span class="size-chip">16×17</span><span class="size-chip">18×19</span>
+          <span class="size-chip">20×22</span><span class="size-chip">24×27</span>
+        </div>
+
+        <div class="two-col-svg" style="border-top:1px solid var(--border-subtle);">
+          <svg id="adj-svg" viewBox="0 0 360 180" role="img" aria-label="Adjustable spanner showing pull direction onto stationary jaw" style="width:100%; height:auto; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-sm);"></svg>
+          <div>
+            <h3 style="margin:0 0 6px; color:var(--accent); font-size:0.95rem;">Special-Purpose Spanners (Fig 7–13)</h3>
+            <ul style="margin:0; padding-left:18px; font-size:0.84rem; color:var(--text-secondary);">
+              <li><strong>Single-ended open-end (Fig 2):</strong> Machine-tool specific work.</li>
+              <li><strong>Tubular box spanner (Fig 7–8):</strong> Turned with a <strong>tommy bar</strong> for nuts deep inside recesses over projecting bolts.</li>
+              <li><strong>Socket spanner (Fig 9):</strong> Socket + drive attachment + sliding offset handle.</li>
+              <li><strong>Adjustable spanner (Fig 10–11):</strong> Always pull toward the <strong>stationary jaw</strong> so the movable jaw &amp; knurl don't bear the bending load!</li>
+              <li><strong>Hook / C-spanner (Fig 12–13):</strong> Push lug cleanly into slot of round nuts.</li>
+            </ul>
+            <div style="margin-top:10px; display:flex; gap:6px;">
+              <button type="button" class="seg-btn" id="adj-good-btn" aria-pressed="true">Correct pull</button>
+              <button type="button" class="seg-btn" id="adj-bad-btn" aria-pressed="false">Wrong pull</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= POWER TOOLS, TORQUE & PRELOAD (PDF p. 10–12) ================= -->
+      <h2 class="section-heading">Power Tools &amp; Air Wrenches (PDF p. 10–11)</h2>
+      <div class="notes-grid">
+        <article class="note-card">
+          <h3>Power Wrench Types (Fig 1)</h3>
+          <p>Powered by non-manual source (typically compressed air; e.g., electric screwdrivers, hammer drills, fast screw guns used in construction, production, assembly, packaging &amp; maintenance).<br><strong>1. Impact wrench:</strong> Hammering blows for very high torque.<br><strong>2. Air / pneumatic ratchet:</strong> Same square drive as hand ratchet, trigger + reverse switch; built for <strong>speed</strong>, lower torque.</p>
+        </article>
+        <article class="note-card">
+          <h3>Pneumatic Torque Wrench (Fig 2)</h3>
+          <p>Planetary torque multiplier gearbox (ratios up to <strong>125:1</strong>) + reaction arm; continuous gearing (low vibration, high repeatability). Torque set by air pressure: <strong>118 Nm – 47,600 Nm</strong>. Air: <strong>20–25 CFM</strong> (CFM = ft³/min, PSI = lb/in²).</p>
+        </article>
+        <article class="note-card">
+          <h3>Power Screwdrivers &amp; Clutches</h3>
+          <p>Manual, electric &amp; pneumatic drivers with slip clutches preset torque to prevent snapping heads or over-tightening. Run slower with higher torque than drills (no predrilling); lighter, one-hand reach for tight spots, though less versatile in attachments. Cordless drills often include a clutch.</p>
+        </article>
+        <article class="note-card">
+          <h3>Torque Wrench Reading Rules</h3>
+          <ul>
+            <li>Pull slowly, smoothly, and evenly — <strong>only on the handle</strong>.</li>
+            <li>Keep the beam clear of touching anything.</li>
+            <li>Look <strong>straight down</strong> at bar-type scales (avoid angle parallax).</li>
+            <li>Length-dependent wrenches vary actual torque if hand position shifts, when the mechanism pivot is not coincidental with the torque application point (Fig 5–10).</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- Interactive Preload / Clamping Force Visualizer (PDF p. 11 Fig 3) -->
+      <section class="sheet-card" aria-label="Bolt clamping force and incremental tightening">
+        <div class="sheet-card-head">
+          <div class="sheet-card-title">Bolt Preload (Clamping Force) &amp; Tightening Sequence · PDF Fig 3</div>
+        </div>
+        <div class="preload-bar-wrap">
+          <div class="control-label-row"><label for="preload-range">Applied torque / bolt preload</label><span class="control-val" id="preload-val">100% (Optimal)</span></div>
+          <input type="range" id="preload-range" min="20" max="140" step="5" value="100">
+          <div class="status-banner is-ok" id="preload-banner" style="margin:10px 0 0;" role="status"></div>
+        </div>
+        <div class="step-track" role="group" aria-label="Incremental tightening stages">
+          <button type="button" class="torque-step" data-p="50" aria-pressed="false"><div class="torque-step-pct">½ (50%)</div><div class="torque-step-lbl">1st pass · seat joint</div></button>
+          <button type="button" class="torque-step" data-p="75" aria-pressed="false"><div class="torque-step-pct">¾ (75%)</div><div class="torque-step-lbl">2nd pass · balance</div></button>
+          <button type="button" class="torque-step" data-p="100" aria-pressed="true"><div class="torque-step-pct">100%</div><div class="torque-step-lbl">3rd pass · full torque</div></button>
+          <button type="button" class="torque-step" data-p="100" aria-pressed="false"><div class="torque-step-pct">100% ×2</div><div class="torque-step-lbl">Final confirm pass</div></button>
+        </div>
+      </section>
+
+      <!-- Interactive Torque Lever Simulator (PDF p. 11 Fig 4) -->
+      <section class="sheet-card" aria-label="Interactive torque lever simulator">
+        <div class="sheet-card-head">
+          <div class="sheet-card-title">Interactive Torque Lever · T = F × L (PDF Fig 4)</div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" id="tq-ex-a" aria-pressed="true">Example A (20N × 1m)</button>
+            <button type="button" class="seg-btn" id="tq-ex-b" aria-pressed="false">Example B (10N × 2m)</button>
+          </div>
+        </div>
+        <div class="diagram-viewport">
+          <svg id="tq-svg" viewBox="0 0 740 272" role="img" aria-label="Ring spanner lever arm showing applied force and resulting torque"></svg>
+        </div>
+        <div class="diagram-readout-strip">
+          <div class="readout-cell"><div class="readout-label">Force F</div><div class="readout-value" id="tq-out-f">20 N</div></div>
+          <div class="readout-cell"><div class="readout-label">Lever arm L</div><div class="readout-value" id="tq-out-l">1.0 m</div></div>
+          <div class="readout-cell"><div class="readout-label">Torque T = F × L</div><div class="readout-value is-accent" id="tq-out-t">20.0 N·m</div></div>
+        </div>
+        <div class="controls-grid">
+          <div class="control-group">
+            <div class="control-label-row"><label for="tq-f">Applied force F (N)</label><span class="control-val" id="tq-f-lbl">20 N</span></div>
+            <input type="range" id="tq-f" min="5" max="100" step="1" value="20">
+          </div>
+          <div class="control-group">
+            <div class="control-label-row"><label for="tq-l">Lever distance L (m)</label><span class="control-val" id="tq-l-lbl">1.0 m</span></div>
+            <input type="range" id="tq-l" min="0.2" max="2.5" step="0.1" value="1.0">
+          </div>
+        </div>
+      </section>
+
+      <!-- Black Dot-Grid Handwritten Torque Calculation -->
+      <div id="tq-calc-wrap"></div>
+
+      <!-- Maximum Tightening Torque Table (PDF p. 11 + flagged M4 correction!) -->
+      <h2 class="section-heading">Maximum Tightening Torque Table (PDF p. 11)</h2>
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr><th>Screw Size</th><th>Standard Verified Torque</th><th>PDF Printed Value</th></tr>
+          </thead>
+          <tbody>
+            <tr class="highlight-row"><td class="mono"><strong>M4</strong></td><td class="mono"><strong>2.70 N·m *</strong></td><td class="mono">270 Nm (misprint)</td></tr>
+            <tr><td class="mono"><strong>M5</strong></td><td class="mono">5.40 N·m</td><td class="mono">5.40 Nm</td></tr>
+            <tr><td class="mono"><strong>M6</strong></td><td class="mono">9.50 N·m</td><td class="mono">9.50 Nm</td></tr>
+            <tr><td class="mono"><strong>M8</strong></td><td class="mono">22.0 N·m</td><td class="mono">22.0 NM</td></tr>
+            <tr><td class="mono"><strong>M10</strong></td><td class="mono">44.0 N·m</td><td class="mono">44.0 NM</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="errata-note">
+        <strong>* Source error flagged &amp; corrected:</strong> Printed p. 11 lists <code>M4</code> as <code>270 Nm</code>, which is ~100× too high (would shear an M4 bolt immediately). Relative to <code>M5 = 5.40 Nm</code> and standard ISO class 8.8 steel fastener charts, the intended value is <strong><code>2.70 N·m</code></strong> (missing decimal point).
+      </div>
+
+      <!-- Power Tool Storage, Maintenance & Replaceable Parts (PDF p. 12) -->
+      <section class="sheet-card" aria-label="Power tool care and maintenance checklist">
+        <div class="sheet-card-head">
+          <div class="sheet-card-title">Power Tool Storage, Care &amp; Wear Parts · PDF p. 12</div>
+          <span class="topic-meta-text" id="chk-count">0 / 10 checked</span>
+        </div>
+        <div style="padding:12px 14px 0; font-size:0.82rem; color:var(--text-secondary);"><strong>3 Storage Guidelines &amp; 7 Maintenance Checks (tap to check off):</strong></div>
+        <div class="checklist-grid" id="maint-checklist"></div>
+        <div style="padding:0 14px 14px; font-size:0.84rem; color:var(--text-secondary);">
+          <strong>6 Commonly Replaced Wear Parts:</strong> Carbon brushes · Switch assemblies · Power cords · Accessories · Bearings · Tires (drive sleeves/wheels). Repair at the first sign of trouble to prevent cascading damage.
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script type="module">
+    import { createHandwriter } from '../../js/handwriter.js';
+    import { createAxis3DViewer, createMesh, addLatheY, addPrismY, addBox, addExtrudeZ, addRingZ } from '../../js/mini3d.js';
+
+    const THEME_KEY = 'fitter-theme-v1';
+    const localThemeBtn = document.getElementById('local-theme-toggle');
+    const getTheme = () => document.documentElement.getAttribute('data-theme') || 'dark';
+    function setTheme(theme) {
+      const isLight = theme === 'light';
+      document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
+      if (localThemeBtn) {
+        localThemeBtn.textContent = isLight ? 'Dark' : 'Light';
+        localThemeBtn.setAttribute('aria-pressed', String(isLight));
+      }
+      try { localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark'); } catch {}
+    }
+    setTheme(getTheme());
+    if (localThemeBtn) localThemeBtn.addEventListener('click', () => setTheme(getTheme() === 'light' ? 'dark' : 'light'));
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedMotion = motionQuery.matches;
+    const getReducedMotion = () => reducedMotion;
+    if (typeof motionQuery.addEventListener === 'function') motionQuery.addEventListener('change', (e) => { reducedMotion = e.matches; });
+
+    window.addEventListener('message', (e) => {
+      if (e.origin !== window.location.origin || !e.data) return;
+      if (e.data.type === 'fitter:theme') setTheme(e.data.theme);
+      if (e.data.type === 'fitter:reduced-motion') reducedMotion = Boolean(e.data.value);
+    });
+
+    // Auto-collapse parent dialer on main screen interaction
+    let lastWheelPing = 0;
+    const notifyInteract = () => {
+      if (window.self !== window.top) window.parent.postMessage({ type: 'fitter:page-interact' }, window.location.origin);
+    };
+    window.addEventListener('pointerdown', notifyInteract, { passive: true });
+    window.addEventListener('touchstart', notifyInteract, { passive: true });
+    window.addEventListener('focusin', notifyInteract);
+    window.addEventListener('wheel', () => {
+      const now = Date.now();
+      if (now - lastWheelPing > 180) { lastWheelPing = now; notifyInteract(); }
+    }, { passive: true });
+
+    // ==================== 1. TRUE 3D PROCEDURAL TOOL MODELS ====================
+    const STEEL = [178, 190, 204];
+    const STEEL_DARK = [82, 96, 114];
+    const HANDLE_AMBER = [226, 152, 42];
+    const INSUL_RED = [196, 72, 62];
+    const BODY_SLATE = [58, 72, 90];
+
+    function buildStdScrewdriver() {
+      const m = createMesh();
+      // Fluted handle around Y-axis
+      addLatheY(m, [
+        { y: 12, r: 12 }, { y: 20, r: 18 }, { y: 38, r: 15 }, { y: 66, r: 21 },
+        { y: 102, r: 21 }, { y: 112, r: 16 }, { y: 116, r: 0.5 },
+      ], 24, { color: HANDLE_AMBER, metal: 0.32, shine: 18 }, (r, ang, y) => (y > 42 && y < 106 ? r - Math.max(0, Math.cos(ang * 6)) * 2.4 : r));
+      // Metal ferrule
+      addLatheY(m, [{ y: 6, r: 10.5 }, { y: 14, r: 12.5 }], 18, { color: STEEL, metal: 0.85, shine: 44 });
+      // Round shank
+      addLatheY(m, [{ y: -88, r: 5.5 }, { y: 8, r: 5.5 }], 16, { color: STEEL, metal: 0.9, shine: 52 });
+      // Tapered flat blade tip
+      addBox(m, 0, -104, 0, 15, 22, 3.2, { color: STEEL, metal: 0.92, shine: 55 });
+      return m;
+    }
+
+    function buildHeavySquareScrewdriver() {
+      const m = createMesh();
+      addLatheY(m, [
+        { y: 18, r: 13 }, { y: 28, r: 20 }, { y: 46, r: 17 }, { y: 80, r: 23 },
+        { y: 110, r: 22 }, { y: 116, r: 0.5 },
+      ], 20, { color: INSUL_RED, metal: 0.25, shine: 14 }, (r, ang, y) => (y > 48 && y < 106 ? r - Math.max(0, Math.cos(ang * 6)) * 2.8 : r));
+      // Bolster hex nut collar for spanner grip (Fig 2-3)
+      addPrismY(m, 6, 20, 15, 6, { color: STEEL_DARK, metal: 0.85, shine: 40 });
+      // Square shank!
+      addPrismY(m, -88, 6, 9, 4, { color: STEEL, metal: 0.9, shine: 52 });
+      addBox(m, 0, -103, 0, 18, 22, 4.2, { color: STEEL, metal: 0.92, shine: 55 });
+      return m;
+    }
+
+    function buildPhillipsScrewdriver() {
+      const m = createMesh();
+      addLatheY(m, [
+        { y: 14, r: 12 }, { y: 24, r: 19 }, { y: 42, r: 15 }, { y: 74, r: 21 },
+        { y: 106, r: 20 }, { y: 112, r: 0.5 },
+      ], 24, { color: BODY_SLATE, metal: 0.3, shine: 16 }, (r, ang, y) => (y > 46 && y < 102 ? r - Math.max(0, Math.cos(ang * 6)) * 2.2 : r));
+      // Accent ring
+      addLatheY(m, [{ y: 60, r: 20.5 }, { y: 70, r: 20.5 }], 20, { color: HANDLE_AMBER, metal: 0.35, shine: 20 });
+      addLatheY(m, [{ y: -82, r: 5.5 }, { y: 14, r: 5.5 }], 16, { color: STEEL, metal: 0.9, shine: 52 });
+      // Cruciform 4-flute Phillips tip
+      addBox(m, 0, -98, 0, 14, 24, 3.4, { color: STEEL_DARK, metal: 0.9, shine: 52 });
+      addBox(m, 0, -98, 0, 3.4, 24, 14, { color: STEEL_DARK, metal: 0.9, shine: 52 });
+      addLatheY(m, [{ y: -112, r: 1.5 }, { y: -90, r: 6.5 }], 8, { color: STEEL, metal: 0.9, shine: 50 });
+      return m;
+    }
+
+    function buildOffsetScrewdriver() {
+      const m = createMesh();
+      addBox(m, 0, 0, 0, 14, 150, 8, { color: STEEL, metal: 0.88, shine: 48 });
+      // Upper 90° bend + inline tip
+      addBox(m, 18, 72, 0, 36, 12, 8, { color: STEEL, metal: 0.9, shine: 50 });
+      addBox(m, 37, 72, 0, 6, 15, 2.8, { color: HANDLE_AMBER, metal: 0.85, shine: 45 });
+      // Lower 90° bend rotated 90°
+      addBox(m, -18, -72, 0, 36, 12, 8, { color: STEEL, metal: 0.9, shine: 50 });
+      addBox(m, -37, -72, 0, 6, 3.0, 15, { color: HANDLE_AMBER, metal: 0.85, shine: 45 });
+      return m;
+    }
+
+    function buildOpenEndSpanner() {
+      const m = createMesh();
+      // Main handle beam
+      addExtrudeZ(m, [[-68, -10], [68, -10], [68, 10], [-68, 10]], 9, 0, { color: STEEL, metal: 0.88, shine: 48 });
+      // Recessed I-beam panel
+      addBox(m, 0, 0, 0, 96, 9, 10.5, { color: STEEL_DARK, metal: 0.72, shine: 32 });
+      // Right 15° angled C-jaw (open end)
+      const jawR = [[62, -16], [88, -28], [108, -16], [104, -5], [84, -12], [80, 3], [100, 10], [104, 21], [82, 26], [62, 12]];
+      addExtrudeZ(m, jawR, 12, 0, { color: STEEL, metal: 0.92, shine: 54 });
+      // Left 15° angled C-jaw (smaller size)
+      const jawL = [[-62, 14], [-86, 24], [-104, 13], [-100, 4], [-82, 10], [-78, -3], [-96, -9], [-100, -18], [-80, -23], [-62, -10]];
+      addExtrudeZ(m, jawL, 11, 0, { color: STEEL, metal: 0.92, shine: 54 });
+      return m;
+    }
+
+    function buildRingSpanner() {
+      const m = createMesh();
+      // Center shank
+      addExtrudeZ(m, [[-66, -8], [66, -8], [66, 8], [-66, 8]], 8, 0, { color: STEEL, metal: 0.88, shine: 48 });
+      // 15° offset cranked neck + 12-point bi-hex rings at both ends
+      addExtrudeZ(m, [[62, -7], [82, -7], [82, 7], [62, 7]], 8, 9, { color: STEEL, metal: 0.9, shine: 50 });
+      addRingZ(m, 96, 0, 15, 27, 13, 24, 14, { color: STEEL, metal: 0.93, shine: 58 }, 1.6);
+      addExtrudeZ(m, [[-82, -7], [-62, -7], [-62, 7], [-82, 7]], 8, -9, { color: STEEL, metal: 0.9, shine: 50 });
+      addRingZ(m, -94, 0, 12, 23, 12, 24, -14, { color: STEEL, metal: 0.93, shine: 58 }, 1.4);
+      return m;
+    }
+
+    function buildSocketSpanner() {
+      const m = createMesh();
+      // Cylindrical chrome socket around Y with recessed dark inner hex/bi-hex bore
+      addLatheY(m, [
+        { y: -74, r: 23 }, { y: -72, r: 24.5 }, { y: -12, r: 24.5 },
+        { y: 4, r: 20 }, { y: 24, r: 19 }, { y: 25, r: 0.5 },
+      ], 24, { color: STEEL, metal: 0.92, shine: 56 },
+        (r, ang, y) => (y < -58 && y > -74 ? r - Math.max(0, Math.cos(ang * 12)) * 1.4 : r));
+      // Dark socket bottom lip & recessed bore cap so underside never reads hollow/open
+      addPrismY(m, -74.2, -70, 22.8, 24, { color: STEEL, metal: 0.9, shine: 52 });
+      addPrismY(m, -74.8, -73.8, 16.5, 12, { color: [24, 30, 38], metal: 0.25, shine: 10 });
+      // Drive extension bar
+      addLatheY(m, [{ y: 24, r: 8.5 }, { y: 76, r: 8.5 }], 16, { color: STEEL_DARK, metal: 0.88, shine: 48 });
+      // Sliding T-handle bar across top
+      addBox(m, 0, 82, 0, 148, 10, 10, { color: HANDLE_AMBER, metal: 0.72, shine: 42 });
+      addPrismY(m, 72, 92, 14, 8, { color: STEEL, metal: 0.9, shine: 50 });
+      return m;
+    }
+
+    function buildAdjustableSpanner() {
+      const m = createMesh();
+      // Tapered drop-forged beam handle
+      addExtrudeZ(m, [[-102, -9], [38, -13], [38, 13], [-102, 9]], 10, 0, { color: STEEL, metal: 0.86, shine: 46 });
+      // Solid forged head housing joining shank, fixed jaw, and worm pocket seamlessly
+      addBox(m, 40, 2, 0, 30, 34, 13, { color: STEEL, metal: 0.89, shine: 50 });
+      // Fixed stationary jaw (upper, steel) extending straight out of forged head
+      addExtrudeZ(m, [[34, -18], [98, -26], [108, -12], [68, -1], [34, -1]], 13, 0, { color: STEEL, metal: 0.92, shine: 55 });
+      // Amber movable jaw sliding cleanly out of the head track (no gap!)
+      addBox(m, 50, 12, 0, 24, 14, 10.5, { color: HANDLE_AMBER, metal: 0.74, shine: 42 });
+      addExtrudeZ(m, [[46, 8], [100, 7], [98, 20], [66, 30], [46, 23]], 12, 0, { color: HANDLE_AMBER, metal: 0.76, shine: 46 });
+      // Knurl worm thumbscrew seated inside the worm pocket under the movable jaw
+      addPrismY(m, 14, 34, 9.5, 12, { color: STEEL_DARK, metal: 0.85, shine: 45 }, 42, 0);
+      return m;
+    }
+
+    function buildPowerWrench() {
+      const m = createMesh();
+      // Main motor housing cylinder (aligned along Y for vertical axis inspection)
+      addLatheY(m, [
+        { y: -22, r: 24 }, { y: 42, r: 26 }, { y: 58, r: 22 },
+        { y: 66, r: 10 }, { y: 67, r: 0.5 },
+      ], 22, { color: BODY_SLATE, metal: 0.65, shine: 32 });
+      // Planetary torque gearbox nose + anvil drive
+      addLatheY(m, [{ y: -58, r: 17 }, { y: -22, r: 22 }], 18, { color: STEEL_DARK, metal: 0.88, shine: 46 });
+      addPrismY(m, -84, -58, 10, 4, { color: STEEL, metal: 0.92, shine: 56 });
+      // Amber collar ring
+      addLatheY(m, [{ y: -28, r: 23.2 }, { y: -20, r: 23.2 }], 20, { color: HANDLE_AMBER, metal: 0.45, shine: 26 });
+      // Pistol grip handle extending out + air inlet
+      addBox(m, 34, 16, 0, 56, 20, 22, { color: BODY_SLATE, metal: 0.45, shine: 20 });
+      addBox(m, 64, 16, 0, 14, 12, 12, { color: HANDLE_AMBER, metal: 0.85, shine: 48 });
+      // Trigger
+      addBox(m, 16, -2, 0, 14, 12, 12, { color: INSUL_RED, metal: 0.3, shine: 16 });
+      return m;
+    }
+
+    const TOOLS_3D = [
+      { id: 'std', label: 'Std driver', axis: 'y', pitch: 0.32, scale: 1.0, build: buildStdScrewdriver, desc: 'Standard (light duty) — round shank with fluted insulated handle and tapered flat tip. Spins stably around its longitudinal Y-axis.' },
+      { id: 'heavy', label: 'Heavy sq.', axis: 'y', pitch: 0.32, scale: 0.98, build: buildHeavySquareScrewdriver, desc: 'Heavy duty (PDF Fig 2–3) — square section blade & hex bolster accept a spanner for extra turning torque.' },
+      { id: 'phillips', label: 'Phillips', axis: 'y', pitch: 0.38, scale: 1.0, build: buildPhillipsScrewdriver, desc: 'Phillips driver (PDF Fig 5–8) — cruciform 4-flute tip resists slipping/cam-out. Sizes: point 1, 2, 3, and 4.' },
+      { id: 'offset', label: 'Offset', axis: 'y', pitch: 0.25, scale: 0.98, build: buildOffsetScrewdriver, desc: 'Offset screwdriver (PDF Fig 9–11) — 90° bent ends reach tight spaces where straight handles cannot fit and apply higher torque.' },
+      { id: 'open', label: 'Open-end', axis: 'z', pitch: 0.28, scale: 0.98, build: buildOpenEndSpanner, desc: 'Double-ended open-end spanner (PDF Fig 3) — 15° angled jaws for general nuts/bolts; set of 8 covers 8×10 to 24×27 mm.' },
+      { id: 'ring', label: 'Ring 15°', axis: 'z', pitch: 0.42, scale: 0.98, build: buildRingSpanner, desc: 'Ring spanner (PDF Fig 4–6) — 15° offset closed 12-point bi-hex rings clear obstructions beside a nut; set of 8 covers 8×9 to 24×27 mm.' },
+      { id: 'socket', label: 'Socket', axis: 'y', pitch: 0.36, scale: 1.0, build: buildSocketSpanner, desc: 'Socket spanner (PDF Fig 9) — 12-point socket + square drive + sliding off-set T-handle spins cleanly around the bolt axis.' },
+      { id: 'adj', label: 'Adjustable', axis: 'z', pitch: 0.26, scale: 0.98, build: buildAdjustableSpanner, desc: 'Adjustable spanner (PDF Fig 10–11) — stationary jaw (steel) vs movable jaw (amber) driven by knurl worm. Always pull on stationary side.' },
+      { id: 'power', label: 'Air wrench', axis: 'y', pitch: 0.22, scale: 1.02, build: buildPowerWrench, desc: 'Pneumatic torque/power wrench (PDF Fig 1–2) — air motor drives planetary gearbox (up to 125:1, 118–47,600 Nm, 20–25 CFM).' },
+    ];
+
+    const canvas3d = document.getElementById('tool-3d-canvas');
+    const tabsWrap = document.getElementById('tool-3d-tabs');
+    const info3d = document.getElementById('tool-3d-info');
+    const spinToggleBtn = document.getElementById('spin-toggle');
+    let currentTool = TOOLS_3D[0];
+
+    const viewer = createAxis3DViewer(canvas3d, {
+      axis: currentTool.axis,
+      scale: currentTool.scale,
+      initialPitch: currentTool.pitch,
+      autoSpin: true,
+      getReducedMotion,
+      getTheme,
+      buildModel: currentTool.build,
+    });
+
+    function selectTool3D(t) {
+      currentTool = t;
+      Array.from(tabsWrap.children).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tid === t.id)));
+      viewer.setModel(t.build, t.axis, t.pitch, t.scale);
+      info3d.innerHTML = `<strong style="color:var(--accent); font-family:var(--font-mono);">${t.label.toUpperCase()}:</strong> ${t.desc}`;
+    }
+
+    TOOLS_3D.forEach((t) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'seg-btn';
+      btn.dataset.tid = t.id;
+      btn.textContent = t.label;
+      btn.addEventListener('click', () => selectTool3D(t));
+      tabsWrap.appendChild(btn);
+    });
+    selectTool3D(TOOLS_3D[0]);
+
+    spinToggleBtn.addEventListener('click', () => {
+      const next = !viewer.isSpinning();
+      viewer.setSpinning(next);
+      spinToggleBtn.setAttribute('aria-pressed', String(next));
+    });
+    document.getElementById('view-reset').addEventListener('click', () => viewer.setView(0.45, currentTool.pitch));
+
+    // ==================== 2. SCREWDRIVER FIT & SPEC SVG ====================
+    const sdFitSvg = document.getElementById('sd-fit-svg');
+    const sdFitNote = document.getElementById('sd-fit-note');
+    const fitBtns = Array.from(document.querySelectorAll('[data-fit]'));
+    let curFit = 'good';
+    function renderSdFit() {
+      const len = document.getElementById('sd-len').value;
+      const wid = document.getElementById('sd-wid').value;
+      document.getElementById('sd-len-val').textContent = `${len} mm`;
+      document.getElementById('sd-wid-val').textContent = `${wid} mm`;
+
+      const slotW = 54;
+      const tipW = curFit === 'narrow' ? 28 : (curFit === 'wide' ? 84 : 52);
+      const col = curFit === 'good' ? 'var(--ok)' : 'var(--bad)';
+      const msg = curFit === 'good'
+        ? `✓ Correct fit (PDF Fig 15): tip fills the slot cleanly with parallel faces. Specification shown: ${len} mm blade × ${wid} mm tip width.`
+        : (curFit === 'narrow'
+          ? '✕ Too narrow: tip concentrates force on the inner edges, burring/chewing the screw slot and slipping easily.'
+          : '✕ Too wide: protruding blade edges gouge and scar the surrounding workpiece surface.');
+      sdFitNote.textContent = msg;
+      sdFitNote.style.color = curFit === 'good' ? 'var(--text-primary)' : 'var(--bad)';
+
+      sdFitSvg.innerHTML = `
+        <rect x="60" y="130" width="240" height="44" fill="var(--datum-fill)" stroke="var(--steel-light)" stroke-width="1.3"/>
+        <path d="M110 130 L110 100 L${180 - slotW / 2} 100 L${180 - slotW / 2} 122 L${180 + slotW / 2} 122 L${180 + slotW / 2} 100 L250 100 L250 130 Z" fill="var(--work-fill)" stroke="var(--work-stroke)" stroke-width="1.4"/>
+        <polygon points="${180 - tipW / 2},120 ${180 + tipW / 2},120 ${180 + tipW / 2 + 12},54 ${180 - tipW / 2 - 12},54" fill="var(--steel-hi)" stroke="${col}" stroke-width="2.2"/>
+        <rect x="166" y="14" width="28" height="40" fill="var(--steel-light)" stroke="var(--steel-dark)" stroke-width="1.2"/>
+        <text x="180" y="156" text-anchor="middle" fill="${col}" font-family="var(--font-mono)" font-size="11" font-weight="700">${curFit === 'good' ? 'FLUSH PARALLEL FIT' : (curFit === 'narrow' ? 'SLIP & BURR RISK' : 'GOUGES WORKPIECE')}</text>
+      `;
+    }
+    fitBtns.forEach((b) => b.addEventListener('click', () => {
+      curFit = b.dataset.fit;
+      fitBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      renderSdFit();
+    }));
+    document.getElementById('sd-len').addEventListener('input', renderSdFit);
+    document.getElementById('sd-wid').addEventListener('input', renderSdFit);
+    renderSdFit();
+
+    // ==================== 3. ADJUSTABLE SPANNER PULL DIRECTION ====================
+    const adjSvg = document.getElementById('adj-svg');
+    const adjGoodBtn = document.getElementById('adj-good-btn');
+    const adjBadBtn = document.getElementById('adj-bad-btn');
+    function renderAdj(good) {
+      adjGoodBtn.setAttribute('aria-pressed', String(good));
+      adjBadBtn.setAttribute('aria-pressed', String(!good));
+      const arrow = good
+        ? `<line x1="250" y1="30" x2="250" y2="74" stroke="var(--ok)" stroke-width="4" stroke-linecap="round"/><polygon points="242,66 258,66 250,80" fill="var(--ok)"/><text x="250" y="22" text-anchor="middle" fill="var(--ok)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">✓ PULL THIS SIDE (FIXED JAW)</text>`
+        : `<line x1="250" y1="158" x2="250" y2="112" stroke="var(--bad)" stroke-width="4" stroke-linecap="round"/><polygon points="242,120 258,120 250,106" fill="var(--bad)"/><text x="250" y="172" text-anchor="middle" fill="var(--bad)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">✕ WRONG — LOADS MOVABLE JAW</text>`;
+      adjSvg.innerHTML = `
+        <polygon points="72,62 98,62 110,88 98,114 72,114 60,88" fill="var(--steel-dark)" stroke="var(--steel-hi)" stroke-width="1.6"/>
+        <rect x="128" y="80" width="180" height="22" rx="4" fill="var(--steel-light)" stroke="var(--steel-hi)" stroke-width="1.3"/>
+        <polygon points="72,62 126,56 142,80 78,80" fill="var(--steel-hi)" stroke="var(--steel-dark)" stroke-width="1.2"/>
+        <polygon points="72,114 126,120 138,100 78,100" fill="var(--accent)" stroke="var(--steel-dark)" stroke-width="1.2"/>
+        <rect x="114" y="96" width="14" height="18" rx="2" fill="var(--steel-dark)"/>
+        <text x="58" y="48" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="9">FIXED JAW</text>
+        <text x="48" y="138" fill="var(--accent)" font-family="var(--font-mono)" font-size="9">MOVABLE JAW</text>
+        ${arrow}
+      `;
+    }
+    adjGoodBtn.addEventListener('click', () => renderAdj(true));
+    adjBadBtn.addEventListener('click', () => renderAdj(false));
+    renderAdj(true);
+
+    // ==================== 4. PRELOAD & INCREMENTAL TIGHTENING ====================
+    const preloadRange = document.getElementById('preload-range');
+    const preloadVal = document.getElementById('preload-val');
+    const preloadBanner = document.getElementById('preload-banner');
+    const tqStepBtns = Array.from(document.querySelectorAll('.torque-step'));
+    function updatePreload() {
+      const p = Number(preloadRange.value);
+      if (p < 70) {
+        preloadVal.textContent = `${p}% (Too low)`;
+        preloadBanner.className = 'status-banner is-warn';
+        preloadBanner.innerHTML = '<span><strong>⚠ Under-tightened:</strong> Clamping preload is too low — fasteners can work loose under vibration or relative movement.</span>';
+      } else if (p <= 105) {
+        preloadVal.textContent = `${p}% (Optimal)`;
+        preloadBanner.className = 'status-banner is-ok';
+        preloadBanner.innerHTML = '<span><strong>✓ Safe preload:</strong> Thread converts applied torque into steady bolt shank tension clamping both plates securely.</span>';
+      } else {
+        preloadVal.textContent = `${p}% (Too high!)`;
+        preloadBanner.className = 'status-banner is-bad';
+        preloadBanner.innerHTML = '<span><strong>✕ Over-tightened:</strong> Bolt may permanently stretch, lose clamping force, or fracture in service under load!</span>';
+      }
+    }
+    preloadRange.addEventListener('input', updatePreload);
+    tqStepBtns.forEach((b) => b.addEventListener('click', () => {
+      tqStepBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      preloadRange.value = b.dataset.p;
+      updatePreload();
+    }));
+    updatePreload();
+
+    // ==================== 5. TORQUE LEVER SIMULATOR + BLACK DOT-GRID HANDWRITER ====================
+    const tqSvg = document.getElementById('tq-svg');
+    const tqF = document.getElementById('tq-f');
+    const tqL = document.getElementById('tq-l');
+    let tqWriter = null;
+
+    function buildTqCalc(F, L) {
+      const T = F * L;
+      return {
+        steps: [
+          { text: 'T = F × L', pauseBefore: 80 },
+          { text: `T = ${F} N × ${L.toFixed(1)} m`, pauseBefore: 200 },
+          { text: `T = ${T.toFixed(1)} N·m`, accent: true, box: true, pauseBefore: 480 },
+        ],
+        ariaSummary: `Torque T equals force F (${F} Newtons) multiplied by lever distance L (${L.toFixed(1)} metres), which equals ${T.toFixed(1)} Newton metres.`,
+        mathml: `<math display="block"><mrow><mi>T</mi><mo>=</mo><mi>F</mi><mo>×</mo><mi>L</mi><mo>=</mo><mn>${F}</mn><mo>×</mo><mn>${L.toFixed(1)}</mn><mo>=</mo><mn>${T.toFixed(1)}</mn><mtext> N·m</mtext></mrow></math>`,
+        footerNote: `PDF Fig 4 · Example A: 20 N × 1 m = 20 N·m · Example B: 10 N × 2 m = 20 N·m`,
+      };
+    }
+
+    function renderTorque(instant = false) {
+      const F = Number(tqF.value);
+      const L = Number(tqL.value);
+      const T = F * L;
+      document.getElementById('tq-out-f').textContent = `${F} N`;
+      document.getElementById('tq-out-l').textContent = `${L.toFixed(1)} m`;
+      document.getElementById('tq-out-t').textContent = `${T.toFixed(1)} N·m`;
+      document.getElementById('tq-f-lbl').textContent = `${F} N`;
+      document.getElementById('tq-l-lbl').textContent = `${L.toFixed(1)} m`;
+
+      const pivotX = 110; const pivotY = 128;
+      const armPx = 110 + (L / 2.5) * 460;
+      const handX = pivotX + armPx;
+      const fLen = 36 + (F / 100) * 58;
+      tqSvg.innerHTML = `
+        <line x1="${pivotX}" y1="42" x2="${handX}" y2="42" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="5 3"/>
+        <text x="${(pivotX + handX) / 2}" y="34" text-anchor="middle" fill="var(--accent)" font-family="var(--font-mono)" font-size="11.5" font-weight="700">L = ${L.toFixed(1)} m</text>
+        <rect x="${pivotX}" y="${pivotY - 11}" width="${armPx + 18}" height="22" rx="8" fill="var(--steel-light)" stroke="var(--steel-hi)" stroke-width="1.4"/>
+        <circle cx="${pivotX}" cy="${pivotY}" r="28" fill="var(--steel-dark)" stroke="var(--steel-hi)" stroke-width="2"/>
+        <polygon points="${pivotX - 13},${pivotY - 7} ${pivotX},${pivotY - 15} ${pivotX + 13},${pivotY - 7} ${pivotX + 13},${pivotY + 7} ${pivotX},${pivotY + 15} ${pivotX - 13},${pivotY + 7}" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1.6"/>
+        <path d="M ${pivotX - 38} ${pivotY} A 38 38 0 0 1 ${pivotX} ${pivotY - 38}" fill="none" stroke="var(--ok)" stroke-width="2.2"/>
+        <text x="${pivotX}" y="${pivotY + 48}" text-anchor="middle" fill="var(--ok)" font-family="var(--font-mono)" font-size="11" font-weight="700">T = ${T.toFixed(1)} N·m</text>
+        <line x1="${handX}" y1="${pivotY + 10}" x2="${handX}" y2="${pivotY + 10 + fLen}" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="${handX - 7},${pivotY + 4 + fLen} ${handX + 7},${pivotY + 4 + fLen} ${handX},${pivotY + 14 + fLen}" fill="var(--accent)"/>
+        <text x="${handX}" y="${pivotY + 30 + fLen}" text-anchor="middle" fill="var(--accent)" font-family="var(--font-mono)" font-size="11.5" font-weight="700">F = ${F} N</text>
+      `;
+
+      const payload = buildTqCalc(F, L);
+      if (tqWriter) tqWriter.update({ ...payload, instant: instant || getReducedMotion() });
+      else tqWriter = createHandwriter(document.getElementById('tq-calc-wrap'), { title: 'Worked Calculation · Torque (T = F × L)', ...payload, getReducedMotion });
+    }
+    tqF.addEventListener('input', () => renderTorque(true));
+    tqF.addEventListener('change', () => renderTorque(false));
+    tqL.addEventListener('input', () => renderTorque(true));
+    tqL.addEventListener('change', () => renderTorque(false));
+    document.getElementById('tq-ex-a').addEventListener('click', (e) => {
+      e.target.setAttribute('aria-pressed', 'true');
+      document.getElementById('tq-ex-b').setAttribute('aria-pressed', 'false');
+      tqF.value = '20'; tqL.value = '1.0'; renderTorque(false);
+    });
+    document.getElementById('tq-ex-b').addEventListener('click', (e) => {
+      e.target.setAttribute('aria-pressed', 'true');
+      document.getElementById('tq-ex-a').setAttribute('aria-pressed', 'false');
+      tqF.value = '10'; tqL.value = '2.0'; renderTorque(false);
+    });
+    renderTorque(false);
+
+    // ==================== 6. POWER TOOL MAINTENANCE CHECKLIST (PDF p. 12) ====================
+    const CHECKS = [
+      'Store protected from moisture & elements',
+      'Keep storage clean and well-organized',
+      'Ensure storage space is well-ventilated',
+      'Wipe casing debris with toothbrush & soft cloth',
+      'Blow out tool vents with compressed air',
+      'Lubricate specified parts per user manual',
+      'Tighten loose housing screws & fasteners',
+      'Inspect electrical cords before every use',
+      'Keep blades sharp; inspect bits for wear',
+      'Follow tool-specific user manual rules',
+    ];
+    const chkWrap = document.getElementById('maint-checklist');
+    const chkCount = document.getElementById('chk-count');
+    CHECKS.forEach((txt) => {
+      const lbl = document.createElement('label');
+      lbl.className = 'check-item';
+      lbl.innerHTML = `<input type="checkbox"><span>${txt}</span>`;
+      const cb = lbl.querySelector('input');
+      cb.addEventListener('change', () => {
+        lbl.classList.toggle('is-done', cb.checked);
+        const done = chkWrap.querySelectorAll('input:checked').length;
+        chkCount.textContent = `${done} / ${CHECKS.length} checked`;
+      });
+      chkWrap.appendChild(lbl);
+    });
+
+    if (window.self !== window.top) {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        window.parent.postMessage({ type: 'fitter:topic-ready', id: '02-screwdrivers-spanners-power-tools' }, window.location.origin);
+      }));
+    }
+  </script>
+</body>
+</html>
