@@ -1,27 +1,32 @@
 /**
- * Lightweight hash router for static GitHub Pages deployment.
- * Format: #/<chapter>/<topic> (e.g. #/assembly/sine-bar)
+ * Hash router for static GitHub Pages deployment.
+ * Supported routes:
+ *   #/                     -> 8-module Home menu
+ *   #/assembly             -> Module 1 chapter view starting at Topic 01 (first to last)
+ *   #/assembly/sine-bar    -> Module 1 chapter view deep-linked to Topic 09
+ *   #/<moduleId>           -> Coming-soon view for Modules 2–8 (with legacy link)
  */
 
 export function parseRoute(hashStr = window.location.hash) {
   const cleaned = String(hashStr || '').replace(/^#\/?/, '').trim();
+  if (!cleaned) return { view: 'home', chapter: '', topic: '' };
   const parts = cleaned.split('/').filter(Boolean);
   return {
-    chapter: parts[0] || '',
-    topic: parts[1] || '',
+    view: 'chapter',
+    chapter: decodeURIComponent(parts[0] || ''),
+    topic: parts[1] ? decodeURIComponent(parts[1]) : '',
   };
 }
 
 export function formatRoute(chapter, topic) {
+  if (!chapter) return '#/';
+  if (!topic) return `#/${encodeURIComponent(chapter)}`;
   return `#/${encodeURIComponent(chapter)}/${encodeURIComponent(topic)}`;
 }
 
-export function createRouter({ defaultChapter, defaultTopic, onRoute }) {
+export function createRouter({ onRoute }) {
   function resolve() {
-    const parsed = parseRoute(window.location.hash);
-    const chapter = parsed.chapter || defaultChapter;
-    const topic = parsed.topic || defaultTopic;
-    return { chapter, topic };
+    return parseRoute(window.location.hash);
   }
 
   function handleChange() {
@@ -30,25 +35,25 @@ export function createRouter({ defaultChapter, defaultTopic, onRoute }) {
 
   window.addEventListener('hashchange', handleChange);
 
-  function navigate(chapter, topic, { replace = false } = {}) {
+  function navigate(chapter, topic = '', { replace = false } = {}) {
     const nextHash = formatRoute(chapter, topic);
     if (window.location.hash === nextHash) {
+      onRoute(parseRoute(nextHash));
       return;
     }
     if (replace) {
       history.replaceState(null, '', nextHash);
-      onRoute({ chapter, topic });
+      onRoute(parseRoute(nextHash));
     } else {
       window.location.hash = nextHash;
     }
   }
 
   function start() {
-    const initial = resolve();
-    if (!window.location.hash || !parseRoute(window.location.hash).topic) {
-      history.replaceState(null, '', formatRoute(initial.chapter, initial.topic));
+    if (!window.location.hash) {
+      history.replaceState(null, '', '#/');
     }
-    onRoute(initial);
+    onRoute(resolve());
   }
 
   function destroy() {

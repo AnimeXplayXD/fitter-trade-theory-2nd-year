@@ -3,27 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Assembly – 1 | Fitter Trade Theory (2nd Year)</title>
-  <meta name="description" content="Interactive workshop engineering learning site for NIMI Fitter Trade Theory (2nd Year, NSQF Level 4) — Phase 1 chapter shell, rotary topic dial, dot-grid handwriting engine, and Sine Bar module.">
+  <title>Fitter Trade Theory (2nd Year) | Interactive Learning</title>
+  <meta name="description" content="Interactive workshop engineering learning site for NIMI Fitter Trade Theory (2nd Year, NSQF Level 4) with 8 animated module cards, transparent rotary topic wheel overlay, and standalone topic pages.">
+  <script>
+    try {
+      const t = localStorage.getItem('fitter-theme-v1') || 'dark';
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    } catch {}
+  </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23151c24'/%3E%3Cpath d='M6 24h20L26 10z' fill='none' stroke='%23f0a52b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='7.5' cy='24' r='2.5' fill='%23c4ceda'/%3E%3Ccircle cx='24.5' cy='10' r='2.5' fill='%23c4ceda'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/layout.css">
 </head>
 <body>
-  <a href="#main-content" class="skip-link">Skip to topic content</a>
+  <a href="#main-region" class="skip-link">Skip to main content</a>
 
   <header class="topbar">
     <div class="topbar-left">
-      <a href="#/assembly/sine-bar" class="brand-mark">
+      <button type="button" id="back-home-btn" class="icon-btn" hidden aria-label="Back to all modules">← Modules</button>
+      <a href="#/" class="brand-mark">
         <span class="brand-code">NSQF-4</span>
         <span class="brand-title">Fitter Trade Theory</span>
       </a>
-      <span class="chapter-pill">Module 01 · Assembly – 1 (Phase 1 Preview)</span>
+      <span class="chapter-pill" id="header-chapter-pill">2nd Year · NSQF Level 4</span>
     </div>
 
     <div class="topbar-right">
-      <a href="module1_assembly.html" class="icon-btn hide-xs" title="Open previous scrolling Module 1 page">
-        Legacy M1
+      <a href="Fitter%20-%202nd%20Year%20-%20TT%20(2022)%20(1).pdf" class="icon-btn hide-xs" target="_blank" rel="noopener" title="Open NIMI 2022 Trade Theory PDF">
+        PDF
       </a>
       <button type="button" id="theme-toggle" class="icon-btn" aria-pressed="false" aria-label="Switch to light drafting theme">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -35,32 +42,55 @@
     </div>
   </header>
 
-  <div id="app-shell" class="app-shell">
-    <div class="dial-backdrop" aria-hidden="true"></div>
-
-    <aside id="dial-dock" class="dial-dock" aria-label="Chapter topic selector"></aside>
-
-    <main id="main-content" class="main-stage" tabindex="-1">
-      <div class="topic-container">
-        <div id="topic-mount"></div>
-
-        <footer class="shell-footer">
-          <span>Phase 1 · Rotary dial uses mobile-only haptic ticks (no audio)</span>
-          <span>
-            Legacy pages:
-            <a href="module1_assembly.html">M1</a> ·
-            <a href="module2_gauges.html">M2</a> ·
-            <a href="module3_pipes.html">M3</a> ·
-            <a href="module4_drilljig.html">M4</a> ·
-            <a href="module5_repairing.html">M5</a> ·
-            <a href="module6_hydraulics.html">M6</a> ·
-            <a href="module7_maintenance.html">M7</a> ·
-            <a href="module8_erection.html">M8</a>
-          </span>
-        </footer>
+  <main id="main-region">
+    <!-- Home View: Interactive 8-Module Menu -->
+    <section id="home-view" class="home-view" aria-label="Course modules menu">
+      <div class="home-hero">
+        <div class="home-hero-main">
+          <div class="home-eyebrow">NIMI Trade Theory · Revised 2022 · Capital Goods &amp; Manufacturing</div>
+          <h1 class="home-title">Fitter — 2nd Year<br>Interactive Workshop</h1>
+          <p class="home-lead">Pick a module below to expand into its chapter wheel. Every animated topic lives in its own standalone HTML page connected seamlessly through this hub, with mobile haptic wheel ticks and black dot-grid handwritten calculations.</p>
+        </div>
+        <div class="home-stats" aria-label="Course overview">
+          <div class="home-stat">
+            <div class="home-stat-num">08</div>
+            <div class="home-stat-label">Modules</div>
+          </div>
+          <div class="home-stat">
+            <div class="home-stat-num">18</div>
+            <div class="home-stat-label">M01 Topics</div>
+          </div>
+          <div class="home-stat">
+            <div class="home-stat-num">2022</div>
+            <div class="home-stat-label">NIMI PDF</div>
+          </div>
+        </div>
       </div>
-    </main>
-  </div>
+
+      <div class="modules-header">
+        <h2 class="section-heading" style="margin:0;">Select a Module</h2>
+        <p>Hover, focus, or tap a card to actuate its mechanism · Click to expand</p>
+      </div>
+
+      <div id="modules-grid" class="modules-grid"></div>
+
+      <footer class="shell-footer">
+        <span>All animated topics are standalone HTML pages connected via <code>index.html</code> · Mobile-only haptic wheel ticks (no sound)</span>
+        <span>Source: NIMI Fitter 2nd Year Trade Theory PDF (in repo)</span>
+      </footer>
+    </section>
+
+    <!-- Chapter View: Full-screen standalone HTML topic iframe + transparent floating rotary wheel overlay -->
+    <section id="chapter-view" class="chapter-view" hidden aria-label="Chapter interactive view">
+      <iframe id="topic-frame" class="topic-frame" title="Selected topic lesson"></iframe>
+    </section>
+
+    <!-- Coming-soon view for Modules 2-8 -->
+    <section id="coming-soon-view" class="coming-soon-view" hidden aria-label="Module coming soon"></section>
+  </main>
+
+  <!-- Completely background-transparent floating rotary wheel overlay -->
+  <aside id="wheel-overlay" class="wheel-overlay" hidden aria-label="Chapter topic wheel overlay"></aside>
 
   <script type="module" src="js/app.js"></script>
 </body>

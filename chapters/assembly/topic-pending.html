@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 1 Topic | Fitter Trade Theory</title>
+  <script>
+    try {
+      const t = localStorage.getItem('fitter-theme-v1') || 'dark';
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    } catch {}
+    if (window.self !== window.top || new URLSearchParams(window.location.search).has('embed')) {
+      document.documentElement.classList.add('is-embedded');
+    }
+  </script>
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+</head>
+<body class="topic-page-body">
+  <header class="topbar standalone-bar">
+    <div class="topbar-left">
+      <a href="../../index.html#/assembly" class="icon-btn">← Assembly Wheel</a>
+      <span class="chapter-pill">Phase 3 Queued</span>
+    </div>
+  </header>
+
+  <main class="topic-page-main">
+    <div class="topic-container" id="pending-root"></div>
+  </main>
+
+  <script type="module">
+    import { CHAPTER_MANIFEST } from './manifest.js';
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');
+    }
+    window.addEventListener('message', (e) => {
+      if (e.origin !== window.location.origin || !e.data) return;
+      if (e.data.type === 'fitter:theme') setTheme(e.data.theme);
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const topicId = params.get('topic') || CHAPTER_MANIFEST.defaultTopic;
+    const idx = Math.max(0, CHAPTER_MANIFEST.topics.findIndex((t) => t.id === topicId));
+    const topic = CHAPTER_MANIFEST.topics[idx];
+    document.title = `${topic.title} (${topic.lessons}) · Assembly – 1`;
+
+    const legacyHref = topic.legacyAnchor
+      ? `../../${CHAPTER_MANIFEST.legacyPage}#${topic.legacyAnchor}`
+      : `../../${CHAPTER_MANIFEST.legacyPage}`;
+
+    const root = document.getElementById('pending-root');
+    root.innerHTML = `
+      <header class="topic-header">
+        <div class="topic-meta-row">
+          <span class="lesson-chip">Lesson ${topic.lessons}</span>
+          <span class="topic-meta-text">Module ${CHAPTER_MANIFEST.number} · Topic ${String(idx + 1).padStart(2, '0')} of ${CHAPTER_MANIFEST.topics.length}</span>
+        </div>
+        <h1 class="topic-title">${escapeHtml(topic.title)}</h1>
+        <p class="topic-lead">Separate animated HTML file (<code>${escapeHtml(topic.page)}</code>) queued for Phase 3, sourced directly from <em>Fitter - 2nd Year - TT (2022) (1).pdf</em>.</p>
+      </header>
+
+      <section class="placeholder-sheet" aria-label="Queued topic overview">
+        <span class="placeholder-badge">PHASE 3 · STANDALONE HTML QUEUED</span>
+        <h2>Interactive topic coming in the next batch</h2>
+        <p>Spin the transparent rotary wheel on the left to browse all 18 Module 1 topics from <strong>01 · Screws &amp; fasteners</strong> to <strong>18 · Protective coatings</strong>. Topic <strong>09 · Sine bar</strong> is live right now as its own standalone HTML page.</p>
+        <ul class="placeholder-list">
+          <li><strong>Planned interaction:</strong> ${escapeHtml(topic.interaction)}</li>
+          <li><strong>Dedicated file:</strong> <code>${escapeHtml(topic.page)}</code></li>
+          <li><strong>Source PDF:</strong> Checked against NIMI 2022 syllabus PDF in repository root.</li>
+        </ul>
+        <div class="placeholder-actions">
+          <button type="button" class="action-btn" id="jump-sine-bar">Jump to 09 · Sine bar (live demo)</button>
+          <a class="action-btn is-secondary" href="${legacyHref}" target="_top">Open legacy Module 1 page</a>
+        </div>
+      </section>
+    `;
+
+    document.getElementById('jump-sine-bar').addEventListener('click', () => {
+      if (window.self !== window.top) {
+        window.parent.postMessage({ type: 'fitter:navigate', chapter: 'assembly', topic: 'sine-bar' }, window.location.origin);
+      } else {
+        window.location.href = 'topics/sine-bar.html';
+      }
+    });
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>

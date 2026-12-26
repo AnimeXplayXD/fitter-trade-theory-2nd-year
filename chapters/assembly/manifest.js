@@ -1,7 +1,7 @@
 /**
  * Module 1 (Assembly – 1) topic manifest — 18 rotary dial positions (20° apart).
- * Order and lesson ranges follow IMPLEMENTATION_PLAN.md (lessons carry prefix 2.1).
- * Phase 1 implements `sine-bar`; the remaining 17 topics are queued for Phase 3.
+ * Order matches the NIMI 2022 PDF syllabus (first to last: 2.1.115 – 2.1.138).
+ * Each animated topic is a separate standalone HTML file connected via index.html.
  */
 
 export const CHAPTER_MANIFEST = {
@@ -10,7 +10,7 @@ export const CHAPTER_MANIFEST = {
   title: 'Assembly – 1',
   lessonRange: '2.1.115 – 2.1.138',
   legacyPage: 'module1_assembly.html',
-  defaultTopic: 'sine-bar',
+  defaultTopic: 'screws-fasteners', // Opens from first topic (01 -> 18) on the wheel
   topics: [
     {
       id: 'screws-fasteners',
@@ -19,6 +19,7 @@ export const CHAPTER_MANIFEST = {
       lessons: '2.1.115',
       interaction: 'Drive a screw and observe clamping & 1.5 × d thread engagement.',
       implemented: false,
+      page: 'chapters/assembly/topics/screws-fasteners.html',
       legacyAnchor: 'screws',
     },
     {
@@ -28,6 +29,7 @@ export const CHAPTER_MANIFEST = {
       lessons: '2.1.116–118',
       interaction: 'Match the tool to the head and pull a torque wrench (T = F × d).',
       implemented: false,
+      page: 'chapters/assembly/topics/screwdrivers-spanners.html',
       legacyAnchor: 'screwdrivers',
     },
     {
@@ -37,6 +39,7 @@ export const CHAPTER_MANIFEST = {
       lessons: '2.1.119',
       interaction: 'Vibrate joints with and without lock nuts, split pins, and washers.',
       implemented: false,
+      page: 'chapters/assembly/topics/locking-devices.html',
     },
     {
       id: 'keys-splines',
@@ -45,6 +48,7 @@ export const CHAPTER_MANIFEST = {
       lessons: '2.1.120',
       interaction: 'Insert a key into shaft/hub keyways and drive torque.',
       implemented: false,
+      page: 'chapters/assembly/topics/keys-splines.html',
       legacyAnchor: 'keys',
     },
     {
@@ -54,6 +58,7 @@ export const CHAPTER_MANIFEST = {
       lessons: '2.1.121–122',
       interaction: 'Choose the right special file profile for a workpiece shape.',
       implemented: false,
+      page: 'chapters/assembly/topics/special-files.html',
     },
     {
       id: 'templates-gauges',
@@ -62,6 +67,7 @@ export const CHAPTER_MANIFEST = {
       lessons: '2.1.123',
       interaction: 'Overlay pitch, radius, feeler, and hole gauges to measure.',
       implemented: false,
+      page: 'chapters/assembly/topics/templates-gauges.html',
     },
     {
       id: 'slip-gauges',
@@ -70,6 +76,7 @@ export const CHAPTER_MANIFEST = {
       lessons: '2.1.124',
       interaction: 'Wring an M112 slip-gauge stack to reach a target dimension.',
       implemented: false,
+      page: 'chapters/assembly/topics/slip-gauges.html',
     },
     {
       id: 'slip-gauge-apps',
@@ -78,6 +85,7 @@ export const CHAPTER_MANIFEST = {
       lessons: '2.1.125',
       interaction: 'Assemble jaws, scribing points, and holders for internal/external checks.',
       implemented: false,
+      page: 'chapters/assembly/topics/slip-gauge-apps.html',
     },
     {
       id: 'sine-bar',
@@ -86,7 +94,7 @@ export const CHAPTER_MANIFEST = {
       lessons: '2.1.126',
       interaction: 'Change the slip stack, watch θ change, and sweep the dial indicator.',
       implemented: true,
-      load: () => import('./topics/sine-bar.js'),
+      page: 'chapters/assembly/topics/sine-bar.html',
     },
     {
       id: 'specification-quality',
@@ -95,6 +103,7 @@ export const CHAPTER_MANIFEST = {
       lessons: '2.1.127',
       interaction: 'Inspect features and accept or reject parts against ISO standards.',
       implemented: false,
+      page: 'chapters/assembly/topics/specification-quality.html',
     },
     {
       id: 'lapping',
@@ -103,6 +112,7 @@ export const CHAPTER_MANIFEST = {
       lessons: '2.1.128',
       interaction: 'Charge a lap with abrasive and move work in figure-8 strokes.',
       implemented: false,
+      page: 'chapters/assembly/topics/lapping.html',
       legacyAnchor: 'finishing',
     },
     {
@@ -112,6 +122,7 @@ export const CHAPTER_MANIFEST = {
       lessons: '2.1.129',
       interaction: 'Morph a surface profile and read Ra across grades N1–N12.',
       implemented: false,
+      page: 'chapters/assembly/topics/surface-finish.html',
     },
     {
       id: 'honing',
@@ -120,6 +131,7 @@ export const CHAPTER_MANIFEST = {
       lessons: '2.1.130',
       interaction: 'Rotate and reciprocate stones to form a cross-hatch bore finish.',
       implemented: false,
+      page: 'chapters/assembly/topics/honing.html',
       legacyAnchor: 'finishing',
     },
     {
@@ -129,6 +141,7 @@ export const CHAPTER_MANIFEST = {
       lessons: '2.1.131',
       interaction: 'Scrape overlapping oil-retaining frosting marks on a flat way.',
       implemented: false,
+      page: 'chapters/assembly/topics/frosting.html',
       legacyAnchor: 'finishing',
     },
     {
@@ -138,6 +151,7 @@ export const CHAPTER_MANIFEST = {
       lessons: '2.1.132–133',
       interaction: 'Heat, soak, and quench steel; inspect temper colours and structures.',
       implemented: false,
+      page: 'chapters/assembly/topics/heat-treatment.html',
       legacyAnchor: 'heat',
     },
     {
@@ -147,6 +161,7 @@ export const CHAPTER_MANIFEST = {
       lessons: '2.1.134–135',
       interaction: 'Watch carbon diffuse during pack, liquid, and gas carburising.',
       implemented: false,
+      page: 'chapters/assembly/topics/surface-hardening.html',
       legacyAnchor: 'heat',
     },
     {
@@ -156,6 +171,7 @@ export const CHAPTER_MANIFEST = {
       lessons: '2.1.136',
       interaction: 'Drive a cotter wedge and compare 1:100, 1:50, and 1:48–1:24 tapers.',
       implemented: false,
+      page: 'chapters/assembly/topics/tapers-cotters.html',
       legacyAnchor: 'keys',
     },
     {
@@ -165,6 +181,98 @@ export const CHAPTER_MANIFEST = {
       lessons: '2.1.137–138',
       interaction: 'Expose coated vs bare steel parts to moisture and corrosion.',
       implemented: false,
+      page: 'chapters/assembly/topics/protective-coatings.html',
     },
   ],
 };
+
+export const MODULES_CATALOG = [
+  {
+    id: 'assembly',
+    number: '01',
+    title: 'Assembly – 1',
+    lessonRange: 'Lessons 2.1.115 – 2.1.138',
+    desc: 'Fasteners, tools, locking devices, keys, files, gauges, slip gauges, sine bar, finishing & heat treatment.',
+    status: 'Interactive · 1/18 ready',
+    implemented: true,
+    legacyPage: 'module1_assembly.html',
+    mechanism: 'gears',
+  },
+  {
+    id: 'gauges',
+    number: '02',
+    title: 'Gauges',
+    lessonRange: 'Lessons 2.2.139 – 2.2.148',
+    desc: 'Snap and gap gauges, drill gauges, lapping of gauges, Go/No-Go system, bearings and bearing metals.',
+    status: 'Coming soon',
+    implemented: false,
+    legacyPage: 'module2_gauges.html',
+    mechanism: 'caliper',
+  },
+  {
+    id: 'pipes',
+    number: '03',
+    title: 'Pipes and Pipe Fittings',
+    lessonRange: 'Lessons 2.3.149 – 2.3.154+',
+    desc: 'Pipe schedules, cutting, threading, flaring, bending, globe/sluice/non-return valves and leak testing.',
+    status: 'Coming soon',
+    implemented: false,
+    legacyPage: 'module3_pipes.html',
+    mechanism: 'valve',
+  },
+  {
+    id: 'drilljig',
+    number: '04',
+    title: 'Drill Jig',
+    lessonRange: 'Module 4 lessons',
+    desc: 'Construction, types, bushings, locating devices, clamping and design principles for production.',
+    status: 'Coming soon',
+    implemented: false,
+    legacyPage: 'module4_drilljig.html',
+    mechanism: 'drill',
+  },
+  {
+    id: 'repairing',
+    number: '05',
+    title: 'Repairing Technique',
+    lessonRange: 'Module 5 lessons',
+    desc: 'Diagnosis, dismantling, inspection, repair methods and reconditioning of machine assemblies.',
+    status: 'Coming soon',
+    implemented: false,
+    legacyPage: 'module5_repairing.html',
+    mechanism: 'wrench',
+  },
+  {
+    id: 'hydraulics',
+    number: '06',
+    title: 'Hydraulics & Pneumatics',
+    lessonRange: 'Lessons 2.6.172 – 2.6.186',
+    desc: 'FRL units, actuators, valves, electro-pneumatics, symbols, filters, pumps, cylinders and tube assembly.',
+    status: 'Coming soon',
+    implemented: false,
+    legacyPage: 'module6_hydraulics.html',
+    mechanism: 'piston',
+  },
+  {
+    id: 'maintenance',
+    number: '07',
+    title: 'Preventive Maintenance',
+    lessonRange: 'Lessons 2.7.187 – 2.7.194',
+    desc: 'Technical terms, lubrication methods, lubricant types, selection and scheduling for machinery.',
+    status: 'Coming soon',
+    implemented: false,
+    legacyPage: 'module7_maintenance.html',
+    mechanism: 'bearing',
+  },
+  {
+    id: 'erection',
+    number: '08',
+    title: 'Erection and Testing',
+    lessonRange: 'Lessons 2.8.195 – 2.8.196+',
+    desc: 'Foundation bolts, sling loads for shifting, machine erection practices, alignment and testing.',
+    status: 'Coming soon',
+    implemented: false,
+    legacyPage: 'module8_erection.html',
+    mechanism: 'level',
+  },
+];
