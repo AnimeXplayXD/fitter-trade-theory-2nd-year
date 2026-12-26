@@ -1,0 +1,164 @@
+/* Design tokens for Fitter Trade Theory (2nd Year)
+ * Aesthetic: Workshop engineering drawing — dark drafting surface, steel-grey parts, single amber accent.
+ * Light theme uses warm drafting vellum; calculation dot-grid panels stay solid black in both themes.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Drafting surfaces */
+  --bg-draft: #0e1318;
+  --bg-surface: #151c24;
+  --bg-panel: #1b242f;
+  --bg-elevated: #222d3a;
+  --bg-overlay: rgba(8, 12, 16, 0.62);
+
+  /* Drafting grid hint */
+  --draft-grid-line: rgba(148, 163, 184, 0.045);
+
+  /* Borders & hairlines */
+  --border-subtle: #283444;
+  --border-strong: #3c4b5e;
+  --border-focus: #f0a52b;
+
+  /* Text */
+  --text-primary: #eef2f6;
+  --text-secondary: #b4c0ce;
+  --text-muted: #7f90a4;
+  --text-inverse: #0e1318;
+
+  /* Single amber accent */
+  --accent: #f0a52b;
+  --accent-bright: #f8be56;
+  --accent-dim: rgba(240, 165, 43, 0.14);
+  --accent-border: rgba(240, 165, 43, 0.45);
+
+  /* Machined steel palette for SVGs & dial */
+  --steel-dark: #2a3441;
+  --steel-mid: #536172;
+  --steel-light: #8d9cad;
+  --steel-hi: #c4ceda;
+  --steel-surface: #1e2732;
+  --datum-fill: #202833;
+  --datum-hatch: rgba(180, 192, 206, 0.16);
+  --work-fill: #324354;
+  --work-stroke: #9db0c4;
+  --gauge-a: #6a7888;
+  --gauge-b: #8291a1;
+  --gauge-stroke: #cbd5e1;
+
+  /* Semantic feedback (always paired with text/icons) */
+  --ok: #34d399;
+  --ok-bg: rgba(52, 211, 153, 0.12);
+  --warn: #fbbf24;
+  --warn-bg: rgba(251, 191, 36, 0.13);
+  --bad: #f87171;
+  --bad-bg: rgba(248, 113, 113, 0.12);
+
+  /* Calculation dot-grid panel — ALWAYS solid black in every theme */
+  --calc-bg: #000000;
+  --calc-dot: rgba(255, 255, 255, 0.2);
+  --calc-ink: #f3f6f9;
+  --calc-ink-dim: #9aa7b8;
+  --calc-accent: #f5b342;
+  --calc-bar-bg: #0a0d11;
+  --calc-border: #262e38;
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Radii & elevation */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --shadow-dial: 16px 0 44px rgba(0, 0, 0, 0.52);
+
+  /* Layout metrics */
+  --topbar-h: 56px;
+  --dial-rail-w: 356px;
+  --dial-handle-w: 28px;
+  --content-max: 900px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.25, 1.08);
+  --t-fast: 140ms;
+  --t-med: 280ms;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-draft: #f1efe9;
+  --bg-surface: #e7e3da;
+  --bg-panel: #ffffff;
+  --bg-elevated: #f7f5f0;
+  --bg-overlay: rgba(20, 26, 34, 0.38);
+
+  --draft-grid-line: rgba(30, 41, 59, 0.055);
+
+  --border-subtle: #d0cabd;
+  --border-strong: #9fa8b4;
+  --border-focus: #b36b00;
+
+  --text-primary: #141b24;
+  --text-secondary: #374455;
+  --text-muted: #5a6778;
+  --text-inverse: #ffffff;
+
+  --accent: #b86e00;
+  --accent-bright: #985a00;
+  --accent-dim: rgba(184, 110, 0, 0.11);
+  --accent-border: rgba(184, 110, 0, 0.45);
+
+  --steel-dark: #475569;
+  --steel-mid: #748294;
+  --steel-light: #a7b2c0;
+  --steel-hi: #dbe2ea;
+  --steel-surface: #e8ecf1;
+  --datum-fill: #d5dce4;
+  --datum-hatch: rgba(30, 41, 59, 0.14);
+  --work-fill: #bfd0e0;
+  --work-stroke: #334155;
+  --gauge-a: #8c9aad;
+  --gauge-b: #a3b0c0;
+  --gauge-stroke: #334155;
+
+  --ok: #047857;
+  --ok-bg: rgba(4, 120, 87, 0.1);
+  --warn: #a16207;
+  --warn-bg: rgba(161, 98, 7, 0.12);
+  --bad: #b91c1c;
+  --bad-bg: rgba(185, 28, 28, 0.1);
+
+  /* Calculation panel stays solid black in light theme per plan */
+  --calc-bg: #000000;
+  --calc-dot: rgba(255, 255, 255, 0.2);
+  --calc-ink: #f3f6f9;
+  --calc-ink-dim: #9aa7b8;
+  --calc-accent: #f5b342;
+  --calc-bar-bg: #0a0d11;
+  --calc-border: #262e38;
+
+  --shadow-panel: 0 8px 24px rgba(15, 23, 42, 0.1);
+  --shadow-dial: 14px 0 36px rgba(15, 23, 42, 0.18);
+}
+
+@media (max-width: 959px) {
+  :root {
+    --dial-rail-w: min(312px, calc(100% - var(--dial-handle-w) - 2px));
+    --bg-overlay: rgba(8, 12, 16, 0.78);
+  }
+  :root[data-theme="light"] {
+    --bg-overlay: rgba(20, 26, 34, 0.56);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-med: 0ms;
+  }
+}

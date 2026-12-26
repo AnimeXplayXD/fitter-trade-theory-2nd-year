@@ -1,0 +1,1394 @@
+/* Layout & component styles for Fitter Trade Theory Phase 1 shell */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg-draft);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body {
+  background-image:
+    linear-gradient(to right, var(--draft-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--draft-grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+button, input, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 1000;
+  padding: 8px 14px;
+  background: var(--accent);
+  color: var(--text-inverse);
+  font-weight: 700;
+  font-size: 0.875rem;
+  border-radius: var(--radius-sm);
+}
+.skip-link:focus {
+  top: 10px;
+}
+
+/* ================= Top Bar ================= */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.topbar-left,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.brand-mark:hover {
+  text-decoration: none;
+  color: var(--accent);
+}
+.brand-code {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+  background: var(--accent-dim);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+.brand-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chapter-pill {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  border-left: 1px solid var(--border-subtle);
+  padding-left: 10px;
+  white-space: nowrap;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color var(--t-fast), color var(--t-fast), background var(--t-fast);
+}
+.icon-btn:hover {
+  border-color: var(--accent-border);
+  color: var(--text-primary);
+}
+.icon-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+.icon-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 639px) {
+  .topbar {
+    padding: 0 10px;
+    gap: 8px;
+  }
+  .chapter-pill,
+  .hide-xs {
+    display: none;
+  }
+  .brand-title {
+    font-size: 0.82rem;
+  }
+}
+
+/* ================= Shell Layout ================= */
+.app-shell {
+  position: relative;
+  min-height: calc(100vh - var(--topbar-h));
+  display: flex;
+}
+
+/* Backdrop shown on mobile when dial drawer is open */
+.dial-backdrop {
+  display: none;
+  position: fixed;
+  inset: var(--topbar-h) 0 0 0;
+  z-index: 140;
+  background: var(--bg-overlay);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-med) var(--ease-out);
+}
+@media (max-width: 959px) {
+  .dial-backdrop {
+    display: block;
+  }
+  .app-shell.dial-open .dial-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* ================= Rotary Topic Dial ================= */
+.dial-dock {
+  position: fixed;
+  top: var(--topbar-h);
+  left: 0;
+  bottom: 0;
+  width: var(--dial-rail-w);
+  z-index: 150;
+  transform: translateX(0);
+  transition: transform var(--t-med) var(--ease-out);
+  pointer-events: none;
+}
+.dial-dock.is-retracted {
+  transform: translateX(calc(-100%));
+}
+.dial-dock.is-handle-dragging {
+  transition: none;
+}
+
+.dial-panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-dial);
+  pointer-events: auto;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+:root[data-theme="light"] .dial-panel {
+  background: var(--bg-surface);
+}
+
+.dial-header {
+  position: relative;
+  z-index: 4;
+  padding: 12px 14px 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--bg-surface);
+}
+.dial-header-meta {
+  min-width: 0;
+}
+.dial-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--accent);
+}
+.dial-chapter-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dial-counter {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  padding: 3px 7px;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.dial-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 360px;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  outline: none;
+}
+.dial-stage:active {
+  cursor: grabbing;
+}
+.dial-stage:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--border-focus);
+  outline: none;
+}
+
+/* Circular rotor centered on the left edge (x = 0, y = 50%) */
+.dial-rotor-wrap {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.dial-wheel-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* Upright labels positioned along the circumference around the same 50% vertical center */
+.dial-labels {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 0;
+  height: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.dial-option {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: left center;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 6px;
+  white-space: nowrap;
+  pointer-events: none; /* No click-to-select! Rotation only */
+  will-change: transform, opacity;
+  transition: color var(--t-fast);
+}
+
+.dial-option-num {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  min-width: 18px;
+  text-align: right;
+}
+
+.dial-option-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.dial-option-title {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  max-width: 148px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dial-option-lesson {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  display: none;
+}
+
+.dial-option.is-active .dial-option-title {
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+.dial-option.is-active .dial-option-num {
+  color: var(--accent);
+  font-weight: 700;
+}
+.dial-option.is-active .dial-option-lesson {
+  display: block;
+  color: var(--accent);
+}
+.dial-option.is-ready .dial-option-title::after {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+
+/* Fixed 3 o'clock pointer & flick animation */
+.dial-pointer {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 162px;
+  height: 2px;
+  pointer-events: none;
+  z-index: 3;
+}
+.dial-pointer-line {
+  position: absolute;
+  right: 0;
+  top: -1px;
+  width: 24px;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: right center;
+  box-shadow: 0 0 8px rgba(240, 165, 43, 0.45);
+}
+@media (max-width: 959px) {
+  .dial-pointer {
+    width: 118px;
+  }
+  .dial-pointer-line {
+    width: 18px;
+  }
+  .dial-option-title {
+    max-width: 132px;
+  }
+}
+.dial-pointer-line::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-right: 7px solid var(--accent);
+}
+.dial-pointer-line::after {
+  content: '';
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: var(--bg-panel);
+  border: 2px solid var(--accent);
+}
+
+.dial-pointer-line.flick-cw {
+  animation: pointerFlickCw 130ms var(--ease-out);
+}
+.dial-pointer-line.flick-ccw {
+  animation: pointerFlickCcw 130ms var(--ease-out);
+}
+
+@keyframes pointerFlickCw {
+  0% { transform: rotate(0deg); }
+  35% { transform: rotate(9deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes pointerFlickCcw {
+  0% { transform: rotate(0deg); }
+  35% { transform: rotate(-9deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* Settle lock highlight band at 3 o'clock */
+.dial-reticle-band {
+  position: absolute;
+  left: 0;
+  right: 8px;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, transparent 0%, transparent 40%, var(--accent-dim) 48%, var(--accent-dim) 98%, transparent 100%);
+  border-top: 1px solid rgba(240, 165, 43, 0.22);
+  border-bottom: 1px solid rgba(240, 165, 43, 0.22);
+  pointer-events: none;
+  z-index: 1;
+}
+.dial-reticle-band.is-settling {
+  border-color: var(--accent-border);
+}
+
+/* Left-edge center hub cap */
+.dial-hub-readout {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 78px;
+}
+.dial-hub-deg {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.dial-hub-hint {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.dial-footer {
+  position: relative;
+  z-index: 4;
+  padding: 8px 14px 10px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dial-footer kbd {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  padding: 1px 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  color: var(--text-secondary);
+}
+.dial-status-pill {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* Retractable machined handle protruding from the right edge of the dial dock */
+.dial-handle {
+  position: absolute;
+  right: calc(-1 * var(--dial-handle-w));
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--dial-handle-w);
+  height: 92px;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-left: none;
+  border-radius: 0 10px 10px 0;
+  box-shadow: 6px 0 18px rgba(0, 0, 0, 0.35);
+  color: var(--text-secondary);
+  cursor: pointer;
+  touch-action: none;
+  padding: 0;
+  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+.dial-handle:hover {
+  border-color: var(--accent-border);
+  color: var(--accent);
+  background: var(--bg-panel);
+}
+.dial-handle-grip {
+  width: 3px;
+  height: 28px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--steel-light) 0px,
+    var(--steel-light) 3px,
+    transparent 3px,
+    transparent 6px
+  );
+}
+.dial-handle-chev {
+  width: 14px;
+  height: 14px;
+  transition: transform var(--t-med) var(--ease-out);
+}
+.dial-dock.is-retracted .dial-handle-chev {
+  transform: rotate(180deg);
+}
+
+/* ================= Main Content Area ================= */
+.main-stage {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 20px 20px 56px calc(var(--dial-handle-w) + 14px);
+  transition: padding-left var(--t-med) var(--ease-out);
+}
+
+@media (min-width: 960px) {
+  .app-shell.dial-open .main-stage {
+    padding-left: calc(var(--dial-rail-w) + var(--dial-handle-w) + 28px);
+    padding-right: 36px;
+  }
+  .app-shell.dial-retracted .main-stage {
+    padding-left: calc(var(--dial-handle-w) + 32px);
+    padding-right: 32px;
+  }
+}
+
+@media (max-width: 639px) {
+  .main-stage {
+    padding: 14px 12px 48px calc(var(--dial-handle-w) + 8px);
+  }
+}
+
+.topic-container {
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+
+/* Drafting Sheet Topic Header */
+.topic-header {
+  position: relative;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+}
+.topic-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 6px;
+}
+.lesson-chip {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+.topic-meta-text {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.topic-title {
+  margin: 0 0 6px;
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.topic-lead {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--text-secondary);
+}
+
+/* Engineering Diagram Frame */
+.sheet-card {
+  position: relative;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  margin-bottom: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-panel);
+}
+.sheet-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.sheet-card-title {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sheet-card-title::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--accent);
+  transform: rotate(45deg);
+  display: inline-block;
+}
+
+.diagram-viewport {
+  position: relative;
+  padding: 10px;
+  background:
+    linear-gradient(to right, var(--draft-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--draft-grid-line) 1px, transparent 1px),
+    var(--bg-surface);
+  background-size: 20px 20px;
+}
+.diagram-viewport svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+}
+
+.diagram-readout-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 1px;
+  background: var(--border-subtle);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.readout-cell {
+  background: var(--bg-panel);
+  padding: 9px 12px;
+}
+.readout-label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+.readout-value {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.readout-value.is-accent {
+  color: var(--accent);
+}
+.readout-value.is-ok {
+  color: var(--ok);
+}
+.readout-value.is-warn {
+  color: var(--warn);
+}
+
+/* Interactive Controls Panel */
+.controls-grid {
+  padding: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px 18px;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.control-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.control-val {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -8px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg-panel);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg-panel);
+}
+
+.num-input {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.num-input:focus {
+  border-color: var(--accent);
+}
+
+.seg-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.seg-btn {
+  min-height: 34px;
+  padding: 5px 11px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+.seg-btn:hover {
+  border-color: var(--accent-border);
+  color: var(--text-primary);
+}
+.seg-btn[aria-pressed="true"],
+.seg-btn.is-active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.preset-row {
+  padding: 0 14px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.preset-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  background: var(--accent);
+  color: var(--text-inverse);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--t-fast), opacity var(--t-fast);
+}
+.action-btn:hover {
+  background: var(--accent-bright);
+}
+.action-btn.is-secondary {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+.action-btn.is-secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Status banner (angle > 45 deg warning, DTI result, etc.) */
+.status-banner {
+  margin: 0 14px 14px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.status-banner.is-warn {
+  background: var(--warn-bg);
+  border-color: var(--warn);
+  color: var(--text-primary);
+}
+.status-banner.is-ok {
+  background: var(--ok-bg);
+  border-color: var(--ok);
+  color: var(--text-primary);
+}
+.status-banner.is-bad {
+  background: var(--bad-bg);
+  border-color: var(--bad);
+  color: var(--text-primary);
+}
+
+/* Stepper (especially highlighted for reduced-motion step-by-step walkthrough) */
+.stepper-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--border-subtle);
+}
+.stepper-note {
+  flex: 1 1 200px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+.stepper-note strong {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  margin-right: 6px;
+}
+
+/* Slip gauge breakdown strip */
+.stack-breakdown {
+  padding: 10px 14px 14px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+.stack-title {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.block-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+.block-pill {
+  padding: 3px 8px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--steel-light);
+  border-radius: 3px;
+  color: var(--text-primary);
+}
+.block-pill.is-result {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ================= Black Dot-Grid Calculation Panel ================= */
+.calc-panel {
+  border: 1px solid var(--calc-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--calc-bg);
+  background-image: radial-gradient(circle, var(--calc-dot) 1px, transparent 1.3px);
+  background-size: 24px 24px;
+  background-position: center center;
+  color: var(--calc-ink);
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-panel);
+}
+
+.calc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 14px;
+  background: var(--calc-bar-bg);
+  border-bottom: 1px solid var(--calc-border);
+  position: relative;
+}
+.calc-title {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--calc-accent);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.calc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.calc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 3px 9px;
+  background: #141920;
+  border: 1px solid #303a47;
+  border-radius: 4px;
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: border-color var(--t-fast), color var(--t-fast);
+}
+.calc-btn:hover {
+  border-color: var(--calc-accent);
+  color: var(--calc-accent);
+}
+.calc-btn:focus-visible {
+  outline: 2px solid var(--calc-accent);
+  outline-offset: 2px;
+}
+.calc-select {
+  min-height: 30px;
+  padding: 2px 6px;
+  background: #141920;
+  border: 1px solid #303a47;
+  border-radius: 4px;
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.calc-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: transparent;
+}
+.calc-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--calc-accent);
+}
+
+.calc-canvas {
+  padding: 18px 16px 20px;
+  display: flex;
+  justify-content: center;
+  min-height: 170px;
+}
+.calc-canvas svg {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  overflow: visible;
+}
+
+.calc-alt-note {
+  padding: 8px 14px 10px;
+  border-top: 1px dashed #222a34;
+  background: rgba(0, 0, 0, 0.72);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--calc-ink-dim);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* ================= Exam Notes & Tables ================= */
+.section-heading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-heading::before {
+  content: '';
+  width: 3px;
+  height: 1.05em;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.note-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+.note-card h3 {
+  margin: 0 0 6px;
+  font-size: 0.92rem;
+  color: var(--accent);
+}
+.note-card p, .note-card li {
+  margin: 0;
+  font-size: 0.87rem;
+  color: var(--text-secondary);
+}
+.note-card ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.note-card li + li {
+  margin-top: 4px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+  margin-bottom: 20px;
+}
+.ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  min-width: 440px;
+}
+.ref-table th,
+.ref-table td {
+  padding: 9px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.ref-table th {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--bg-elevated);
+  color: var(--accent);
+}
+.ref-table tr:last-child td {
+  border-bottom: none;
+}
+.ref-table .mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ================= Accessible Quiz ================= */
+.quiz-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+.quiz-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.quiz-score {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.quiz-fieldset {
+  border: none;
+  margin: 0 0 18px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.quiz-fieldset:last-of-type {
+  border-bottom: none;
+  margin-bottom: 8px;
+  padding-bottom: 0;
+}
+.quiz-legend {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+  padding: 0;
+}
+.quiz-options {
+  display: grid;
+  gap: 8px;
+}
+.quiz-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 0.87rem;
+  cursor: pointer;
+  transition: border-color var(--t-fast), background var(--t-fast);
+}
+.quiz-opt:hover:not(:disabled) {
+  border-color: var(--accent-border);
+}
+.quiz-opt:disabled {
+  cursor: default;
+}
+.quiz-opt-key {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+.quiz-opt.is-correct {
+  border-color: var(--ok);
+  background: var(--ok-bg);
+}
+.quiz-opt.is-correct .quiz-opt-key {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.quiz-opt.is-wrong {
+  border-color: var(--bad);
+  background: var(--bad-bg);
+}
+.quiz-opt.is-wrong .quiz-opt-key {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+.quiz-feedback {
+  margin-top: 8px;
+  font-size: 0.83rem;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid transparent;
+}
+.quiz-feedback.is-ok {
+  border-left-color: var(--ok);
+  background: var(--ok-bg);
+  color: var(--text-primary);
+}
+.quiz-feedback.is-bad {
+  border-left-color: var(--bad);
+  background: var(--bad-bg);
+  color: var(--text-primary);
+}
+
+/* Placeholder card for topics queued for Phase 3 */
+.placeholder-sheet {
+  background: var(--bg-panel);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 24px 20px;
+}
+.placeholder-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+  background: var(--accent-dim);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+}
+.placeholder-sheet h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+.placeholder-sheet p {
+  margin: 0 0 12px;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+.placeholder-list {
+  margin: 0 0 16px;
+  padding-left: 18px;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+.placeholder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.shell-footer {
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dial-pointer-line.flick-cw,
+  .dial-pointer-line.flick-ccw {
+    animation: none !important;
+  }
+  .dial-dock,
+  .dial-backdrop,
+  .main-stage,
+  .dial-handle-chev {
+    transition: none !important;
+  }
+}
