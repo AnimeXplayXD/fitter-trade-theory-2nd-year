@@ -403,11 +403,21 @@
 
   <script type="module">
     import { createHandwriter } from '../../js/handwriter.js';
-    import { createAxis3DViewer, createMesh, addLatheY, addPrismY, addBox, addExtrudeZ, addRingZ } from '../../js/mini3d.js';
+    import {
+      THREE,
+      createStudio3DViewer,
+      createMaterialLibrary,
+      makeLathe,
+      makeFlutedHandle,
+      makeBeveledExtrude,
+      roundedRectShape,
+      makeMachinedHexNut,
+    } from '../../js/studio3d.js';
 
     const THEME_KEY = 'fitter-theme-v1';
     const localThemeBtn = document.getElementById('local-theme-toggle');
     const getTheme = () => document.documentElement.getAttribute('data-theme') || 'dark';
+    let viewer = null;
     function setTheme(theme) {
       const isLight = theme === 'light';
       document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
@@ -416,6 +426,7 @@
         localThemeBtn.setAttribute('aria-pressed', String(isLight));
       }
       try { localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark'); } catch {}
+      if (viewer) viewer.refreshTheme();
     }
     setTheme(getTheme());
     if (localThemeBtn) localThemeBtn.addEventListener('click', () => setTheme(getTheme() === 'light' ? 'dark' : 'light'));
@@ -429,6 +440,7 @@
       if (e.origin !== window.location.origin || !e.data) return;
       if (e.data.type === 'fitter:theme') setTheme(e.data.theme);
       if (e.data.type === 'fitter:reduced-motion') reducedMotion = Boolean(e.data.value);
+      if (e.data.type === 'fitter:visibility' && viewer) viewer.setVisible(Boolean(e.data.visible));
     });
 
     // Auto-collapse parent dialer on main screen interaction
@@ -444,163 +456,369 @@
       if (now - lastWheelPing > 180) { lastWheelPing = now; notifyInteract(); }
     }, { passive: true });
 
-    // ==================== 1. TRUE 3D PROCEDURAL TOOL MODELS ====================
-    const STEEL = [178, 190, 204];
-    const STEEL_DARK = [82, 96, 114];
-    const HANDLE_AMBER = [226, 152, 42];
-    const INSUL_RED = [196, 72, 62];
-    const BODY_SLATE = [58, 72, 90];
+    // ==================== 1. PHOTOREALISTIC SMOOTH 3D TOOL MODELS ====================
+    const M = createMaterialLibrary();
+
+    function makeFlatTip(w, len, thick, mat) {
+      const s = new THREE.Shape();
+      s.moveTo(-thick / 2, 0);
+      s.lineTo(thick / 2, 0);
+      s.quadraticCurveTo(thick * 1.1, len * 0.55, thick * 0.35, len);
+      s.lineTo(-thick * 0.35, len);
+      s.quadraticCurveTo(-thick * 1.1, len * 0.55, -thick / 2, 0);
+      const blade = makeBeveledExtrude(s, w, 0.012, mat, 4, 16);
+      blade.rotation.y = Math.PI / 2;
+      blade.rotation.x = Math.PI;
+      return blade;
+    }
 
     function buildStdScrewdriver() {
-      const m = createMesh();
-      // Fluted handle around Y-axis
-      addLatheY(m, [
-        { y: 12, r: 12 }, { y: 20, r: 18 }, { y: 38, r: 15 }, { y: 66, r: 21 },
-        { y: 102, r: 21 }, { y: 112, r: 16 }, { y: 116, r: 0.5 },
-      ], 24, { color: HANDLE_AMBER, metal: 0.32, shine: 18 }, (r, ang, y) => (y > 42 && y < 106 ? r - Math.max(0, Math.cos(ang * 6)) * 2.4 : r));
-      // Metal ferrule
-      addLatheY(m, [{ y: 6, r: 10.5 }, { y: 14, r: 12.5 }], 18, { color: STEEL, metal: 0.85, shine: 44 });
-      // Round shank
-      addLatheY(m, [{ y: -88, r: 5.5 }, { y: 8, r: 5.5 }], 16, { color: STEEL, metal: 0.9, shine: 52 });
-      // Tapered flat blade tip
-      addBox(m, 0, -104, 0, 15, 22, 3.2, { color: STEEL, metal: 0.92, shine: 55 });
-      return m;
+      const g = new THREE.Group();
+      // Fluted glossy amber handle
+      const handle = makeFlutedHandle({
+        profile: [
+          [0.02, 0.05], [0.16, 0.07], [0.22, 0.22], [0.17, 0.42],
+          [0.24, 0.72], [0.26, 1.12], [0.24, 1.40], [0.17, 1.56], [0.005, 1.62],
+        ],
+        flutes: 6, fluteDepth: 0.036, startY: 0.44, endY: 1.46, mat: M.handleAmber,
+      });
+      g.add(handle);
+      // Machined chrome bolster ferrule
+      const ferrule = makeLathe([[0.08, -0.05], [0.12, -0.03], [0.145, 0.08], [0.17, 0.14]], M.chrome, 64);
+      g.add(ferrule);
+      // Mirror-chrome round shank
+      const shank = makeLathe([[0.068, -1.32], [0.068, -0.04]], M.chrome, 64);
+      g.add(shank);
+      // Smoothly ground tapered flat tip
+      const tip = makeFlatTip(0.18, 0.34, 0.07, M.brushedSteel);
+      tip.position.y = -1.42;
+      g.add(tip);
+      // Subtle rounded collar transition
+      const taper = makeLathe([[0.05, -1.24], [0.075, -1.16], [0.069, -1.06]], M.brushedSteel, 48);
+      g.add(taper);
+      g.position.y = -0.06;
+      return g;
     }
 
     function buildHeavySquareScrewdriver() {
-      const m = createMesh();
-      addLatheY(m, [
-        { y: 18, r: 13 }, { y: 28, r: 20 }, { y: 46, r: 17 }, { y: 80, r: 23 },
-        { y: 110, r: 22 }, { y: 116, r: 0.5 },
-      ], 20, { color: INSUL_RED, metal: 0.25, shine: 14 }, (r, ang, y) => (y > 48 && y < 106 ? r - Math.max(0, Math.cos(ang * 6)) * 2.8 : r));
-      // Bolster hex nut collar for spanner grip (Fig 2-3)
-      addPrismY(m, 6, 20, 15, 6, { color: STEEL_DARK, metal: 0.85, shine: 40 });
-      // Square shank!
-      addPrismY(m, -88, 6, 9, 4, { color: STEEL, metal: 0.9, shine: 52 });
-      addBox(m, 0, -103, 0, 18, 22, 4.2, { color: STEEL, metal: 0.92, shine: 55 });
-      return m;
+      const g = new THREE.Group();
+      const handle = makeFlutedHandle({
+        profile: [
+          [0.02, 0.10], [0.18, 0.12], [0.26, 0.28], [0.21, 0.46],
+          [0.29, 0.78], [0.31, 1.18], [0.28, 1.44], [0.20, 1.58], [0.005, 1.64],
+        ],
+        flutes: 6, fluteDepth: 0.042, startY: 0.50, endY: 1.46, mat: M.handleRed,
+      });
+      g.add(handle);
+      // Hex bolster collar for spanner grip (PDF Fig 2–3)
+      const bolster = makeMachinedHexNut({ af: 0.36, height: 0.24, boreR: 0.06, mat: M.darkSteel, boreMat: M.blackOxide });
+      bolster.position.y = 0.0;
+      g.add(bolster);
+      // Square chamfered blade shank
+      const sqShape = roundedRectShape(0.165, 0.165, 0.022);
+      const shank = makeBeveledExtrude(sqShape, 1.24, 0.015, M.brushedSteel, 4, 16);
+      shank.rotation.x = Math.PI / 2;
+      shank.position.y = -0.68;
+      g.add(shank);
+      // Thick ground flat blade
+      const tip = makeFlatTip(0.24, 0.38, 0.09, M.chrome);
+      tip.position.y = -1.42;
+      g.add(tip);
+      g.position.y = -0.05;
+      return g;
     }
 
     function buildPhillipsScrewdriver() {
-      const m = createMesh();
-      addLatheY(m, [
-        { y: 14, r: 12 }, { y: 24, r: 19 }, { y: 42, r: 15 }, { y: 74, r: 21 },
-        { y: 106, r: 20 }, { y: 112, r: 0.5 },
-      ], 24, { color: BODY_SLATE, metal: 0.3, shine: 16 }, (r, ang, y) => (y > 46 && y < 102 ? r - Math.max(0, Math.cos(ang * 6)) * 2.2 : r));
-      // Accent ring
-      addLatheY(m, [{ y: 60, r: 20.5 }, { y: 70, r: 20.5 }], 20, { color: HANDLE_AMBER, metal: 0.35, shine: 20 });
-      addLatheY(m, [{ y: -82, r: 5.5 }, { y: 14, r: 5.5 }], 16, { color: STEEL, metal: 0.9, shine: 52 });
-      // Cruciform 4-flute Phillips tip
-      addBox(m, 0, -98, 0, 14, 24, 3.4, { color: STEEL_DARK, metal: 0.9, shine: 52 });
-      addBox(m, 0, -98, 0, 3.4, 24, 14, { color: STEEL_DARK, metal: 0.9, shine: 52 });
-      addLatheY(m, [{ y: -112, r: 1.5 }, { y: -90, r: 6.5 }], 8, { color: STEEL, metal: 0.9, shine: 50 });
-      return m;
+      const g = new THREE.Group();
+      const handle = makeFlutedHandle({
+        profile: [
+          [0.02, 0.06], [0.17, 0.08], [0.24, 0.24], [0.19, 0.44],
+          [0.27, 0.76], [0.28, 1.16], [0.25, 1.42], [0.17, 1.55], [0.005, 1.61],
+        ],
+        flutes: 6, fluteDepth: 0.032, startY: 0.46, endY: 1.42, mat: M.handleSlate,
+      });
+      g.add(handle);
+      // Crisp amber size identification ring
+      const band = makeLathe([[0.278, 0.90], [0.286, 0.94], [0.286, 1.06], [0.278, 1.10]], M.handleAmber, 72);
+      g.add(band);
+      const ferrule = makeLathe([[0.09, -0.06], [0.14, 0.06], [0.17, 0.13]], M.knurledSteel, 64);
+      g.add(ferrule);
+      const shank = makeLathe([[0.072, -1.16], [0.072, -0.04]], M.chrome, 64);
+      g.add(shank);
+      // Cruciform 4-flute Phillips cone tip (dark hardened finish)
+      const cone = makeLathe([[0.015, -1.48], [0.055, -1.32], [0.078, -1.14]], M.blackOxide, 48);
+      g.add(cone);
+      for (let k = 0; k < 2; k += 1) {
+        const wing = new THREE.Shape();
+        wing.moveTo(-0.082, 0); wing.lineTo(0.082, 0);
+        wing.lineTo(0.022, 0.30); wing.lineTo(-0.022, 0.30);
+        wing.closePath();
+        const mesh = makeBeveledExtrude(wing, 0.036, 0.008, M.darkSteel, 3, 12);
+        mesh.rotation.x = Math.PI;
+        mesh.rotation.y = (k * Math.PI) / 2;
+        mesh.position.y = -1.30;
+        g.add(mesh);
+      }
+      g.position.y = -0.04;
+      return g;
     }
 
     function buildOffsetScrewdriver() {
-      const m = createMesh();
-      addBox(m, 0, 0, 0, 14, 150, 8, { color: STEEL, metal: 0.88, shine: 48 });
-      // Upper 90° bend + inline tip
-      addBox(m, 18, 72, 0, 36, 12, 8, { color: STEEL, metal: 0.9, shine: 50 });
-      addBox(m, 37, 72, 0, 6, 15, 2.8, { color: HANDLE_AMBER, metal: 0.85, shine: 45 });
-      // Lower 90° bend rotated 90°
-      addBox(m, -18, -72, 0, 36, 12, 8, { color: STEEL, metal: 0.9, shine: 50 });
-      addBox(m, -37, -72, 0, 6, 3.0, 15, { color: HANDLE_AMBER, metal: 0.85, shine: 45 });
-      return m;
+      const g = new THREE.Group();
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.56, 1.10, 0),
+        new THREE.Vector3(0.18, 1.10, 0),
+        new THREE.Vector3(0.0, 0.94, 0),
+        new THREE.Vector3(0.0, -0.94, 0),
+        new THREE.Vector3(-0.18, -1.10, 0),
+        new THREE.Vector3(-0.56, -1.10, 0),
+      ]);
+      const bar = new THREE.Mesh(new THREE.TubeGeometry(curve, 96, 0.082, 32, false), M.chrome);
+      bar.castShadow = true; bar.receiveShadow = true;
+      g.add(bar);
+      // Ground flat inline tip (top)
+      const tipA = makeFlatTip(0.21, 0.24, 0.06, M.brass);
+      tipA.rotation.z = -Math.PI / 2;
+      tipA.position.set(0.60, 1.10, 0);
+      g.add(tipA);
+      // Ground flat 90°-rotated tip (bottom)
+      const tipB = makeFlatTip(0.21, 0.24, 0.06, M.brass);
+      tipB.rotation.z = Math.PI / 2;
+      tipB.rotation.x = Math.PI / 2;
+      tipB.position.set(-0.60, -1.10, 0);
+      g.add(tipB);
+      return g;
+    }
+
+    function makeCJawShape(scale = 1.0, flip = 1) {
+      // Smooth 15°-angled open-end jaw outline
+      const s = new THREE.Shape();
+      const c = 15 * Math.PI / 180;
+      const pts = [
+        [-0.12, -0.19], [0.22, -0.44], [0.54, -0.42], [0.68, -0.22],
+        [0.62, -0.09], [0.28, -0.18], [0.20, 0.06], [0.52, 0.16],
+        [0.58, 0.28], [0.42, 0.44], [0.10, 0.40], [-0.12, 0.19],
+      ].map(([x, y]) => [flip * scale * (x * Math.cos(c) - y * Math.sin(c)), scale * (x * Math.sin(c) + y * Math.cos(c))]);
+      s.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i += 1) {
+        const prev = pts[i - 1]; const cur = pts[i];
+        const mx = (prev[0] + cur[0]) / 2; const my = (prev[1] + cur[1]) / 2;
+        s.quadraticCurveTo(prev[0], prev[1], mx, my);
+      }
+      s.quadraticCurveTo(pts[pts.length - 1][0], pts[pts.length - 1][1], pts[0][0], pts[0][1]);
+      return s;
     }
 
     function buildOpenEndSpanner() {
-      const m = createMesh();
-      // Main handle beam
-      addExtrudeZ(m, [[-68, -10], [68, -10], [68, 10], [-68, 10]], 9, 0, { color: STEEL, metal: 0.88, shine: 48 });
-      // Recessed I-beam panel
-      addBox(m, 0, 0, 0, 96, 9, 10.5, { color: STEEL_DARK, metal: 0.72, shine: 32 });
-      // Right 15° angled C-jaw (open end)
-      const jawR = [[62, -16], [88, -28], [108, -16], [104, -5], [84, -12], [80, 3], [100, 10], [104, 21], [82, 26], [62, 12]];
-      addExtrudeZ(m, jawR, 12, 0, { color: STEEL, metal: 0.92, shine: 54 });
-      // Left 15° angled C-jaw (smaller size)
-      const jawL = [[-62, 14], [-86, 24], [-104, 13], [-100, 4], [-82, 10], [-78, -3], [-96, -9], [-100, -18], [-80, -23], [-62, -10]];
-      addExtrudeZ(m, jawL, 11, 0, { color: STEEL, metal: 0.92, shine: 54 });
-      return m;
+      const g = new THREE.Group();
+      // Smooth rounded forged beam shank
+      const beam = makeBeveledExtrude(roundedRectShape(2.25, 0.30, 0.12), 0.11, 0.032, M.chrome, 6, 32);
+      g.add(beam);
+      // Recessed brushed satin I-beam panel on both sides
+      const panel = makeBeveledExtrude(roundedRectShape(1.62, 0.145, 0.055), 0.155, 0.012, M.machinedAlloy, 3, 24);
+      g.add(panel);
+      // Larger 15° angled C-jaw (right)
+      const jawR = makeBeveledExtrude(makeCJawShape(1.02, 1), 0.135, 0.034, M.chrome, 6, 32);
+      jawR.position.set(1.30, 0, 0);
+      g.add(jawR);
+      // Smaller 15° angled C-jaw (left)
+      const jawL = makeBeveledExtrude(makeCJawShape(0.86, -1), 0.125, 0.03, M.chrome, 6, 32);
+      jawL.rotation.z = Math.PI;
+      jawL.position.set(-1.26, 0, 0);
+      g.add(jawL);
+      return g;
+    }
+
+    function makeBiHexRing(rOut, rIn, depth, mat) {
+      const s = new THREE.Shape();
+      s.absarc(0, 0, rOut, 0, Math.PI * 2, false);
+      const hole = new THREE.Path();
+      const segs = 96;
+      for (let i = 0; i <= segs; i += 1) {
+        const a = (i / segs) * Math.PI * 2;
+        const rr = rIn + Math.sin(a * 12) * (rIn * 0.09);
+        const x = Math.cos(a) * rr; const y = Math.sin(a) * rr;
+        if (i === 0) hole.moveTo(x, y); else hole.lineTo(x, y);
+      }
+      s.holes.push(hole);
+      return makeBeveledExtrude(s, depth, 0.032, mat, 5, 48);
     }
 
     function buildRingSpanner() {
-      const m = createMesh();
-      // Center shank
-      addExtrudeZ(m, [[-66, -8], [66, -8], [66, 8], [-66, 8]], 8, 0, { color: STEEL, metal: 0.88, shine: 48 });
-      // 15° offset cranked neck + 12-point bi-hex rings at both ends
-      addExtrudeZ(m, [[62, -7], [82, -7], [82, 7], [62, 7]], 8, 9, { color: STEEL, metal: 0.9, shine: 50 });
-      addRingZ(m, 96, 0, 15, 27, 13, 24, 14, { color: STEEL, metal: 0.93, shine: 58 }, 1.6);
-      addExtrudeZ(m, [[-82, -7], [-62, -7], [-62, 7], [-82, 7]], 8, -9, { color: STEEL, metal: 0.9, shine: 50 });
-      addRingZ(m, -94, 0, 12, 23, 12, 24, -14, { color: STEEL, metal: 0.93, shine: 58 }, 1.4);
-      return m;
+      const g = new THREE.Group();
+      const beam = makeBeveledExtrude(roundedRectShape(2.1, 0.25, 0.10), 0.10, 0.028, M.chrome, 6, 32);
+      g.add(beam);
+      const panel = makeBeveledExtrude(roundedRectShape(1.48, 0.11, 0.04), 0.135, 0.01, M.machinedAlloy, 3, 20);
+      g.add(panel);
+      // 15° cranked offset necks + 12-point bi-hex rings
+      const neckR = makeBeveledExtrude(roundedRectShape(0.46, 0.22, 0.08), 0.10, 0.025, M.chrome, 5, 24);
+      neckR.rotation.y = -0.32;
+      neckR.position.set(1.18, 0, 0.09);
+      g.add(neckR);
+      const ringR = makeBiHexRing(0.46, 0.28, 0.20, M.chrome);
+      ringR.position.set(1.62, 0, 0.18);
+      g.add(ringR);
+
+      const neckL = makeBeveledExtrude(roundedRectShape(0.44, 0.20, 0.075), 0.095, 0.024, M.chrome, 5, 24);
+      neckL.rotation.y = 0.32;
+      neckL.position.set(-1.16, 0, -0.09);
+      g.add(neckL);
+      const ringL = makeBiHexRing(0.39, 0.22, 0.185, M.chrome);
+      ringL.position.set(-1.56, 0, -0.17);
+      g.add(ringL);
+      return g;
     }
 
     function buildSocketSpanner() {
-      const m = createMesh();
-      // Cylindrical chrome socket around Y with recessed dark inner hex/bi-hex bore
-      addLatheY(m, [
-        { y: -74, r: 23 }, { y: -72, r: 24.5 }, { y: -12, r: 24.5 },
-        { y: 4, r: 20 }, { y: 24, r: 19 }, { y: 25, r: 0.5 },
-      ], 24, { color: STEEL, metal: 0.92, shine: 56 },
-        (r, ang, y) => (y < -58 && y > -74 ? r - Math.max(0, Math.cos(ang * 12)) * 1.4 : r));
-      // Dark socket bottom lip & recessed bore cap so underside never reads hollow/open
-      addPrismY(m, -74.2, -70, 22.8, 24, { color: STEEL, metal: 0.9, shine: 52 });
-      addPrismY(m, -74.8, -73.8, 16.5, 12, { color: [24, 30, 38], metal: 0.25, shine: 10 });
-      // Drive extension bar
-      addLatheY(m, [{ y: 24, r: 8.5 }, { y: 76, r: 8.5 }], 16, { color: STEEL_DARK, metal: 0.88, shine: 48 });
-      // Sliding T-handle bar across top
-      addBox(m, 0, 82, 0, 148, 10, 10, { color: HANDLE_AMBER, metal: 0.72, shine: 42 });
-      addPrismY(m, 72, 92, 14, 8, { color: STEEL, metal: 0.9, shine: 50 });
-      return m;
+      const g = new THREE.Group();
+      // Deep chrome-vanadium cylindrical socket with smooth stepped shoulders
+      const sock = makeLathe([
+        [0.01, -1.24], [0.34, -1.24], [0.43, -1.16], [0.43, -0.45],
+        [0.425, -0.22], [0.35, -0.05], [0.34, 0.26], [0.31, 0.32], [0.01, 0.32],
+      ], M.chrome, 80);
+      g.add(sock);
+      // Machined diamond-knurled grip ring on socket body
+      const knurlRing = makeLathe([[0.432, -0.68], [0.438, -0.66], [0.438, -0.42], [0.432, -0.40]], M.knurledSteel, 80);
+      g.add(knurlRing);
+      // Recessed dark 12-point bore opening on bottom
+      const bore = makeMachinedHexNut({ af: 0.56, height: 0.06, boreR: 0.22, chamferTop: false, chamferBot: false, mat: M.blackOxide, boreMat: M.darkSteel });
+      bore.position.y = -1.23;
+      g.add(bore);
+      // Extension shaft + knurled collar
+      const ext = makeLathe([[0.125, 0.30], [0.125, 1.15]], M.brushedSteel, 64);
+      g.add(ext);
+      // Sliding T-handle collar + smooth amber-accented bar with dome ends
+      const hub = makeLathe([
+        [0.02, 1.06], [0.22, 1.08], [0.24, 1.24], [0.22, 1.38], [0.02, 1.40],
+      ], M.chrome, 64);
+      g.add(hub);
+      const tBar = makeLathe([
+        [0.005, -1.18], [0.09, -1.16], [0.095, -1.04], [0.095, 1.04], [0.09, 1.16], [0.005, 1.18],
+      ], M.handleAmber, 48);
+      tBar.rotation.z = Math.PI / 2;
+      tBar.position.y = 1.24;
+      g.add(tBar);
+      g.position.y = -0.05;
+      return g;
     }
 
     function buildAdjustableSpanner() {
-      const m = createMesh();
-      // Tapered drop-forged beam handle
-      addExtrudeZ(m, [[-102, -9], [38, -13], [38, 13], [-102, 9]], 10, 0, { color: STEEL, metal: 0.86, shine: 46 });
-      // Solid forged head housing joining shank, fixed jaw, and worm pocket seamlessly
-      addBox(m, 40, 2, 0, 30, 34, 13, { color: STEEL, metal: 0.89, shine: 50 });
-      // Fixed stationary jaw (upper, steel) extending straight out of forged head
-      addExtrudeZ(m, [[34, -18], [98, -26], [108, -12], [68, -1], [34, -1]], 13, 0, { color: STEEL, metal: 0.92, shine: 55 });
-      // Amber movable jaw sliding cleanly out of the head track (no gap!)
-      addBox(m, 50, 12, 0, 24, 14, 10.5, { color: HANDLE_AMBER, metal: 0.74, shine: 42 });
-      addExtrudeZ(m, [[46, 8], [100, 7], [98, 20], [66, 30], [46, 23]], 12, 0, { color: HANDLE_AMBER, metal: 0.76, shine: 46 });
-      // Knurl worm thumbscrew seated inside the worm pocket under the movable jaw
-      addPrismY(m, 14, 34, 9.5, 12, { color: STEEL_DARK, metal: 0.85, shine: 45 }, 42, 0);
-      return m;
+      const g = new THREE.Group();
+      // Tapered rounded forged beam handle with rear hanging hole
+      const hShape = new THREE.Shape();
+      hShape.moveTo(-1.72, -0.15);
+      hShape.lineTo(0.45, -0.22);
+      hShape.lineTo(0.55, 0.22);
+      hShape.lineTo(-1.72, 0.15);
+      hShape.quadraticCurveTo(-1.88, 0, -1.72, -0.15);
+      const hole = new THREE.Path();
+      hole.absarc(-1.58, 0, 0.068, 0, Math.PI * 2, true);
+      hShape.holes.push(hole);
+      const handle = makeBeveledExtrude(hShape, 0.15, 0.036, M.chrome, 6, 36, false);
+      g.add(handle);
+
+      // Smooth recessed brushed satin handle panel
+      const panel = makeBeveledExtrude(roundedRectShape(1.52, 0.145, 0.055), 0.195, 0.012, M.machinedAlloy, 3, 20);
+      panel.position.set(-0.66, 0, 0);
+      g.add(panel);
+
+      // Sculpted forged head body + seamless stationary upper jaw
+      const headS = new THREE.Shape();
+      headS.moveTo(0.32, -0.32);
+      headS.lineTo(1.52, -0.44);
+      headS.quadraticCurveTo(1.74, -0.36, 1.66, -0.16);
+      headS.lineTo(1.02, 0.02);
+      headS.lineTo(0.68, 0.34);
+      headS.quadraticCurveTo(0.44, 0.36, 0.32, 0.16);
+      headS.closePath();
+      const head = makeBeveledExtrude(headS, 0.20, 0.042, M.chrome, 6, 32, false);
+      g.add(head);
+
+      // Movable jaw (warm anodized/amber highlight so learners distinguish fixed vs movable!)
+      const mJaw = new THREE.Shape();
+      mJaw.moveTo(0.64, 0.08);
+      mJaw.lineTo(1.54, 0.04);
+      mJaw.quadraticCurveTo(1.66, 0.16, 1.56, 0.32);
+      mJaw.lineTo(0.96, 0.50);
+      mJaw.quadraticCurveTo(0.68, 0.48, 0.64, 0.30);
+      mJaw.closePath();
+      const movable = makeBeveledExtrude(mJaw, 0.18, 0.036, M.zincAccent, 5, 28, false);
+      movable.position.set(0.06, 0.14, 0);
+      g.add(movable);
+
+      // Slide track bar joining movable jaw solidly inside head pocket
+      const track = makeBeveledExtrude(roundedRectShape(0.42, 0.28, 0.05), 0.16, 0.02, M.darkSteel, 4, 16);
+      track.position.set(0.68, 0.20, 0);
+      g.add(track);
+
+      // Diamond-knurled worm thumbscrew seated inside the pocket beneath the movable jaw
+      const worm = makeLathe([
+        [0.01, -0.18], [0.16, -0.18], [0.175, -0.14], [0.175, 0.14], [0.16, 0.18], [0.01, 0.18],
+      ], M.knurledSteel, 64);
+      worm.position.set(0.62, 0.44, 0);
+      g.add(worm);
+
+      g.position.x = 0.05;
+      return g;
     }
 
     function buildPowerWrench() {
-      const m = createMesh();
-      // Main motor housing cylinder (aligned along Y for vertical axis inspection)
-      addLatheY(m, [
-        { y: -22, r: 24 }, { y: 42, r: 26 }, { y: 58, r: 22 },
-        { y: 66, r: 10 }, { y: 67, r: 0.5 },
-      ], 22, { color: BODY_SLATE, metal: 0.65, shine: 32 });
-      // Planetary torque gearbox nose + anvil drive
-      addLatheY(m, [{ y: -58, r: 17 }, { y: -22, r: 22 }], 18, { color: STEEL_DARK, metal: 0.88, shine: 46 });
-      addPrismY(m, -84, -58, 10, 4, { color: STEEL, metal: 0.92, shine: 56 });
-      // Amber collar ring
-      addLatheY(m, [{ y: -28, r: 23.2 }, { y: -20, r: 23.2 }], 20, { color: HANDLE_AMBER, metal: 0.45, shine: 26 });
-      // Pistol grip handle extending out + air inlet
-      addBox(m, 34, 16, 0, 56, 20, 22, { color: BODY_SLATE, metal: 0.45, shine: 20 });
-      addBox(m, 64, 16, 0, 14, 12, 12, { color: HANDLE_AMBER, metal: 0.85, shine: 48 });
-      // Trigger
-      addBox(m, 16, -2, 0, 14, 12, 12, { color: INSUL_RED, metal: 0.3, shine: 16 });
-      return m;
+      const g = new THREE.Group();
+      // Main pneumatic motor housing (smooth ribbed cast alloy cylinder along Y)
+      const body = makeLathe([
+        [0.01, -0.45], [0.38, -0.45], [0.46, -0.35], [0.48, -0.12],
+        [0.45, -0.04], [0.49, 0.02], [0.49, 0.72], [0.46, 0.90],
+        [0.36, 1.06], [0.18, 1.15], [0.01, 1.16],
+      ], M.castBody, 72);
+      g.add(body);
+      // Machined amber anodized torque collar
+      const collar = makeLathe([[0.46, -0.44], [0.49, -0.42], [0.49, -0.26], [0.46, -0.24]], M.handleAmber, 72);
+      g.add(collar);
+      // Brushed planetary torque-multiplier gearbox nose (up to 125:1)
+      const nose = makeLathe([
+        [0.01, -1.04], [0.27, -1.04], [0.32, -0.96], [0.34, -0.56], [0.41, -0.44],
+      ], M.darkSteel, 72);
+      g.add(nose);
+      // Knurled grip band on gearbox
+      const gBand = makeLathe([[0.335, -0.84], [0.348, -0.82], [0.348, -0.62], [0.335, -0.60]], M.knurledSteel, 72);
+      g.add(gBand);
+      // Smooth chamfered chrome ½" square drive anvil
+      const anvil = makeBeveledExtrude(roundedRectShape(0.24, 0.24, 0.03), 0.44, 0.02, M.chrome, 4, 16);
+      anvil.rotation.x = Math.PI / 2;
+      anvil.position.y = -1.24;
+      g.add(anvil);
+      // Sculpted pistol-grip handle + brass air inlet fitting
+      const grip = makeBeveledExtrude(roundedRectShape(0.95, 0.34, 0.14), 0.34, 0.05, M.handleSlate, 6, 28);
+      grip.position.set(0.76, 0.32, 0);
+      g.add(grip);
+      const inlet = makeLathe([
+        [0.01, -0.18], [0.11, -0.16], [0.14, -0.08], [0.14, 0.08], [0.09, 0.16], [0.01, 0.18],
+      ], M.brass, 48);
+      inlet.rotation.z = -Math.PI / 2;
+      inlet.position.set(1.38, 0.32, 0);
+      g.add(inlet);
+      // Smooth red trigger
+      const trigger = makeBeveledExtrude(roundedRectShape(0.24, 0.22, 0.08), 0.18, 0.03, M.handleRed, 5, 20);
+      trigger.position.set(0.46, 0.06, 0);
+      g.add(trigger);
+      // Reaction arm bracket hint at base of gearbox
+      const arm = makeBeveledExtrude(roundedRectShape(0.64, 0.14, 0.05), 0.14, 0.025, M.brushedSteel, 4, 18);
+      arm.position.set(-0.46, -0.92, 0);
+      g.add(arm);
+      g.position.y = 0.06;
+      return g;
     }
 
     const TOOLS_3D = [
-      { id: 'std', label: 'Std driver', axis: 'y', pitch: 0.32, scale: 1.0, build: buildStdScrewdriver, desc: 'Standard (light duty) — round shank with fluted insulated handle and tapered flat tip. Spins stably around its longitudinal Y-axis.' },
-      { id: 'heavy', label: 'Heavy sq.', axis: 'y', pitch: 0.32, scale: 0.98, build: buildHeavySquareScrewdriver, desc: 'Heavy duty (PDF Fig 2–3) — square section blade & hex bolster accept a spanner for extra turning torque.' },
-      { id: 'phillips', label: 'Phillips', axis: 'y', pitch: 0.38, scale: 1.0, build: buildPhillipsScrewdriver, desc: 'Phillips driver (PDF Fig 5–8) — cruciform 4-flute tip resists slipping/cam-out. Sizes: point 1, 2, 3, and 4.' },
-      { id: 'offset', label: 'Offset', axis: 'y', pitch: 0.25, scale: 0.98, build: buildOffsetScrewdriver, desc: 'Offset screwdriver (PDF Fig 9–11) — 90° bent ends reach tight spaces where straight handles cannot fit and apply higher torque.' },
-      { id: 'open', label: 'Open-end', axis: 'z', pitch: 0.28, scale: 0.98, build: buildOpenEndSpanner, desc: 'Double-ended open-end spanner (PDF Fig 3) — 15° angled jaws for general nuts/bolts; set of 8 covers 8×10 to 24×27 mm.' },
-      { id: 'ring', label: 'Ring 15°', axis: 'z', pitch: 0.42, scale: 0.98, build: buildRingSpanner, desc: 'Ring spanner (PDF Fig 4–6) — 15° offset closed 12-point bi-hex rings clear obstructions beside a nut; set of 8 covers 8×9 to 24×27 mm.' },
-      { id: 'socket', label: 'Socket', axis: 'y', pitch: 0.36, scale: 1.0, build: buildSocketSpanner, desc: 'Socket spanner (PDF Fig 9) — 12-point socket + square drive + sliding off-set T-handle spins cleanly around the bolt axis.' },
-      { id: 'adj', label: 'Adjustable', axis: 'z', pitch: 0.26, scale: 0.98, build: buildAdjustableSpanner, desc: 'Adjustable spanner (PDF Fig 10–11) — stationary jaw (steel) vs movable jaw (amber) driven by knurl worm. Always pull on stationary side.' },
-      { id: 'power', label: 'Air wrench', axis: 'y', pitch: 0.22, scale: 1.02, build: buildPowerWrench, desc: 'Pneumatic torque/power wrench (PDF Fig 1–2) — air motor drives planetary gearbox (up to 125:1, 118–47,600 Nm, 20–25 CFM).' },
+      { id: 'std', label: 'Std driver', axis: 'y', pitch: 0.26, dist: 6.6, build: buildStdScrewdriver, desc: 'Standard (light duty) — round chrome shank with smooth fluted amber handle and tapered flat tip. Spins stably around its longitudinal Y-axis.' },
+      { id: 'heavy', label: 'Heavy sq.', axis: 'y', pitch: 0.26, dist: 6.7, build: buildHeavySquareScrewdriver, desc: 'Heavy duty (PDF Fig 2–3) — square-section chamfered blade & machined hex bolster accept a spanner for extra turning torque.' },
+      { id: 'phillips', label: 'Phillips', axis: 'y', pitch: 0.34, dist: 6.6, build: buildPhillipsScrewdriver, desc: 'Phillips driver (PDF Fig 5–8) — cruciform 4-flute tip resists slipping/cam-out. Sizes: point 1, 2, 3, and 4.' },
+      { id: 'offset', label: 'Offset', axis: 'y', pitch: 0.22, dist: 5.5, build: buildOffsetScrewdriver, desc: 'Offset screwdriver (PDF Fig 9–11) — smooth 90° bent ends reach tight spaces where straight handles cannot fit and apply higher torque.' },
+      { id: 'open', label: 'Open-end', axis: 'z', pitch: 0.24, dist: 6.2, build: buildOpenEndSpanner, desc: 'Double-ended open-end spanner (PDF Fig 3) — drop-forged chrome-vanadium 15° angled jaws; set of 8 covers 8×10 to 24×27 mm.' },
+      { id: 'ring', label: 'Ring 15°', axis: 'z', pitch: 0.38, dist: 6.5, build: buildRingSpanner, desc: 'Ring spanner (PDF Fig 4–6) — 15° cranked-offset closed 12-point bi-hex rings clear side obstructions; set of 8 covers 8×9 to 24×27 mm.' },
+      { id: 'socket', label: 'Socket', axis: 'y', pitch: 0.32, dist: 6.3, build: buildSocketSpanner, desc: 'Socket spanner (PDF Fig 9) — knurled 12-point chrome socket + extension drive + sliding amber T-handle spins cleanly on the bolt axis.' },
+      { id: 'adj', label: 'Adjustable', axis: 'z', pitch: 0.22, dist: 6.0, build: buildAdjustableSpanner, desc: 'Adjustable spanner (PDF Fig 10–11) — fixed jaw (chrome) vs movable jaw (anodized amber) driven by diamond-knurled worm. Always pull on stationary side.' },
+      { id: 'power', label: 'Air wrench', axis: 'y', pitch: 0.20, dist: 6.4, build: buildPowerWrench, desc: 'Pneumatic torque/power wrench (PDF Fig 1–2) — cast air motor + planetary gearbox (up to 125:1, 118–47,600 Nm, 20–25 CFM) + reaction arm.' },
     ];
 
     const canvas3d = document.getElementById('tool-3d-canvas');
@@ -609,9 +827,9 @@
     const spinToggleBtn = document.getElementById('spin-toggle');
     let currentTool = TOOLS_3D[0];
 
-    const viewer = createAxis3DViewer(canvas3d, {
+    viewer = createStudio3DViewer(canvas3d, {
       axis: currentTool.axis,
-      scale: currentTool.scale,
+      camDist: currentTool.dist,
       initialPitch: currentTool.pitch,
       autoSpin: true,
       getReducedMotion,
@@ -622,7 +840,7 @@
     function selectTool3D(t) {
       currentTool = t;
       Array.from(tabsWrap.children).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tid === t.id)));
-      viewer.setModel(t.build, t.axis, t.pitch, t.scale);
+      viewer.setModel(t.build, t.axis, t.pitch, t.dist);
       info3d.innerHTML = `<strong style="color:var(--accent); font-family:var(--font-mono);">${t.label.toUpperCase()}:</strong> ${t.desc}`;
     }
 
@@ -642,7 +860,7 @@
       viewer.setSpinning(next);
       spinToggleBtn.setAttribute('aria-pressed', String(next));
     });
-    document.getElementById('view-reset').addEventListener('click', () => viewer.setView(0.45, currentTool.pitch));
+    document.getElementById('view-reset').addEventListener('click', () => viewer.setView(0.52, currentTool.pitch));
 
     // ==================== 2. SCREWDRIVER FIT & SPEC SVG ====================
     const sdFitSvg = document.getElementById('sd-fit-svg');

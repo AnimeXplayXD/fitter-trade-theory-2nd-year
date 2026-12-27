@@ -44,7 +44,9 @@ js/
   app.js                                (home menu, expand transition, warm iframe pool, theme sync)
   dial.js                               (bounded zero-glitch morphing half-circle dialer)
   handwriter.js                         (reusable single-line SVG stroke handwriting engine)
-  mini3d.js                               (zero-dependency Canvas 2D axis-locked interactive 3D renderer)
+  studio3d.js                             (photorealistic smooth WebGL studio 3D engine — Three.js r170 local)
+  vendor/                                 (vendored Three.js r170 ES modules + RoomEnvironment + MIT license)
+  mini3d.js                               (legacy Canvas 2D 3D fallback kept in repo)
   quiz.js                               (kept in repo, currently unused — quizzes removed per directive)
 chapters/
   01-assembly/
@@ -52,8 +54,9 @@ chapters/
     manifest.js                         (18 ordered topics, metadata, HTML paths, legacy anchors)
     topic-pending.html                  (shared placeholder for topics not yet built)
     01-screws-and-fasteners.html        (Phase 1 — done; rotatable axis-locked 3D upgrade queued)
-    02-screwdrivers-spanners-power-tools.html (Phase 2 — done)
-    03-locking-devices.html             (Phase 3 — next)
+    02-screwdrivers-spanners-power-tools.html (Phase 2 — done, upgraded to smooth studio WebGL 3D)
+    03-locking-devices.html             (Phase 3 — done, smooth studio WebGL 3D)
+    04-keys-and-splines.html            (Phase 4 — next)
     ...
     09-sine-bar.html                    (early prototype; quiz removed, kept for preview until Phase 9 polish)
     ...
@@ -70,7 +73,7 @@ module1_assembly.html ... module8_erection.html   (legacy pages preserved intact
 
 ## 4. Visual, 3D & Calculation Rules
 - **Look:** Workshop engineering drawing — dark drafting surface, machined steel-grey parts, single amber accent, plus a light drafting-vellum theme toggle.
-- **True interactive 3D & motion media:** Transfer every textbook picture into an interactive motion visual or **real rotatable axis-locked 3D model** (`js/mini3d.js`, rotating on a stable fixed mechanical axis with drag/inertia/auto-spin) where applicable, keeping labels, parts, units, and proportions accurate. *(Phase 1's static 3D JPEG renders are queued for upgrade to individual rotatable axis-locked 3D models in a dedicated follow-up pass.)*
+- **True interactive 3D & motion media:** Transfer every textbook picture into an interactive motion visual or **real rotatable axis-locked 3D model** (`js/studio3d.js` smooth photorealistic WebGL PBR with brushed/knurled steel, continuous helical threads, beveled fillets & fixed-axis rotation; zero faceted edges) where applicable, keeping labels, parts, units, and proportions accurate. *(Phase 1's static 3D JPEG renders are queued for upgrade to individual rotatable axis-locked 3D models in a dedicated follow-up pass.)*
 - **Calculation panels (every chapter):**
   - Background: **solid black (`#000000`)** with faint white dots in a centred symmetrical `24 px` grid (`radial-gradient`). Stays black in light theme too.
   - Handwriting: single-line vector SVG paths drawn stroke-by-stroke via `stroke-dashoffset` (`js/handwriter.js`), subtle human speed/baseline/spacing variance, pause before the boxed/underlined result, Play/Pause, Replay, Speed (`0.75×`–`2×`), Show all, instant finished state under `prefers-reduced-motion`, and MathML/text screen-reader mirror.
@@ -92,9 +95,9 @@ From now on, **every phase builds ONE single topic in strict order from Topic 01
 | Phase | Lesson | File in `chapters/01-assembly/` | Core Interactive Focus | Status |
 |---|---|---|---|---|
 | Phase 1 | 2.1.115 | `01-screws-and-fasteners.html` | Drive screws, clamping, all fastener/head/point types, `>= 1.5 × d`, property classes + 3D renders *(rotatable 3D upgrade queued)* | **Done** |
-| Phase 2 | 2.1.116–118 | `02-screwdrivers-spanners-power-tools.html` | 9 axis-locked 3D rotatable tools, screwdriver fit, spanner sets, adjustable pull-direction, power tools, `T = F × L` black dot-grid calc, torque table (M4 fix), care checklist | **Done** |
-| Phase 3 | 2.1.119 | `03-locking-devices.html` | Vibration test comparing lock/sawn/self-locking/slotted/castle/grooved nuts, plates & washers | **Next** |
-| Phase 4 | 2.1.120 | `04-keys-and-splines.html` | Shaft-hub key insertion, proportions calc, 1:100 taper, pullers, splines | Queued |
+| Phase 2 | 2.1.116–118 | `02-screwdrivers-spanners-power-tools.html` | 9 photorealistic smooth studio 3D rotatable tools (`studio3d.js`), screwdriver fit, spanner sets, adjustable pull-direction, power tools, `T = F × L` black dot-grid calc, torque table (M4 fix), care checklist | **Done** |
+| Phase 3 | 2.1.119 | `03-locking-devices.html` | 11 photorealistic smooth studio 3D locking devices, vibration loosening simulator, split-pin designation/Fig 6 apps, full table | **Done** |
+| Phase 4 | 2.1.120 | `04-keys-and-splines.html` | Shaft-hub key insertion, proportions calc, 1:100 taper, pullers, splines | **Next** |
 | Phase 5 | 2.1.121–122 | `05-special-files.html` | Match every special file shape to its profile & application | Queued |
 | Phase 6 | 2.1.123 | `06-templates-and-gauges.html` | Templates, screw pitch, radius, feeler & hole gauge overlays | Queued |
 | Phase 7 | 2.1.124 | `07-slip-gauges.html` | M112/M103/M46 wringing builder, grades 00/0/I/II, care & calc | Queued |

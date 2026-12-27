@@ -308,9 +308,11 @@ function getOrCreateFrame(topic) {
   const entry = { el: iframe, ready: false, url, lastUsed: performance.now() };
   iframe.addEventListener('load', () => {
     const curTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+    const isVis = topic.id === activeTopicId || topic.id === pendingTargetId;
     try {
       iframe.contentWindow.postMessage({ type: 'fitter:theme', theme: curTheme }, window.location.origin);
       iframe.contentWindow.postMessage({ type: 'fitter:reduced-motion', value: reducedMotion }, window.location.origin);
+      iframe.contentWindow.postMessage({ type: 'fitter:visibility', visible: isVis }, window.location.origin);
     } catch {}
     // Fallback if a page doesn't post fitter:topic-ready manually
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -335,6 +337,9 @@ function revealFrame(topicId) {
   const prevId = activeTopicId;
   activeTopicId = topicId;
   nextEntry.lastUsed = performance.now();
+  try {
+    nextEntry.el.contentWindow.postMessage({ type: 'fitter:visibility', visible: true }, window.location.origin);
+  } catch {}
 
   if (prevId === topicId) {
     nextEntry.el.classList.add('is-active');
@@ -352,10 +357,13 @@ function revealFrame(topicId) {
   nextEntry.el.removeAttribute('aria-hidden');
   nextEntry.el.classList.add('is-active');
 
-  // Remove exiting class strictly after crossfade completes so zero blank gap ever occurs
+  // Remove exiting class & pause hidden iframe loops strictly after crossfade completes
   window.setTimeout(() => {
     if (prevEntry && prevEntry.el !== nextEntry.el && activeTopicId !== prevId) {
       prevEntry.el.classList.remove('is-exiting');
+      try {
+        prevEntry.el.contentWindow.postMessage({ type: 'fitter:visibility', visible: false }, window.location.origin);
+      } catch {}
     }
   }, getReducedMotion() ? 0 : 190);
 }
