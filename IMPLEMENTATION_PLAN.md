@@ -57,7 +57,8 @@ chapters/
     02-screwdrivers-spanners-power-tools.html (Phase 2 — done, upgraded to smooth studio WebGL 3D)
     03-locking-devices.html             (Phase 3 — done, smooth studio WebGL 3D)
     04-keys-and-splines.html            (Phase 4 — done, smooth studio WebGL 3D)
-    05-special-files.html               (Phase 5 — next)
+    05-special-files.html               (Phase 5 — done, smooth studio WebGL 3D)
+    06-templates-and-gauges.html        (Phase 6 — next)
     ...
     09-sine-bar.html                    (early prototype; quiz removed, kept for preview until Phase 9 polish)
     ...
@@ -99,8 +100,8 @@ From now on, **every phase builds ONE single topic in strict order from Topic 01
 | Phase 2 | 2.1.116–118 | `02-screwdrivers-spanners-power-tools.html` | 9 photorealistic smooth studio 3D rotatable tools (`studio3d.js`), screwdriver fit, spanner sets, adjustable pull-direction, power tools, `T = F × L` black dot-grid calc, torque table (M4 fix), care checklist | **Done** |
 | Phase 3 | 2.1.119 | `03-locking-devices.html` | 11 photorealistic smooth studio 3D locking devices, vibration loosening simulator, split-pin designation/Fig 6 apps, full table | **Done** |
 | Phase 4 | 2.1.120 | `04-keys-and-splines.html` | 11 smooth studio 3D key/spline models, proportions calc + black dot-grid handwriting, Fig 3 fits, 5-step key puller, all 4 IS tables (errata flagged) | **Done** |
-| Phase 5 | 2.1.121–122 | `05-special-files.html` | Match every special file shape to its profile & application | **Next** |
-| Phase 6 | 2.1.123 | `06-templates-and-gauges.html` | Templates, screw pitch, radius, feeler & hole gauge overlays | Queued |
+| Phase 5 | 2.1.121–122 | `05-special-files.html` | 11 smooth studio 3D special files, animated contour-matching SVG, rasp/abrasive notes & comparison table | **Done** |
+| Phase 6 | 2.1.123 | `06-templates-and-gauges.html` | Templates, screw pitch, radius, feeler & hole gauge overlays | **Next** |
 | Phase 7 | 2.1.124 | `07-slip-gauges.html` | M112/M103/M46 wringing builder, grades 00/0/I/II, care & calc | Queued |
 | Phase 8 | 2.1.125 | `08-slip-gauge-applications.html` | Accessories assembly for internal/external sizes, height, scribing, hole centres | Queued |
 | Phase 9 | 2.1.126 | `09-sine-bar.html` | Complete PDF review/3D polish of early Sine bar prototype (currently previewed, quiz removed) | Early preview |

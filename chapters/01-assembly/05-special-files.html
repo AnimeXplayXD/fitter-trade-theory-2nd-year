@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Special files (2.1.121–122) · Assembly – 1 | Fitter Trade Theory</title>
+  <script>
+    try {
+      const t = localStorage.getItem('fitter-theme-v1') || 'dark';
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    } catch {}
+    if (window.self !== window.top || new URLSearchParams(window.location.search).has('embed')) {
+      document.documentElement.classList.add('is-embedded');
+    }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23151c24'/%3E%3Cpath d='M6 24h20L26 10z' fill='none' stroke='%23f0a52b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='7.5' cy='24' r='2.5' fill='%23c4ceda'/%3E%3Ccircle cx='24.5' cy='10' r='2.5' fill='%23c4ceda'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <style>
+    .viewer-3d-wrap {
+      position: relative;
+      width: 100%;
+      height: 336px;
+      border-bottom: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+    @media (max-width: 639px) {
+      .viewer-3d-wrap { height: 274px; }
+    }
+    .viewer-3d-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .viewer-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-secondary);
+      background: rgba(14, 19, 24, 0.72);
+      border: 1px solid var(--border-subtle);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    :root[data-theme="light"] .viewer-hint {
+      background: rgba(255, 255, 255, 0.86);
+    }
+    .obj-list { margin: 8px 0 0; padding-left: 18px; font-size: 0.85rem; color: var(--text-secondary); }
+    .obj-list li + li { margin-top: 3px; }
+    .two-col-svg {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      padding: 14px;
+      align-items: center;
+    }
+    .job-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .meta-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+    .meta-box-lbl {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .meta-box-val {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+    .errata-note {
+      margin: -8px 0 18px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--warn);
+      border-left: 4px solid var(--warn);
+      background: var(--warn-bg);
+      font-size: 0.81rem;
+      color: var(--text-primary);
+    }
+    @keyframes file-stroke {
+      0%, 100% { transform: translateX(-18px); }
+      50% { transform: translateX(18px); }
+    }
+    .stroke-anim {
+      animation: file-stroke 1.8s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .stroke-anim { animation: none; }
+    }
+  </style>
+</head>
+<body class="topic-page-body">
+  <header class="topbar standalone-bar">
+    <div class="topbar-left">
+      <a href="../../index.html#/01-assembly/05-special-files" class="icon-btn">← Assembly Dialer</a>
+      <span class="chapter-pill">Topic 05 · Lessons 2.1.121–122</span>
+    </div>
+    <div class="topbar-right">
+      <button type="button" id="local-theme-toggle" class="icon-btn" aria-pressed="false">Light</button>
+    </div>
+  </header>
+
+  <main class="topic-page-main">
+    <div class="topic-container">
+
+      <!-- Header & Objectives (PDF p. 24) -->
+      <header class="topic-header">
+        <div class="topic-meta-row">
+          <span class="lesson-chip">Lessons 2.1.121–122</span>
+          <span class="topic-meta-text">Module 01 · Topic 05 of 18 · Complete NIMI 2022 PDF Transfer (p. 24–25)</span>
+        </div>
+        <h1 class="topic-title">Special Files</h1>
+        <p class="topic-lead">In addition to common hand files, specialised cross-sections, safe edges, tooth cuts, and machine-mounted profiles handle intricate dies, sharp corners, saw teeth, lock wards, and auto bodies. Rotate all 11 special files in smooth studio 3D, match each profile live against its workpiece contour, and compare every PDF detail.</p>
+        <ul class="obj-list" aria-label="Lesson objectives">
+          <li>Describe the different types of special files (shapes, tooth cuts, safe edges &amp; mounting).</li>
+          <li>State the exact workshop uses of each special file, plus rasps and modern abrasive tools.</li>
+        </ul>
+      </header>
+
+      <!-- ================= PHOTOREALISTIC SMOOTH 3D SPECIAL FILES BENCH ================= -->
+      <section class="sheet-card" aria-label="Interactive 3D special files bench">
+        <div class="sheet-card-head">
+          <div class="sheet-card-title">Interactive 3D Special Files Bench · Rotates on Fixed Axis</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="seg-btn" id="spin-toggle" aria-pressed="true">Auto spin</button>
+            <button type="button" class="seg-btn" id="view-reset">Reset axis</button>
+          </div>
+        </div>
+        <div class="viewer-3d-wrap">
+          <canvas id="file-3d-canvas" class="viewer-3d-canvas" role="img" aria-label="Interactive photorealistic 3D special file rotating around its fixed longitudinal axis."></canvas>
+          <div class="viewer-hint">Drag ↔ to rotate on fixed axis · Drag ↕ to tilt</div>
+        </div>
+        <div class="preset-row" style="padding:12px 14px 8px;">
+          <div class="seg-group" id="file-3d-tabs" role="group" aria-label="Select 3D special file"></div>
+        </div>
+        <div class="render-caption-bar" id="file-3d-info" aria-live="polite" style="padding:12px 14px; border-top:1px solid var(--border-subtle); font-size:0.88rem; color:var(--text-secondary);"></div>
+      </section>
+
+      <!-- ================= INTERACTIVE PROFILE-TO-CONTOUR MATCHER ================= -->
+      <section class="sheet-card" aria-label="Interactive file profile and workpiece contour matcher">
+        <div class="sheet-card-head">
+          <div class="sheet-card-title">Profile-to-Workpiece Contour Matcher · Live Action</div>
+          <button type="button" class="seg-btn" id="stroke-toggle" aria-pressed="true">Animate stroke</button>
+        </div>
+        <div class="preset-row" style="padding:12px 14px 6px;">
+          <div class="seg-group" id="match-tabs" role="group" aria-label="Choose filing task"></div>
+        </div>
+        <div class="two-col-svg">
+          <svg id="match-svg" viewBox="0 0 360 200" role="img" aria-label="Cross-section of special file matching workpiece contour" style="width:100%; height:auto; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-sm);"></svg>
+          <div>
+            <div class="job-meta">
+              <div class="meta-box"><div class="meta-box-lbl">Cross-section</div><div class="meta-box-val" id="m-section"></div></div>
+              <div class="meta-box"><div class="meta-box-lbl">Cut / safe edge</div><div class="meta-box-val" id="m-cut"></div></div>
+            </div>
+            <p id="m-desc" style="margin:0; font-size:0.86rem; color:var(--text-secondary);" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= COMPLETE PDF DESCRIPTIONS (p. 24–25) ================= -->
+      <h2 class="section-heading">All 11 Special Files, Rasps &amp; Abrasive Tools (PDF p. 24–25)</h2>
+      <div class="notes-grid">
+        <article class="note-card">
+          <h3>Riffler Files (Fig 1)</h3>
+          <p>Curved miniature files made in many shapes and sizes (flat, round, half-round, triangular, square) with standard tooth cuts. Used for <strong>die-sinking, engraving, and silversmith's work</strong>.</p>
+        </article>
+        <article class="note-card">
+          <h3>Barrette File (Fig 2)</h3>
+          <p>Flat, <strong>triangular cross-section with teeth on the wide flat face only</strong> (beveled sides are smooth/safe). Used for <strong>finishing sharp corners</strong> without scoring the adjacent wall.</p>
+        </article>
+        <article class="note-card">
+          <h3>Crossing File / “Fish Back” (Fig 3)</h3>
+          <p>Oval double-curved cross-section used in place of a half-round file. <strong>Each side has a different curve radius</strong>; also known as a <strong>“fish back” file</strong>.</p>
+        </article>
+        <article class="note-card">
+          <h3>Rotary Files (Fig 4)</h3>
+          <p>Available with a <strong>round shank</strong> (ball, flame, cylinder, cone profiles). Driven by a special machine with a <strong>portable motor and flexible shaft</strong>. Used in <strong>die-sinking and mould-making work</strong>.</p>
+        </article>
+        <article class="note-card">
+          <h3>Mill Saw Files (Fig 5)</h3>
+          <p>Usually flat with <strong>square or rounded edges</strong>, supplied in <strong>single cut</strong>. Used for <strong>sharpening teeth of wood-working saws</strong> (Fig 5 also depicts square &amp; triangular edge forms).</p>
+        </article>
+        <article class="note-card">
+          <h3>Machine Files (Fig 6)</h3>
+          <p>For <strong>hand filing machines</strong>: <strong>double cut</strong>, having <strong>holes or projections</strong> to clamp into the filing machine holder. Length &amp; shape vary by machine capacity. Ideal for <strong>inner &amp; outer surfaces, die-sinking, and tool-room work</strong>.</p>
+        </article>
+        <article class="note-card">
+          <h3>Tinker's File (Fig 7)</h3>
+          <p>Rectangular blade with <strong>teeth only on the bottom face</strong> and an arched <strong>handle mounted on top</strong>. Used for <strong>finishing automobile bodies after tinkering</strong>.</p>
+        </article>
+        <article class="note-card">
+          <h3>Pillar File (Fig 8)</h3>
+          <p>Usually <strong>double-cut</strong>, rectangular section, <strong>parallel in width with one safe edge</strong>, and <strong>tapered in thickness from the middle both ways</strong>. Especially suitable for <strong>narrow work</strong>.</p>
+        </article>
+        <article class="note-card">
+          <h3>Dreadnought File (Fig 9) &amp; General File</h3>
+          <p><em>General file definition (printed beneath Fig 9):</em> Metalworking, woodworking &amp; plastic-working steel bar with a <strong>case-hardened surface</strong>, sharp parallel teeth, and a narrow pointed tang for fitting a handle. <strong>Dreadnought files</strong> feature aggressive curved/milled teeth for rapid removal on soft metals &amp; body panels.</p>
+        </article>
+        <article class="note-card">
+          <h3>Rasps &amp; Abrasive Tools (p. 25)</h3>
+          <p><strong>Rasp:</strong> Older tool form with simpler teeth and <strong>larger clearance between teeth</strong> — used on softer, non-metallic materials (wood, leather, plastic) so chips clear freely.<br><strong>Related abrasive tools:</strong> Developed with <strong>diamond abrasives</strong> or <strong>silicon carbide</strong> surfaces.</p>
+        </article>
+        <article class="note-card">
+          <h3>Warding Files (Fig 10)</h3>
+          <p>Thin flat files <strong>tapered to a point</strong> for narrow-space filing. Features <strong>double-cut faces</strong> and <strong>single-cut edges</strong>. Used for <strong>lock repair</strong> or <strong>filing ward notches in keys</strong>.</p>
+        </article>
+        <article class="note-card">
+          <h3>Swiss Pattern Files (Fig 11)</h3>
+          <p>Made to <strong>more exact measurements than American pattern files</strong>. Precision finishing tools for delicate, intricate parts in many styles, shapes, sizes, and <strong>single &amp; double cuts</strong> to ensure precision smoothness.</p>
+        </article>
+      </div>
+      <div class="errata-note">
+        <strong>Source textbook note (p. 25):</strong> Under <em>Dread naught file (Fig 9)</em>, the PDF prints the generic definition of a hand file rather than specifying curved milled teeth; and duplicates the sentence <em>“As they have larger clearance between teeth”</em> under rasps. Both points are preserved faithfully above with the standard trade clarification included.
+      </div>
+
+      <!-- ================= COMPLETE REFERENCE TABLE ================= -->
+      <h2 class="section-heading">Special Files Quick Comparison Table (Lessons 2.1.121–122)</h2>
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th>File Type</th><th>PDF Fig</th><th>Cross-Section / Form</th><th>Tooth Cut &amp; Safe Edges</th><th>Primary Application</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Riffler files</strong></td><td class="mono">Fig 1</td><td>Double-ended curved miniature shapes</td><td>Standard cuts</td><td>Die-sinking, engraving, silversmith's work</td></tr>
+            <tr><td><strong>Barrette file</strong></td><td class="mono">Fig 2</td><td>Flat triangular (wide base)</td><td>Teeth on wide face only (2 safe backs)</td><td>Finishing sharp internal corners</td></tr>
+            <tr><td><strong>Crossing (“fish back”)</strong></td><td class="mono">Fig 3</td><td>Oval, different curve radius per side</td><td>Double-cut curved faces</td><td>Replaces half-round file on varied curves</td></tr>
+            <tr><td><strong>Rotary files</strong></td><td class="mono">Fig 4</td><td>Ball, flame, cylinder, cone + round shank</td><td>Fluted/rotary milled burrs</td><td>Flexible-shaft die-sinking &amp; mould-making</td></tr>
+            <tr><td><strong>Mill saw files</strong></td><td class="mono">Fig 5</td><td>Flat with square or rounded edges</td><td>Single cut</td><td>Sharpening wood-working saw teeth</td></tr>
+            <tr><td><strong>Machine files</strong></td><td class="mono">Fig 6</td><td>Holes/projections for machine holder</td><td>Double cut</td><td>Filing inner/outer surfaces, die-sinking, tool-room</td></tr>
+            <tr><td><strong>Tinker's file</strong></td><td class="mono">Fig 7</td><td>Rectangular blade + top arched handle</td><td>Teeth on bottom face only</td><td>Finishing automobile bodies after tinkering</td></tr>
+            <tr><td><strong>Pillar file</strong></td><td class="mono">Fig 8</td><td>Rectangular, parallel width, double-tapered thick.</td><td>Double-cut, 1 safe edge</td><td>Narrow precision work</td></tr>
+            <tr><td><strong>Dreadnought file</strong></td><td class="mono">Fig 9</td><td>Broad flat body with tang</td><td>Curved milled / parallel case-hardened teeth</td><td>Metal/wood/plastic stock removal (soft metals)</td></tr>
+            <tr><td><strong>Warding file</strong></td><td class="mono">Fig 10</td><td>Thin, tapered to a point</td><td>Double-cut faces, single-cut edges</td><td>Lock repair &amp; filing ward notches in keys</td></tr>
+            <tr><td><strong>Swiss pattern file</strong></td><td class="mono">Fig 11</td><td>Fine precision assortment (exact tolerances)</td><td>Single &amp; double cuts</td><td>Delicate &amp; intricate precision smoothness</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+
+  <script type="module">
+    import {
+      THREE,
+      createStudio3DViewer,
+      createMaterialLibrary,
+      makeLathe,
+      makeBeveledExtrude,
+      roundedRectShape,
+    } from '../../js/studio3d.js';
+
+    const THEME_KEY = 'fitter-theme-v1';
+    const localThemeBtn = document.getElementById('local-theme-toggle');
+    const getTheme = () => document.documentElement.getAttribute('data-theme') || 'dark';
+    let viewer = null;
+    function setTheme(theme) {
+      const isLight = theme === 'light';
+      document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
+      if (localThemeBtn) {
+        localThemeBtn.textContent = isLight ? 'Dark' : 'Light';
+        localThemeBtn.setAttribute('aria-pressed', String(isLight));
+      }
+      try { localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark'); } catch {}
+      if (viewer) viewer.refreshTheme();
+    }
+    setTheme(getTheme());
+    if (localThemeBtn) localThemeBtn.addEventListener('click', () => setTheme(getTheme() === 'light' ? 'dark' : 'light'));
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedMotion = motionQuery.matches;
+    const getReducedMotion = () => reducedMotion;
+    if (typeof motionQuery.addEventListener === 'function') motionQuery.addEventListener('change', (e) => { reducedMotion = e.matches; });
+
+    window.addEventListener('message', (e) => {
+      if (e.origin !== window.location.origin || !e.data) return;
+      if (e.data.type === 'fitter:theme') setTheme(e.data.theme);
+      if (e.data.type === 'fitter:reduced-motion') reducedMotion = Boolean(e.data.value);
+      if (e.data.type === 'fitter:visibility' && viewer) viewer.setVisible(Boolean(e.data.visible));
+    });
+
+    // Auto-collapse parent dialer on main screen interaction
+    let lastWheelPing = 0;
+    const notifyInteract = () => {
+      if (window.self !== window.top) window.parent.postMessage({ type: 'fitter:page-interact' }, window.location.origin);
+    };
+    window.addEventListener('pointerdown', notifyInteract, { passive: true });
+    window.addEventListener('touchstart', notifyInteract, { passive: true });
+    window.addEventListener('focusin', notifyInteract);
+    window.addEventListener('wheel', () => {
+      const now = Date.now();
+      if (now - lastWheelPing > 180) { lastWheelPing = now; notifyInteract(); }
+    }, { passive: true });
+
+    // ==================== 1. PHOTOREALISTIC SMOOTH 3D SPECIAL FILE MODELS ====================
+    const M = createMaterialLibrary();
+    // Shared tooth-textured steel material (using procedural knurl map scaled as crisp file cut)
+    const fileCutMat = M.knurledSteel;
+    const safeEdgeMat = M.chrome;
+
+    function addHandleX(g, xStart = -0.95, scale = 1.0, mat = M.handleAmber) {
+      // Turned hardwood/amber ergonomic file handle + brass ferrule
+      const ferrule = makeLathe([[0.01, 0], [0.11 * scale, 0], [0.125 * scale, 0.14], [0.01, 0.14]], M.brass, 48);
+      ferrule.rotation.z = Math.PI / 2;
+      ferrule.position.x = xStart - 0.02;
+      const grip = makeLathe([
+        [0.01, 0], [0.115 * scale, 0.02], [0.145 * scale, 0.18],
+        [0.19 * scale, 0.56], [0.185 * scale, 0.86], [0.13 * scale, 1.00], [0.005, 1.04],
+      ], mat, 64);
+      grip.rotation.z = Math.PI / 2;
+      grip.position.x = xStart - 0.14;
+      g.add(ferrule, grip);
+    }
+
+    // 1. Riffler file (Fig 1): double-ended curved spoon/hook die-sinker file
+    function buildRiffler() {
+      const g = new THREE.Group();
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-1.55, 0.18, 0),
+        new THREE.Vector3(-1.12, -0.04, 0),
+        new THREE.Vector3(-0.55, 0.0, 0),
+        new THREE.Vector3(0.55, 0.0, 0),
+        new THREE.Vector3(1.12, -0.05, 0),
+        new THREE.Vector3(1.55, 0.22, 0),
+      ]);
+      const shank = new THREE.Mesh(new THREE.TubeGeometry(curve, 96, 0.075, 24, false), safeEdgeMat);
+      shank.castShadow = true; shank.receiveShadow = true;
+      g.add(shank);
+      // Toothed working tips on both curved ends
+      const tipL = makeBeveledExtrude(roundedRectShape(0.62, 0.19, 0.08), 0.11, 0.018, fileCutMat, 4, 24);
+      tipL.rotation.z = -0.35; tipL.position.set(-1.32, 0.07, 0);
+      const tipR = makeBeveledExtrude(roundedRectShape(0.62, 0.19, 0.08), 0.11, 0.018, fileCutMat, 4, 24);
+      tipR.rotation.z = 0.42; tipR.position.set(1.32, 0.09, 0);
+      g.add(tipL, tipR);
+      return g;
+    }
+
+    // 2. Barrette file (Fig 2): triangular cross-section, teeth ONLY on flat wide bottom face
+    function buildBarrette() {
+      const g = new THREE.Group();
+      const tri = new THREE.Shape();
+      tri.moveTo(-0.24, -0.08); tri.lineTo(0.24, -0.08); tri.lineTo(0, 0.16); tri.closePath();
+      const body = makeBeveledExtrude(tri, 2.05, 0.015, safeEdgeMat, 4, 16, false);
+      body.rotation.y = Math.PI / 2;
+      body.position.x = -0.75;
+      g.add(body);
+      // Single toothed wide working face on bottom
+      const face = makeBeveledExtrude(roundedRectShape(2.0, 0.44, 0.02), 0.032, 0.008, fileCutMat, 3, 12);
+      face.rotation.x = Math.PI / 2;
+      face.position.set(0.28, -0.09, 0);
+      g.add(face);
+      addHandleX(g, -0.76, 1.0, M.handleAmber);
+      g.position.x = 0.12;
+      return g;
+    }
+
+    // 3. Crossing / "fish back" file (Fig 3): oval with two DIFFERENT curve radii
+    function buildCrossing() {
+      const g = new THREE.Group();
+      const oval = new THREE.Shape();
+      oval.moveTo(-0.26, 0);
+      oval.quadraticCurveTo(0, 0.24, 0.26, 0);   // deeper convex side
+      oval.quadraticCurveTo(0, -0.10, -0.26, 0); // flatter curve side!
+      const body = makeBeveledExtrude(oval, 2.05, 0.018, fileCutMat, 4, 48, false);
+      body.rotation.y = Math.PI / 2;
+      body.position.x = -0.75;
+      g.add(body);
+      addHandleX(g, -0.76, 1.0, M.handleRed);
+      g.position.x = 0.12;
+      return g;
+    }
+
+    // 4. Rotary file (Fig 4): vertical flame/ball burr rotating on round drive shank (FIXED Y-AXIS)
+    function buildRotary() {
+      const g = new THREE.Group();
+      const shank = makeLathe([[0.01, -1.20], [0.12, -1.20], [0.12, 0.10], [0.01, 0.10]], M.chrome, 64);
+      g.add(shank);
+      const burr = makeLathe([
+        [0.12, 0.08], [0.22, 0.18], [0.36, 0.36], [0.40, 0.62],
+        [0.34, 0.90], [0.20, 1.12], [0.06, 1.24], [0.005, 1.26],
+      ], fileCutMat, 72);
+      g.add(burr);
+      const collar = makeLathe([[0.12, 0.04], [0.15, 0.08], [0.15, 0.14], [0.12, 0.18]], M.brass, 48);
+      g.add(collar);
+      return g;
+    }
+
+    // 5. Mill saw file (Fig 5): flat single-cut with smoothly rounded edges
+    function buildMillSaw() {
+      const g = new THREE.Group();
+      const blade = makeBeveledExtrude(roundedRectShape(2.1, 0.40, 0.08), 0.12, 0.024, fileCutMat, 5, 24);
+      blade.rotation.x = Math.PI / 2;
+      blade.position.x = 0.30;
+      g.add(blade);
+      addHandleX(g, -0.76, 1.0, M.handleAmber);
+      g.position.x = 0.10;
+      return g;
+    }
+
+    // 6. Machine file (Fig 6): double-cut blade with end mounting holes/projections
+    function buildMachine() {
+      const g = new THREE.Group();
+      const s = roundedRectShape(2.65, 0.42, 0.04);
+      [-1.08, 1.08].forEach((hx) => {
+        const hole = new THREE.Path();
+        hole.absarc(hx, 0, 0.085, 0, Math.PI * 2, true);
+        s.holes.push(hole);
+      });
+      const blade = makeBeveledExtrude(s, 0.13, 0.018, fileCutMat, 4, 24);
+      blade.rotation.x = Math.PI / 2;
+      g.add(blade);
+      // Smooth steel mounting pegs/projections at ends
+      [-1.44, 1.44].forEach((px) => {
+        const tang = makeBeveledExtrude(roundedRectShape(0.32, 0.18, 0.03), 0.11, 0.015, safeEdgeMat, 3, 12);
+        tang.rotation.x = Math.PI / 2;
+        tang.position.x = px;
+        g.add(tang);
+      });
+      return g;
+    }
+
+    // 7. Tinker's file (Fig 7): rectangular plate with teeth ONLY underneath + arched top handle
+    function buildTinkers() {
+      const g = new THREE.Group();
+      const plate = makeBeveledExtrude(roundedRectShape(2.55, 0.68, 0.05), 0.12, 0.018, safeEdgeMat, 4, 16);
+      plate.rotation.x = Math.PI / 2;
+      plate.position.y = -0.34;
+      g.add(plate);
+      const bottomTeeth = makeBeveledExtrude(roundedRectShape(2.45, 0.62, 0.03), 0.04, 0.008, fileCutMat, 3, 12);
+      bottomTeeth.rotation.x = Math.PI / 2;
+      bottomTeeth.position.y = -0.42;
+      g.add(bottomTeeth);
+      // Signature arched top handle loop with twin mounting brackets
+      const arch = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.98, -0.26, 0),
+        new THREE.Vector3(-0.74, 0.34, 0),
+        new THREE.Vector3(0.0, 0.50, 0),
+        new THREE.Vector3(0.74, 0.34, 0),
+        new THREE.Vector3(0.98, -0.26, 0),
+      ]);
+      const handle = new THREE.Mesh(new THREE.TubeGeometry(arch, 80, 0.095, 28, false), M.handleSlate);
+      handle.castShadow = true; handle.receiveShadow = true;
+      g.add(handle);
+      [-0.98, 0.98].forEach((bx) => {
+        const bolt = makeLathe([[0.01, -0.32], [0.10, -0.32], [0.10, -0.20], [0.01, -0.20]], M.brass, 32);
+        bolt.position.x = bx;
+        g.add(bolt);
+      });
+      return g;
+    }
+
+    // 8. Pillar file (Fig 8): parallel width, double-tapered thickness, 1 chrome SAFE edge
+    function buildPillar() {
+      const g = new THREE.Group();
+      // Tapered thickness from middle both ways
+      const s = new THREE.Shape();
+      s.moveTo(-1.05, -0.05); s.lineTo(0, -0.10); s.lineTo(1.05, -0.05);
+      s.lineTo(1.05, 0.05); s.lineTo(0, 0.10); s.lineTo(-1.05, 0.05); s.closePath();
+      const body = makeBeveledExtrude(s, 0.34, 0.012, fileCutMat, 4, 16);
+      body.position.x = 0.28;
+      g.add(body);
+      // Distinct polished chrome SAFE EDGE along front (+Z) side
+      const safe = makeBeveledExtrude(roundedRectShape(2.12, 0.16, 0.02), 0.04, 0.008, safeEdgeMat, 3, 12);
+      safe.position.set(0.28, 0, 0.185);
+      g.add(safe);
+      addHandleX(g, -0.78, 1.0, M.handleSlate);
+      g.position.x = 0.10;
+      return g;
+    }
+
+    // 9. Dreadnought file (Fig 9): broad heavy flat stock-removal file
+    function buildDreadnought() {
+      const g = new THREE.Group();
+      const body = makeBeveledExtrude(roundedRectShape(2.15, 0.56, 0.05), 0.12, 0.02, M.darkSteel, 4, 18);
+      body.rotation.x = Math.PI / 2;
+      body.position.x = 0.28;
+      g.add(body);
+      // Coarse curved tooth ridges modeled as gentle sculpted bars across face
+      for (let i = -8; i <= 8; i += 1) {
+        const arc = new THREE.Shape();
+        arc.absarc(0, -0.45, 0.56, Math.PI * 0.35, Math.PI * 0.65, false);
+        const pts = arc.getPoints(16).map((p) => new THREE.Vector3(i * 0.12 + p.x * 0.16, 0.078, (p.y - 0.07) * 2.2));
+        const tooth = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.016, 10, false), M.chrome);
+        tooth.position.x = 0.28;
+        g.add(tooth);
+      }
+      addHandleX(g, -0.80, 1.08, M.handleRed);
+      g.position.x = 0.10;
+      return g;
+    }
+
+    // 10. Warding file (Fig 10): thin blade sharply tapered to a point for lock wards
+    function buildWarding() {
+      const g = new THREE.Group();
+      const s = new THREE.Shape();
+      s.moveTo(-1.02, -0.22); s.lineTo(1.08, -0.055);
+      s.lineTo(1.08, 0.055); s.lineTo(-1.02, 0.22); s.closePath();
+      const blade = makeBeveledExtrude(s, 0.07, 0.012, fileCutMat, 4, 16);
+      blade.rotation.x = Math.PI / 2;
+      blade.position.x = 0.28;
+      g.add(blade);
+      addHandleX(g, -0.74, 0.9, M.handleAmber);
+      g.position.x = 0.12;
+      return g;
+    }
+
+    // 11. Swiss pattern file (Fig 11): slender fine-tolerance needle/precision file with knurled handle
+    function buildSwiss() {
+      const g = new THREE.Group();
+      const body = makeBeveledExtrude(roundedRectShape(1.95, 0.16, 0.05), 0.08, 0.016, fileCutMat, 5, 24);
+      body.rotation.x = Math.PI / 2;
+      body.position.x = 0.36;
+      g.add(body);
+      // Slender knurled all-steel precision handle
+      const h = makeLathe([
+        [0.01, 0], [0.07, 0.02], [0.082, 0.14], [0.082, 1.15], [0.065, 1.24], [0.005, 1.26],
+      ], M.knurledSteel, 56);
+      h.rotation.z = Math.PI / 2;
+      h.position.x = -0.62;
+      g.add(h);
+      g.position.x = 0.12;
+      return g;
+    }
+
+    const FILES_3D = [
+      { id: 'riffler', label: 'Riffler', axis: 'x', pitch: 0.30, dist: 5.5, build: buildRiffler, desc: 'Riffler file (PDF Fig 1) — double-ended curved miniature shapes with standard cuts for die-sinking, engraving, and silversmith work.' },
+      { id: 'barrette', label: 'Barrette', axis: 'x', pitch: 0.32, dist: 5.4, build: buildBarrette, desc: 'Barrette file (PDF Fig 2) — flat triangular section with teeth ONLY on the wide bottom face; smooth backs protect adjacent walls in sharp corners.' },
+      { id: 'crossing', label: 'Crossing', axis: 'x', pitch: 0.34, dist: 5.4, build: buildCrossing, desc: 'Crossing / “fish back” file (PDF Fig 3) — oval section where each face has a DIFFERENT curve radius; replaces half-round files.' },
+      { id: 'rotary', label: 'Rotary burr', axis: 'y', pitch: 0.28, dist: 5.2, build: buildRotary, desc: 'Rotary file (PDF Fig 4) — round shank driven by portable motor & flexible shaft; used in die-sinking & mould-making.' },
+      { id: 'millsaw', label: 'Mill saw', axis: 'x', pitch: 0.34, dist: 5.4, build: buildMillSaw, desc: 'Mill saw file (PDF Fig 5) — flat, single-cut file with square or rounded edges for sharpening wood-working saw teeth.' },
+      { id: 'machine', label: 'Machine file', axis: 'x', pitch: 0.34, dist: 5.5, build: buildMachine, desc: 'Machine file (PDF Fig 6) — double-cut blade with end holes/projections to clamp into a hand filing machine holder.' },
+      { id: 'tinkers', label: 'Tinker’s', axis: 'x', pitch: 0.28, dist: 5.4, build: buildTinkers, desc: 'Tinker’s file (PDF Fig 7) — rectangular toothed bottom sole with arched top handle for finishing automobile bodies after tinkering.' },
+      { id: 'pillar', label: 'Pillar', axis: 'x', pitch: 0.34, dist: 5.4, build: buildPillar, desc: 'Pillar file (PDF Fig 8) — parallel width, double-cut, tapered thickness from middle both ways, with ONE polished safe edge for narrow work.' },
+      { id: 'dread', label: 'Dreadnought', axis: 'x', pitch: 0.38, dist: 5.6, build: buildDreadnought, desc: 'Dreadnought file (PDF Fig 9) — aggressive curved/milled teeth for rapid stock removal on soft metals, plus PDF general file definition.' },
+      { id: 'warding', label: 'Warding', axis: 'x', pitch: 0.36, dist: 5.3, build: buildWarding, desc: 'Warding file (PDF Fig 10) — thin blade tapered to a point, double-cut faces & single-cut edges, for lock repair & key ward notches.' },
+      { id: 'swiss', label: 'Swiss pattern', axis: 'x', pitch: 0.32, dist: 5.3, build: buildSwiss, desc: 'Swiss pattern file (PDF Fig 11) — exact precision dimensions (finer than American pattern) for delicate, intricate smooth finishing.' },
+    ];
+
+    const canvas3d = document.getElementById('file-3d-canvas');
+    const tabsWrap = document.getElementById('file-3d-tabs');
+    const info3d = document.getElementById('file-3d-info');
+    const spinToggleBtn = document.getElementById('spin-toggle');
+    let currentFile = FILES_3D[0];
+
+    viewer = createStudio3DViewer(canvas3d, {
+      axis: currentFile.axis,
+      camDist: currentFile.dist,
+      initialPitch: currentFile.pitch,
+      autoSpin: true,
+      getReducedMotion,
+      getTheme,
+      buildModel: currentFile.build,
+    });
+
+    function selectFile3D(f) {
+      currentFile = f;
+      Array.from(tabsWrap.children).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fid === f.id)));
+      viewer.setModel(f.build, f.axis, f.pitch, f.dist);
+      info3d.innerHTML = `<strong style="color:var(--accent); font-family:var(--font-mono);">${f.label.toUpperCase()}:</strong> ${f.desc}`;
+    }
+
+    FILES_3D.forEach((f) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'seg-btn';
+      btn.dataset.fid = f.id;
+      btn.textContent = f.label;
+      btn.addEventListener('click', () => selectFile3D(f));
+      tabsWrap.appendChild(btn);
+    });
+    selectFile3D(FILES_3D[0]);
+
+    spinToggleBtn.addEventListener('click', () => {
+      const next = !viewer.isSpinning();
+      viewer.setSpinning(next);
+      spinToggleBtn.setAttribute('aria-pressed', String(next));
+    });
+    document.getElementById('view-reset').addEventListener('click', () => viewer.setView(0.52, currentFile.pitch));
+
+    // ==================== 2. PROFILE-TO-CONTOUR MATCHER ====================
+    const TASKS = [
+      { id: 'corner', label: 'Sharp corner', file: 'Barrette (Fig 2)', section: 'Flat triangular', cut: 'Bottom face only', desc: 'Smooth angled back slides safely along the vertical wall while the wide toothed bottom finishes the tight corner cleanly.', work: `<path d="M55 150 L55 56 L115 56 L115 128 L305 128 L305 150 Z" fill="var(--datum-fill)" stroke="var(--steel-light)" stroke-width="1.6"/>`, prof: `<polygon points="122,124 238,124 180,82" fill="var(--accent)" stroke="var(--steel-hi)" stroke-width="1.5"/>` },
+      { id: 'curve', label: 'Curved bore', file: 'Crossing (Fig 3)', section: 'Double oval', cut: '2 curve radii', desc: 'Flip between the shallower and steeper curves to match concave workpiece bores accurately without gouging edges.', work: `<path d="M55 150 L55 74 Q180 156 305 74 L305 150 Z" fill="var(--datum-fill)" stroke="var(--steel-light)" stroke-width="1.6"/>`, prof: `<path d="M115 104 Q180 144 245 104 Q180 86 115 104 Z" fill="var(--accent)" stroke="var(--steel-hi)" stroke-width="1.5"/>` },
+      { id: 'saw', label: 'Saw teeth', file: 'Mill saw (Fig 5)', section: 'Flat / rounded edge', cut: 'Single cut', desc: 'Single-cut flat or rounded edges sharpen wood-working saw gullets smoothly without chattering.', work: `<path d="M55 150 L55 110 L95 130 L135 100 L175 130 L215 100 L255 130 L295 100 L305 150 Z" fill="var(--datum-fill)" stroke="var(--steel-light)" stroke-width="1.6"/>`, prof: `<rect x="132" y="88" width="90" height="22" rx="11" fill="var(--accent)" stroke="var(--steel-hi)" stroke-width="1.5"/>` },
+      { id: 'narrow', label: 'Narrow slot', file: 'Pillar (Fig 8)', section: 'Parallel rectangle', cut: 'Double-cut · 1 safe edge', desc: 'Parallel width and smooth safe edge let you file the slot floor or one side wall precisely without widening the mating face.', work: `<path d="M55 150 L55 58 L120 58 L120 128 L240 128 L240 58 L305 58 L305 150 Z" fill="var(--datum-fill)" stroke="var(--steel-light)" stroke-width="1.6"/>`, prof: `<rect x="132" y="96" width="96" height="28" rx="3" fill="var(--accent)" stroke="var(--steel-hi)" stroke-width="1.5"/>` },
+      { id: 'ward', label: 'Key ward notch', file: 'Warding (Fig 10)', section: 'Thin tapered point', cut: '2x face · 1x edge', desc: 'Narrow tapered tip enters tiny lock ward notches cleanly for repair and custom key cutting.', work: `<path d="M70 142 L70 96 L158 96 L158 122 L202 122 L202 96 L290 96 L290 142 Z" fill="var(--datum-fill)" stroke="var(--steel-light)" stroke-width="1.6"/>`, prof: `<rect x="164" y="64" width="32" height="54" rx="2" fill="var(--accent)" stroke="var(--steel-hi)" stroke-width="1.5"/>` },
+      { id: 'auto', label: 'Auto body panel', file: 'Tinker’s (Fig 7)', section: 'Flat rectangular', cut: 'Bottom face only', desc: 'Top-mounted handle keeps knuckles clear while smoothing flat & gently crowned automobile sheet metal after tinkering.', work: `<path d="M40 152 Q180 126 320 152 L320 170 L40 170 Z" fill="var(--datum-fill)" stroke="var(--steel-light)" stroke-width="1.6"/>`, prof: `<rect x="108" y="122" width="144" height="14" rx="2" fill="var(--accent)" stroke="var(--steel-hi)" stroke-width="1.5"/><path d="M124 122 Q180 76 236 122" fill="none" stroke="var(--steel-hi)" stroke-width="9" stroke-linecap="round"/>` },
+    ];
+    let animOn = !getReducedMotion();
+    let curTaskIdx = 0;
+    const matchSvg = document.getElementById('match-svg');
+    const matchTabs = document.getElementById('match-tabs');
+    const strokeBtn = document.getElementById('stroke-toggle');
+
+    function renderMatch() {
+      const t = TASKS[curTaskIdx];
+      document.getElementById('m-section').textContent = t.section;
+      document.getElementById('m-cut').textContent = t.cut;
+      document.getElementById('m-desc').innerHTML = `<strong>${t.file}:</strong> ${t.desc}`;
+      const cls = animOn && !getReducedMotion() ? 'stroke-anim' : '';
+      matchSvg.innerHTML = `${t.work}<g class="${cls}">${t.prof}</g><text x="180" y="186" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9.5">MATCHED PROFILE: ${t.file.toUpperCase()}</text>`;
+    }
+
+    TASKS.forEach((t, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'seg-btn';
+      btn.textContent = t.label;
+      btn.setAttribute('aria-pressed', String(i === 0));
+      btn.addEventListener('click', () => {
+        curTaskIdx = i;
+        Array.from(matchTabs.children).forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+        renderMatch();
+      });
+      matchTabs.appendChild(btn);
+    });
+    strokeBtn.setAttribute('aria-pressed', String(animOn));
+    strokeBtn.addEventListener('click', () => {
+      animOn = !animOn;
+      strokeBtn.setAttribute('aria-pressed', String(animOn));
+      renderMatch();
+    });
+    renderMatch();
+
+    if (window.self !== window.top) {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        window.parent.postMessage({ type: 'fitter:topic-ready', id: '05-special-files' }, window.location.origin);
+      }));
+    }
+  </script>
+</body>
+</html>
