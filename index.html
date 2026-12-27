@@ -11,7 +11,7 @@
       document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
     } catch {}
   </script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23151c24'/%3E%3Cpath d='M6 24h20L26 10z' fill='none' stroke='%23f0a52b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='7.5' cy='24' r='2.5' fill='%23c4ceda'/%3E%3Ccircle cx='24.5' cy='10' r='2.5' fill='%23c4ceda'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2322201e'/%3E%3Cpath d='M6 24h20L26 10z' fill='none' stroke='%23caa77f' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='7.5' cy='24' r='2.5' fill='%23c4ceda'/%3E%3Ccircle cx='24.5' cy='10' r='2.5' fill='%23c4ceda'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/layout.css">
 </head>
@@ -39,7 +39,7 @@
       <a href="Fitter%20-%202nd%20Year%20-%20TT%20(2022)%20(1).pdf" class="icon-btn hide-xs" target="_blank" rel="noopener" title="Open NIMI 2022 Trade Theory PDF">
         PDF
       </a>
-      <button type="button" id="theme-toggle" class="icon-btn" aria-pressed="false" aria-label="Switch to light drafting theme">
+      <button type="button" id="theme-toggle" class="icon-btn" aria-pressed="false" aria-label="Switch to light theme">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="4"></circle>
           <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
@@ -49,47 +49,37 @@
     </div>
   </header>
 
-  <main id="main-region">
+  <main id="main-region" tabindex="-1">
     <!-- Home View: Interactive 8-Module Menu -->
     <section id="home-view" class="home-view" aria-label="Course modules menu">
-      <div class="home-hero">
+      <section class="home-hero" aria-labelledby="home-title">
         <div class="home-hero-main">
-          <div class="home-eyebrow">NIMI Trade Theory · Revised 2022 · Capital Goods &amp; Manufacturing</div>
-          <h1 class="home-title">Fitter — 2nd Year<br>Interactive Workshop</h1>
-          <p class="home-lead">Pick a module to expand smoothly into its interactive chapter view. Every topic lives in its own HTML file organized by module folder, faithfully transferring the full NIMI 2022 PDF—diagrams, tables, charts, and examples—into fluid motion-based study experiences.</p>
+          <p class="home-eyebrow">ITI Fitter · Second year</p>
+          <h1 class="home-title" id="home-title">Fitter Trade<br>Theory</h1>
+          <p class="home-lead">Explore the tools, materials, and methods of the fitting workshop through interactive lessons from the NIMI syllabus.</p>
+          <a class="hero-action" id="start-assembly" href="#/01-assembly">Start Assembly – 1 <span aria-hidden="true">→</span></a>
         </div>
-        <div class="home-stats" aria-label="Course overview">
-          <div class="home-stat">
-            <div class="home-stat-num">08</div>
-            <div class="home-stat-label">Modules</div>
-          </div>
-          <div class="home-stat">
-            <div class="home-stat-num">18</div>
-            <div class="home-stat-label">M01 Topics</div>
-          </div>
-          <div class="home-stat">
-            <div class="home-stat-num">2022</div>
-            <div class="home-stat-label">NIMI PDF</div>
-          </div>
-        </div>
-      </div>
+      </section>
 
       <div class="modules-header">
-        <h2 class="section-heading" style="margin:0;">Select a Module</h2>
-        <p>Hover, focus, or tap a card to actuate its mechanism · Click to expand</p>
+        <h2 class="section-heading">Course modules</h2>
+        <p>NSQF Level 4 · NIMI 2022 syllabus</p>
       </div>
 
       <div id="modules-grid" class="modules-grid"></div>
 
       <footer class="shell-footer">
-        <span>Folder-tree standalone topic HTML pages · Zero-shutter switching · Mobile-only haptic dialer ticks (no sound)</span>
-        <span>Source: NIMI Fitter 2nd Year Trade Theory PDF (in repo)</span>
+        <span>National Instructional Media Institute · Fitter Trade Theory, revised 2022</span>
       </footer>
     </section>
 
     <!-- Chapter View: Zero-shutter warm iframe pool + bounded morphing half-circle dialer -->
     <section id="chapter-view" class="chapter-view" hidden aria-label="Chapter interactive view">
       <div id="topic-frames" class="topic-frames"></div>
+      <div id="topic-status" class="topic-status" hidden>
+        <p id="topic-status-text" role="status"></p>
+        <button type="button" id="retry-topic" class="action-btn" hidden>Retry lesson</button>
+      </div>
     </section>
 
     <!-- Coming-soon view for Modules 2-8 -->

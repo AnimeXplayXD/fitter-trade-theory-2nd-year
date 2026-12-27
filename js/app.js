@@ -11,7 +11,8 @@ import { createRouter } from './router.js';
 import { createTopicDial } from './dial.js';
 
 const THEME_KEY = 'fitter-theme-v1';
-const MAX_WARM_FRAMES = 6;
+const MAX_WARM_FRAMES = 4;
+const TOPIC_LOAD_TIMEOUT = 10000;
 
 const homeView = document.getElementById('home-view');
 const modulesGrid = document.getElementById('modules-grid');
@@ -24,6 +25,9 @@ const headerTitle = document.getElementById('header-chapter-pill');
 const legacyIconBtn = document.getElementById('legacy-icon-btn');
 const themeBtn = document.getElementById('theme-toggle');
 const themeLabel = document.getElementById('theme-label');
+const topicStatus = document.getElementById('topic-status');
+const statusText = document.getElementById('topic-status-text');
+const retryButton = document.getElementById('retry-topic');
 
 const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 let reducedMotion = motionQuery.matches;
@@ -34,6 +38,11 @@ const framePool = new Map();
 let activeTopicId = '';
 let pendingTargetId = '';
 let dial = null;
+let warmTimer = 0;
+let statusTimer = 0;
+let lastModuleTrigger = null;
+let activeTransition = null;
+let entrySurface = null;
 
 function getTopicUrl(topic) {
   return topic.implemented
@@ -64,7 +73,7 @@ function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
   themeBtn.setAttribute('aria-pressed', String(isLight));
   themeLabel.textContent = isLight ? 'Dark' : 'Light';
-  themeBtn.setAttribute('aria-label', isLight ? 'Switch to dark drafting theme' : 'Switch to light drafting theme');
+  themeBtn.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
   try { localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark'); } catch {}
   broadcastToAllFrames({ type: 'fitter:theme', theme: isLight ? 'light' : 'dark' });
 }
@@ -82,31 +91,23 @@ themeBtn.addEventListener('click', () => {
 window.addEventListener('message', (e) => {
   if (e.origin !== window.location.origin || !e.data) return;
 
-  if (e.data.type === 'fitter:page-interact') {
-    if (dial) dial.autoCloseFromPageInteract();
+  const source = [...framePool.values()].find((entry) => entry.el.contentWindow === e.source);
+  if (!source) return;
+
+  if (e.data.type === 'fitter:topic-ready' && e.data.id === source.id) {
+    clearTimeout(source.deadline);
+    source.ready = true;
+    sendFramePreferences(source);
+    if (pendingTargetId === source.id) revealFrame(source.id);
     return;
   }
 
+  if (source.id !== activeTopicId) return;
+  if (e.data.type === 'fitter:page-interact') dial?.autoCloseFromPageInteract();
   if (e.data.type === 'fitter:navigate') {
-    const ch = e.data.chapter === 'assembly' ? CHAPTER_MANIFEST.id : e.data.chapter;
-    const tp = e.data.topic === 'sine-bar' ? '09-sine-bar' : e.data.topic;
-    router.navigate(ch, tp);
-    return;
-  }
-
-  if (e.data.type === 'fitter:topic-ready' && e.data.id) {
-    const entry = framePool.get(e.data.id);
-    if (entry) {
-      entry.ready = true;
-      const curTheme = document.documentElement.getAttribute('data-theme') || 'dark';
-      try {
-        entry.el.contentWindow.postMessage({ type: 'fitter:theme', theme: curTheme }, window.location.origin);
-        entry.el.contentWindow.postMessage({ type: 'fitter:reduced-motion', value: reducedMotion }, window.location.origin);
-      } catch {}
-      if (pendingTargetId === e.data.id) {
-        revealFrame(e.data.id);
-      }
-    }
+    const chapter = e.data.chapter === 'assembly' ? CHAPTER_MANIFEST.id : e.data.chapter;
+    const topic = e.data.topic === 'sine-bar' ? '09-sine-bar' : e.data.topic;
+    router.navigate(chapter, topic);
   }
 });
 
@@ -209,8 +210,8 @@ MODULES_CATALOG.forEach((mod) => {
   trigger.setAttribute('aria-label', `Open Module ${mod.number}: ${mod.title}`);
   trigger.innerHTML = `
     <div class="mech-stage">
-      <span class="mech-num-tag">MODULE ${mod.number}</span>
-      <span class="mech-status">${escapeHtml(mod.status)}</span>
+      <span class="mech-num-tag">${mod.number}</span>
+      <span class="mech-status">${mod.implemented ? 'Interactive' : 'Coming soon'}</span>
       ${getMechanismSvg(mod.mechanism)}
     </div>
     <div class="module-body">
@@ -220,189 +221,218 @@ MODULES_CATALOG.forEach((mod) => {
     </div>
   `;
 
-  trigger.addEventListener('click', () => {
-    expandFromCard(card, () => {
-      router.navigate(mod.id);
-    });
-  });
+  trigger.addEventListener('click', () => openModule(mod.id, trigger, card));
 
-  const foot = document.createElement('div');
-  foot.className = 'module-foot';
-  foot.style.justifyContent = 'flex-end';
-  foot.innerHTML = `
-    <span class="module-open-cue">${mod.implemented ? 'Open dialer →' : 'Preview →'}</span>
-  `;
-
-  card.append(trigger, foot);
+  const cue = document.createElement('span');
+  cue.className = 'module-open-cue';
+  cue.setAttribute('aria-hidden', 'true');
+  cue.textContent = mod.implemented ? 'Open module →' : 'View module →';
+  trigger.querySelector('.module-body').append(cue);
+  card.append(trigger);
   modulesGrid.appendChild(card);
 });
 
-// ---------------- Expanding Card-to-Chapter Transition ----------------
-let activeTransitionEl = null;
+const startAssembly = document.getElementById('start-assembly');
+startAssembly.addEventListener('click', (event) => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  openModule(CHAPTER_MANIFEST.id, startAssembly, startAssembly);
+});
 
-function expandFromCard(cardEl, onDone) {
-  if (getReducedMotion() || !cardEl) {
-    onDone();
-    return;
-  }
-  if (activeTransitionEl) activeTransitionEl.remove();
+document.querySelector('.skip-link').addEventListener('click', (event) => {
+  event.preventDefault();
+  document.getElementById('main-region').focus();
+});
 
-  const rect = cardEl.getBoundingClientRect();
-  const topbarH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h'), 10) || 54;
-
-  const ghost = document.createElement('div');
-  ghost.className = 'expand-transition';
-  ghost.style.top = `${rect.top}px`;
-  ghost.style.left = `${rect.left}px`;
-  ghost.style.width = `${rect.width}px`;
-  ghost.style.height = `${rect.height}px`;
-  ghost.style.opacity = '0.96';
-  document.body.appendChild(ghost);
-  activeTransitionEl = ghost;
-
-  requestAnimationFrame(() => {
-    ghost.style.top = `${topbarH}px`;
-    ghost.style.left = '0px';
-    ghost.style.width = '100%';
-    ghost.style.height = `calc(100vh - ${topbarH}px)`;
-    ghost.style.borderRadius = '0px';
-  });
-
-  window.setTimeout(() => {
-    onDone();
-    ghost.style.opacity = '0';
-    window.setTimeout(() => {
-      ghost.remove();
-      if (activeTransitionEl === ghost) activeTransitionEl = null;
-    }, 220);
-  }, 280);
+function openModule(moduleId, trigger, surface) {
+  lastModuleTrigger = trigger;
+  activeTransition?.cancel();
+  entrySurface = moduleId === CHAPTER_MANIFEST.id ? surface : null;
+  if (!entrySurface) playCardExpansion(surface);
+  router.navigate(moduleId);
 }
 
-// ---------------- Zero-Shutter Warm Iframe Pool ----------------
-function prunePool(keepIds) {
-  if (framePool.size <= MAX_WARM_FRAMES) return;
-  const candidates = Array.from(framePool.entries())
-    .filter(([id]) => !keepIds.has(id))
-    .sort((a, b) => a[1].lastUsed - b[1].lastUsed);
+function playCardExpansion(surface) {
+  if (getReducedMotion() || !surface || typeof surface.animate !== 'function') return;
+  const card = surface.getBoundingClientRect();
+  const top = document.querySelector('.topbar').getBoundingClientRect().bottom;
+  const height = Math.max(1, window.innerHeight - top);
+  const width = document.documentElement.clientWidth;
+  const visual = document.createElement('div');
+  visual.className = 'expand-transition';
+  visual.style.inset = `${top}px 0 0`;
+  document.body.appendChild(visual);
+  const animation = visual.animate([
+    {
+      opacity: 0.82,
+      transform: `translate(${card.left}px, ${card.top - top}px) scale(${card.width / width}, ${card.height / height})`,
+    },
+    { opacity: 0.9, transform: 'translate(0px, 0px) scale(1)', offset: 0.55 },
+    { opacity: 0, transform: 'translate(0px, 0px) scale(1)' },
+  ], { duration: 460, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+  activeTransition = animation;
+  const cleanup = () => {
+    visual.remove();
+    if (activeTransition === animation) activeTransition = null;
+  };
+  animation.oncancel = cleanup;
+  animation.onfinish = cleanup;
+}
 
-  while (framePool.size > MAX_WARM_FRAMES && candidates.length) {
-    const [evictId, entry] = candidates.shift();
-    entry.el.remove();
-    framePool.delete(evictId);
-  }
+function sendFramePreferences(entry) {
+  const recipient = entry.el.contentWindow;
+  if (!recipient) return;
+  const theme = document.documentElement.dataset.theme || 'dark';
+  recipient.postMessage({ type: 'fitter:theme', theme }, window.location.origin);
+  recipient.postMessage({ type: 'fitter:reduced-motion', value: reducedMotion }, window.location.origin);
+  setFrameVisible(entry, entry.id === activeTopicId);
+}
+
+function setFrameVisible(entry, visible) {
+  entry.el.contentWindow?.postMessage({ type: 'fitter:visibility', visible }, window.location.origin);
+}
+
+function removeFrame(entry) {
+  clearTimeout(entry.deadline);
+  clearTimeout(entry.exitTimer);
+  try { entry.el.contentWindow?.dispatchEvent(new Event('fitter:dispose')); } catch {}
+  entry.el.remove();
+  framePool.delete(entry.id);
+}
+
+function prunePool() {
+  const candidates = [...framePool.values()].filter(({ id, el }) => id !== activeTopicId
+    && id !== pendingTargetId && !el.classList.contains('is-exiting'));
+  candidates.sort((a, b) => a.lastUsed - b.lastUsed);
+  while (framePool.size > MAX_WARM_FRAMES && candidates.length) removeFrame(candidates.shift());
+}
+
+function showStatus(message, { retry = false } = {}) {
+  topicStatus.hidden = !message;
+  statusText.textContent = message;
+  retryButton.hidden = !retry;
 }
 
 function getOrCreateFrame(topic) {
-  if (framePool.has(topic.id)) {
-    const entry = framePool.get(topic.id);
-    entry.lastUsed = performance.now();
-    return entry;
+  const retained = framePool.get(topic.id);
+  if (retained) {
+    retained.lastUsed = performance.now();
+    return retained;
   }
 
   const iframe = document.createElement('iframe');
   iframe.className = 'topic-frame';
   iframe.title = `${topic.title} (${topic.lessons})`;
+  iframe.inert = true;
+  iframe.tabIndex = -1;
   iframe.setAttribute('aria-hidden', 'true');
-  const url = getTopicUrl(topic);
-
-  const entry = { el: iframe, ready: false, url, lastUsed: performance.now() };
-  iframe.addEventListener('load', () => {
-    const curTheme = document.documentElement.getAttribute('data-theme') || 'dark';
-    const isVis = topic.id === activeTopicId || topic.id === pendingTargetId;
-    try {
-      iframe.contentWindow.postMessage({ type: 'fitter:theme', theme: curTheme }, window.location.origin);
-      iframe.contentWindow.postMessage({ type: 'fitter:reduced-motion', value: reducedMotion }, window.location.origin);
-      iframe.contentWindow.postMessage({ type: 'fitter:visibility', visible: isVis }, window.location.origin);
-    } catch {}
-    // Fallback if a page doesn't post fitter:topic-ready manually
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      entry.ready = true;
-      if (pendingTargetId === topic.id) {
-        revealFrame(topic.id);
-      }
-    }));
-  });
-
-  iframe.src = url;
-  topicFramesWrap.appendChild(iframe);
+  const entry = { id: topic.id, el: iframe, ready: false, lastUsed: performance.now() };
   framePool.set(topic.id, entry);
+  iframe.addEventListener('load', () => sendFramePreferences(entry));
+  entry.deadline = window.setTimeout(() => {
+    if (entry.ready || framePool.get(topic.id) !== entry) return;
+    removeFrame(entry);
+    if (pendingTargetId === topic.id) {
+      clearTimeout(statusTimer);
+      showStatus(`Couldn’t open ${topic.title}.`, { retry: true });
+    }
+  }, TOPIC_LOAD_TIMEOUT);
+  iframe.src = getTopicUrl(topic);
+  topicFramesWrap.append(iframe);
   return entry;
 }
 
+function endExit(entry) {
+  clearTimeout(entry.exitTimer);
+  entry.el.classList.remove('is-exiting');
+  prunePool();
+}
+
 function revealFrame(topicId) {
-  const nextEntry = framePool.get(topicId);
-  if (!nextEntry) return;
+  const next = framePool.get(topicId);
+  if (!next?.ready || pendingTargetId !== topicId) return;
+  clearTimeout(statusTimer);
+  showStatus('');
+  chapterView.classList.remove('is-loading-first');
+  if (chapterView.classList.contains('is-staged')) {
+    playCardExpansion(entrySurface);
+    chapterView.classList.remove('is-staged');
+    document.body.classList.add('in-chapter');
+    homeView.hidden = true;
+    wheelOverlay.hidden = false;
+    backBtn.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+  entrySurface = null;
   pendingTargetId = '';
-
-  const prevId = activeTopicId;
+  const previous = framePool.get(activeTopicId);
+  const focusWasInPrevious = previous && document.activeElement === previous.el;
   activeTopicId = topicId;
-  nextEntry.lastUsed = performance.now();
-  try {
-    nextEntry.el.contentWindow.postMessage({ type: 'fitter:visibility', visible: true }, window.location.origin);
-  } catch {}
+  next.lastUsed = performance.now();
+  clearTimeout(next.exitTimer);
+  next.el.classList.remove('is-exiting');
 
-  if (prevId === topicId) {
-    nextEntry.el.classList.add('is-active');
-    nextEntry.el.removeAttribute('aria-hidden');
-    return;
+  for (const entry of framePool.values()) {
+    if (entry !== previous && entry !== next && entry.el.classList.contains('is-exiting')) endExit(entry);
   }
-
-  const prevEntry = prevId ? framePool.get(prevId) : null;
-  if (prevEntry) {
-    prevEntry.el.classList.remove('is-active');
-    prevEntry.el.classList.add('is-exiting');
-    prevEntry.el.setAttribute('aria-hidden', 'true');
-  }
-
-  nextEntry.el.removeAttribute('aria-hidden');
-  nextEntry.el.classList.add('is-active');
-
-  // Remove exiting class & pause hidden iframe loops strictly after crossfade completes
-  window.setTimeout(() => {
-    if (prevEntry && prevEntry.el !== nextEntry.el && activeTopicId !== prevId) {
-      prevEntry.el.classList.remove('is-exiting');
-      try {
-        prevEntry.el.contentWindow.postMessage({ type: 'fitter:visibility', visible: false }, window.location.origin);
-      } catch {}
+  if (previous && previous !== next) {
+    previous.el.classList.remove('is-active');
+    previous.el.setAttribute('aria-hidden', 'true');
+    previous.el.inert = true;
+    previous.el.tabIndex = -1;
+    setFrameVisible(previous, false);
+    if (!getReducedMotion()) {
+      previous.el.classList.add('is-exiting');
+      previous.exitTimer = window.setTimeout(() => endExit(previous), 320);
     }
-  }, getReducedMotion() ? 0 : 190);
+  }
+
+  next.el.inert = false;
+  next.el.tabIndex = 0;
+  next.el.removeAttribute('aria-hidden');
+  next.el.classList.add('is-active');
+  setFrameVisible(next, true);
+  if (focusWasInPrevious) next.el.focus({ preventScroll: true });
+  const topicIdx = CHAPTER_MANIFEST.topics.findIndex((topic) => topic.id === topicId);
+  setTopicHeader(CHAPTER_MANIFEST.topics[topicIdx], topicIdx);
+  warmTimer = window.setTimeout(() => {
+    if (activeTopicId !== topicId || pendingTargetId) return;
+    for (const idx of [topicIdx - 1, topicIdx + 1]) {
+      const topic = CHAPTER_MANIFEST.topics[idx];
+      if (topic) getOrCreateFrame(topic);
+    }
+    prunePool();
+  }, 440);
+  prunePool();
 }
 
-function warmNeighbors(centerIdx) {
-  const keep = new Set([CHAPTER_MANIFEST.topics[centerIdx].id]);
-  const offsets = [1, -1, 2];
-  offsets.forEach((off) => {
-    const idx = centerIdx + off;
-    if (idx >= 0 && idx < CHAPTER_MANIFEST.topics.length) {
-      const t = CHAPTER_MANIFEST.topics[idx];
-      keep.add(t.id);
-      getOrCreateFrame(t);
-    }
-  });
-  // Always keep Topic 09 (Sine bar prototype) warm for zero-delay jump preview
-  const sineTopic = CHAPTER_MANIFEST.topics.find((t) => t.id === '09-sine-bar');
-  if (sineTopic) {
-    keep.add(sineTopic.id);
-    getOrCreateFrame(sineTopic);
-  }
-  prunePool(keep);
-}
-
-function loadTopicSeamless(topic, idx) {
+function loadTopicSeamless(topic) {
+  clearTimeout(warmTimer);
+  clearTimeout(statusTimer);
   pendingTargetId = topic.id;
+  chapterView.classList.toggle('is-loading-first', !activeTopicId);
+  showStatus(activeTopicId ? '' : `Opening ${topic.title}…`);
   const entry = getOrCreateFrame(topic);
   if (entry.ready) {
     revealFrame(topic.id);
+  } else if (activeTopicId) {
+    statusTimer = window.setTimeout(() => showStatus(`Opening ${topic.title}…`), 300);
   }
-  // Warm adjacent topics quietly after current frame settles
-  window.setTimeout(() => warmNeighbors(idx), 120);
+  prunePool();
 }
 
+retryButton.addEventListener('click', () => {
+  const topic = CHAPTER_MANIFEST.topics.find(({ id }) => id === pendingTargetId);
+  if (topic) loadTopicSeamless(topic);
+});
+
 function clearFramePool() {
-  framePool.forEach((entry) => entry.el.remove());
-  framePool.clear();
+  clearTimeout(warmTimer);
+  clearTimeout(statusTimer);
+  framePool.forEach(removeFrame);
   activeTopicId = '';
   pendingTargetId = '';
+  showStatus('');
 }
 
 // ---------------- Dial Lifecycle ----------------
@@ -438,6 +468,9 @@ function syncLegacyIcon(href, label) {
 }
 
 function showHome() {
+  const returning = homeView.hidden;
+  activeTransition?.cancel();
+  entrySurface = null;
   document.body.classList.remove('in-chapter');
   homeView.hidden = false;
   chapterView.hidden = true;
@@ -449,6 +482,7 @@ function showHome() {
   document.title = 'Fitter Trade Theory (2nd Year) | Interactive Learning';
   destroyDial();
   clearFramePool();
+  if (returning) (lastModuleTrigger || startAssembly).focus();
 }
 
 function resolveTopicId(rawTopic) {
@@ -459,30 +493,38 @@ function resolveTopicId(rawTopic) {
   return CHAPTER_MANIFEST.defaultTopic;
 }
 
-function showAssemblyChapter(rawTopicId) {
-  document.body.classList.add('in-chapter');
-  const topicId = resolveTopicId(rawTopicId);
-  const idx = Math.max(0, CHAPTER_MANIFEST.topics.findIndex((t) => t.id === topicId));
-  const topic = CHAPTER_MANIFEST.topics[idx];
-
-  homeView.hidden = true;
-  comingSoonView.hidden = true;
-  chapterView.hidden = false;
-  wheelOverlay.hidden = false;
-  backBtn.hidden = false;
-
+function setTopicHeader(topic, idx) {
   const legacyHref = topic.legacyAnchor
     ? `${CHAPTER_MANIFEST.legacyPage}#${topic.legacyAnchor}`
     : CHAPTER_MANIFEST.legacyPage;
   syncLegacyIcon(legacyHref, 'Open legacy Module 01 page');
   headerTitle.textContent = `M01 · ${String(idx + 1).padStart(2, '0')}/${CHAPTER_MANIFEST.topics.length} ${topic.shortTitle}`;
   document.title = `${topic.title} (${topic.lessons}) · Assembly – 1 | Fitter Trade Theory`;
+}
 
+function showAssemblyChapter(rawTopicId) {
+  const entering = chapterView.hidden;
+  const stage = !homeView.hidden && Boolean(entrySurface);
+  document.body.classList.toggle('in-chapter', !stage);
+  chapterView.classList.toggle('is-staged', stage);
+  const topicId = resolveTopicId(rawTopicId);
+  const idx = Math.max(0, CHAPTER_MANIFEST.topics.findIndex((t) => t.id === topicId));
+  const topic = CHAPTER_MANIFEST.topics[idx];
+
+  homeView.hidden = !stage;
+  comingSoonView.hidden = true;
+  chapterView.hidden = false;
+  wheelOverlay.hidden = stage;
+  backBtn.hidden = false;
+
+  if (!activeTopicId) setTopicHeader(topic, idx);
   ensureDial(topic.id);
-  loadTopicSeamless(topic, idx);
+  loadTopicSeamless(topic);
+  if (entering && !stage && lastModuleTrigger) backBtn.focus({ preventScroll: true });
 }
 
 function showModuleComingSoon(mod) {
+  entrySurface = null;
   document.body.classList.add('in-chapter');
   homeView.hidden = true;
   chapterView.hidden = true;
@@ -500,21 +542,21 @@ function showModuleComingSoon(mod) {
     <header class="topic-header">
       <div class="topic-meta-row">
         <span class="lesson-chip">${escapeHtml(mod.lessonRange)}</span>
-        <span class="topic-meta-text">Module ${mod.number} of 08 · ${escapeHtml(mod.folder)}</span>
+        <span class="topic-meta-text">Module ${mod.number} of 08</span>
       </div>
       <h1 class="topic-title">${escapeHtml(mod.title)}</h1>
       <p class="topic-lead">${escapeHtml(mod.desc)}</p>
     </header>
     <section class="placeholder-sheet">
-      <span class="placeholder-badge">COMING SOON</span>
-      <h2>Interactive module queued after Module 01</h2>
-      <p>Module 01 (Assembly – 1) is being converted topic by topic from <em>Fitter - 2nd Year - TT (2022) (1).pdf</em> starting with Topic 01 (Screws and fasteners). Use the history icon in the top bar anytime to open the legacy Module ${mod.number} page.</p>
+      <h2>Interactive lessons coming soon</h2>
+      <p>Open the original Module ${mod.number} lesson with the history icon in the top bar.</p>
       <div class="placeholder-actions">
         <a class="action-btn" href="#/01-assembly/01-screws-and-fasteners">Start Module 01 (Topic 01)</a>
         <a class="action-btn is-secondary" href="#/">← Back to all modules</a>
       </div>
     </section>
   `;
+  if (lastModuleTrigger) backBtn.focus({ preventScroll: true });
 }
 
 backBtn.addEventListener('click', () => {

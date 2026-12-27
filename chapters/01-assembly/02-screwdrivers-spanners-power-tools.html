@@ -13,45 +13,10 @@
       document.documentElement.classList.add('is-embedded');
     }
   </script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23151c24'/%3E%3Cpath d='M6 24h20L26 10z' fill='none' stroke='%23f0a52b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='7.5' cy='24' r='2.5' fill='%23c4ceda'/%3E%3Ccircle cx='24.5' cy='10' r='2.5' fill='%23c4ceda'/%3E%3C/svg%3E">
+  <link rel="icon" href="../../assets/workshop-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../css/tokens.css">
   <link rel="stylesheet" href="../../css/layout.css">
   <style>
-    .viewer-3d-wrap {
-      position: relative;
-      width: 100%;
-      height: 330px;
-      border-bottom: 1px solid var(--border-subtle);
-      overflow: hidden;
-    }
-    @media (max-width: 639px) {
-      .viewer-3d-wrap { height: 270px; }
-    }
-    .viewer-3d-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-    .viewer-hint {
-      position: absolute;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 0.66rem;
-      color: var(--text-secondary);
-      background: rgba(14, 19, 24, 0.72);
-      border: 1px solid var(--border-subtle);
-      pointer-events: none;
-      white-space: nowrap;
-    }
-    :root[data-theme="light"] .viewer-hint {
-      background: rgba(255, 255, 255, 0.85);
-    }
     .obj-list { margin: 8px 0 0; padding-left: 18px; font-size: 0.85rem; color: var(--text-secondary); }
     .obj-list li + li { margin-top: 3px; }
     .spanner-set-grid {
@@ -161,7 +126,7 @@
       <header class="topic-header">
         <div class="topic-meta-row">
           <span class="lesson-chip">Lessons 2.1.116–118</span>
-          <span class="topic-meta-text">Module 01 · Topic 02 of 18 · Complete NIMI 2022 PDF Transfer (p. 5–12)</span>
+          <span class="topic-meta-text">Module 01 · Topic 02 of 18 · NIMI p. 5–12</span>
         </div>
         <h1 class="topic-title">Screwdrivers, Spanners &amp; Power Tools</h1>
         <p class="topic-lead">Inspect every screwdriver, spanner, and power tool rotating on its own fixed 3D axis, compare standard metric sets, test preload and torque leverage (<code>T = F × L</code>), and review verified maximum tightening torque and maintenance standards.</p>
@@ -177,15 +142,15 @@
         <div class="sheet-card-head">
           <div class="sheet-card-title">Interactive 3D Tool Bench · Rotates on Fixed Axis</div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="seg-btn" id="spin-toggle" aria-pressed="true">Auto spin</button>
-            <button type="button" class="seg-btn" id="view-reset">Reset axis</button>
+            <button type="button" class="seg-btn" id="spin-toggle" aria-pressed="false">Auto-rotate</button>
+            <button type="button" class="seg-btn" id="view-reset">Reset view</button>
           </div>
         </div>
-        <div class="viewer-3d-wrap">
-          <canvas id="tool-3d-canvas" class="viewer-3d-canvas" role="img" aria-label="Interactive 3D mechanical tool rotating around its fixed axis. Drag horizontally to spin around the axis or vertically to tilt."></canvas>
-          <div class="viewer-hint">Drag ↔ to rotate on fixed axis · Drag ↕ to tilt</div>
+        <div class="studio-stage">
+          <canvas id="tool-3d-canvas" class="studio-canvas" role="img" aria-label="Interactive 3D mechanical tool rotating around its fixed axis. Drag horizontally to spin around the axis or vertically to tilt."></canvas>
+          <div class="viewer-hint">Drag or use arrow keys</div>
         </div>
-        <div class="preset-row" style="padding:12px 14px 8px;">
+        <div class="model-picker">
           <div class="seg-group" id="tool-3d-tabs" role="group" aria-label="Select 3D tool"></div>
         </div>
         <div class="render-caption-bar" id="tool-3d-info" aria-live="polite" style="padding:12px 14px; border-top:1px solid var(--border-subtle); font-size:0.88rem; color:var(--text-secondary);"></div>
@@ -412,6 +377,7 @@
       makeBeveledExtrude,
       roundedRectShape,
       makeMachinedHexNut,
+      makeThreadedRod,
     } from '../../js/studio3d.js';
 
     const THEME_KEY = 'fitter-theme-v1';
@@ -437,10 +403,10 @@
     if (typeof motionQuery.addEventListener === 'function') motionQuery.addEventListener('change', (e) => { reducedMotion = e.matches; });
 
     window.addEventListener('message', (e) => {
-      if (e.origin !== window.location.origin || !e.data) return;
+      if (e.source !== window.parent || e.origin !== window.location.origin || !e.data) return;
       if (e.data.type === 'fitter:theme') setTheme(e.data.theme);
       if (e.data.type === 'fitter:reduced-motion') reducedMotion = Boolean(e.data.value);
-      if (e.data.type === 'fitter:visibility' && viewer) viewer.setVisible(Boolean(e.data.visible));
+      if (e.data.type === 'fitter:visibility') document.documentElement.dataset.lessonVisible = String(Boolean(e.data.visible));
     });
 
     // Auto-collapse parent dialer on main screen interaction
@@ -809,13 +775,62 @@
       return g;
     }
 
+    function buildDriverEngagement() {
+      const driver = buildStdScrewdriver();
+      const scene = new THREE.Group();
+      const screw = new THREE.Group();
+      const head = new THREE.Shape();
+      head.absarc(0, 0, 0.23, 0, Math.PI * 2, false);
+      head.holes.push(roundedRectShape(0.20, 0.085, 0.006));
+      const crown = makeBeveledExtrude(head, 0.08, 0.008, M.chrome, 3, 32);
+      crown.rotation.x = -Math.PI / 2;
+      screw.add(crown);
+      const shank = makeThreadedRod({ radius: 0.12, pitch: 0.065, turns: 8, mat: M.brushedSteel });
+      shank.position.y = -0.28;
+      screw.add(shank);
+      scene.add(driver, screw);
+      scene.userData.demoLabel = 'Engage screw';
+      scene.userData.demonstrate = (progress) => {
+        const approach = Math.min(1, progress / 0.45);
+        const turn = Math.max(0, (progress - 0.45) / 0.55);
+        screw.position.y = -1.61 - 0.065 * turn;
+        driver.position.y = screw.position.y + 1.72 + (1 - approach) * 0.51;
+        driver.rotation.y = screw.rotation.y = turn * Math.PI * 2;
+      };
+      return scene;
+    }
+
+    function buildRingEngagement() {
+      const ring = buildRingSpanner();
+      const scene = new THREE.Group();
+      const pivot = new THREE.Group();
+      const nut = makeMachinedHexNut({ af: 0.44, height: 0.20, boreR: 0.092, mat: M.machinedAlloy, boreMat: M.darkSteel });
+      nut.rotation.x = Math.PI / 2;
+      ring.position.x = -1.62;
+      pivot.position.x = 1.62;
+      pivot.add(ring, nut);
+      const stud = makeThreadedRod({ radius: 0.086, turns: 8, pitch: 0.07, mat: M.brushedSteel });
+      stud.rotation.x = Math.PI / 2;
+      stud.position.set(1.62, 0, -0.05);
+      scene.add(pivot, stud);
+      scene.userData.demoLabel = 'Seat and turn';
+      scene.userData.demonstrate = (progress) => {
+        const seat = Math.min(1, progress / 0.44);
+        const turn = Math.max(0, (progress - 0.44) / 0.56);
+        ring.position.z = (1 - seat) * 0.31 - 0.16;
+        pivot.rotation.z = -turn * Math.PI / 5;
+        nut.position.z = turn * 0.025;
+      };
+      return scene;
+    }
+
     const TOOLS_3D = [
-      { id: 'std', label: 'Std driver', axis: 'y', pitch: 0.26, dist: 6.6, build: buildStdScrewdriver, desc: 'Standard (light duty) — round chrome shank with smooth fluted amber handle and tapered flat tip. Spins stably around its longitudinal Y-axis.' },
+      { id: 'std', label: 'Std driver', axis: 'y', pitch: 0.26, dist: 7.2, build: buildDriverEngagement, desc: 'Standard (light duty) — round chrome shank with smooth fluted amber handle and tapered flat tip. Spins stably around its longitudinal Y-axis.' },
       { id: 'heavy', label: 'Heavy sq.', axis: 'y', pitch: 0.26, dist: 6.7, build: buildHeavySquareScrewdriver, desc: 'Heavy duty (PDF Fig 2–3) — square-section chamfered blade & machined hex bolster accept a spanner for extra turning torque.' },
       { id: 'phillips', label: 'Phillips', axis: 'y', pitch: 0.34, dist: 6.6, build: buildPhillipsScrewdriver, desc: 'Phillips driver (PDF Fig 5–8) — cruciform 4-flute tip resists slipping/cam-out. Sizes: point 1, 2, 3, and 4.' },
       { id: 'offset', label: 'Offset', axis: 'y', pitch: 0.22, dist: 5.5, build: buildOffsetScrewdriver, desc: 'Offset screwdriver (PDF Fig 9–11) — smooth 90° bent ends reach tight spaces where straight handles cannot fit and apply higher torque.' },
       { id: 'open', label: 'Open-end', axis: 'z', pitch: 0.24, dist: 6.2, build: buildOpenEndSpanner, desc: 'Double-ended open-end spanner (PDF Fig 3) — drop-forged chrome-vanadium 15° angled jaws; set of 8 covers 8×10 to 24×27 mm.' },
-      { id: 'ring', label: 'Ring 15°', axis: 'z', pitch: 0.38, dist: 6.5, build: buildRingSpanner, desc: 'Ring spanner (PDF Fig 4–6) — 15° cranked-offset closed 12-point bi-hex rings clear side obstructions; set of 8 covers 8×9 to 24×27 mm.' },
+      { id: 'ring', label: 'Ring 15°', axis: 'z', pitch: 0.38, dist: 7, build: buildRingEngagement, desc: 'Ring spanner (PDF Fig 4–6) — 15° cranked-offset closed 12-point bi-hex rings clear side obstructions; set of 8 covers 8×9 to 24×27 mm.' },
       { id: 'socket', label: 'Socket', axis: 'y', pitch: 0.32, dist: 6.3, build: buildSocketSpanner, desc: 'Socket spanner (PDF Fig 9) — knurled 12-point chrome socket + extension drive + sliding amber T-handle spins cleanly on the bolt axis.' },
       { id: 'adj', label: 'Adjustable', axis: 'z', pitch: 0.22, dist: 6.0, build: buildAdjustableSpanner, desc: 'Adjustable spanner (PDF Fig 10–11) — fixed jaw (chrome) vs movable jaw (anodized amber) driven by diamond-knurled worm. Always pull on stationary side.' },
       { id: 'power', label: 'Air wrench', axis: 'y', pitch: 0.20, dist: 6.4, build: buildPowerWrench, desc: 'Pneumatic torque/power wrench (PDF Fig 1–2) — cast air motor + planetary gearbox (up to 125:1, 118–47,600 Nm, 20–25 CFM) + reaction arm.' },
@@ -831,7 +846,7 @@
       axis: currentTool.axis,
       camDist: currentTool.dist,
       initialPitch: currentTool.pitch,
-      autoSpin: true,
+      autoSpin: false,
       getReducedMotion,
       getTheme,
       buildModel: currentTool.build,
@@ -840,7 +855,7 @@
     function selectTool3D(t) {
       currentTool = t;
       Array.from(tabsWrap.children).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tid === t.id)));
-      viewer.setModel(t.build, t.axis, t.pitch, t.dist);
+      viewer.setModel(t.build, t.axis, t.pitch, t.dist, t.label);
       info3d.innerHTML = `<strong style="color:var(--accent); font-family:var(--font-mono);">${t.label.toUpperCase()}:</strong> ${t.desc}`;
     }
 

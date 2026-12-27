@@ -13,45 +13,10 @@
       document.documentElement.classList.add('is-embedded');
     }
   </script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23151c24'/%3E%3Cpath d='M6 24h20L26 10z' fill='none' stroke='%23f0a52b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='7.5' cy='24' r='2.5' fill='%23c4ceda'/%3E%3Ccircle cx='24.5' cy='10' r='2.5' fill='%23c4ceda'/%3E%3C/svg%3E">
+  <link rel="icon" href="../../assets/workshop-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../css/tokens.css">
   <link rel="stylesheet" href="../../css/layout.css">
   <style>
-    .viewer-3d-wrap {
-      position: relative;
-      width: 100%;
-      height: 340px;
-      border-bottom: 1px solid var(--border-subtle);
-      overflow: hidden;
-    }
-    @media (max-width: 639px) {
-      .viewer-3d-wrap { height: 278px; }
-    }
-    .viewer-3d-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-    .viewer-hint {
-      position: absolute;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 0.66rem;
-      color: var(--text-secondary);
-      background: rgba(14, 19, 24, 0.72);
-      border: 1px solid var(--border-subtle);
-      pointer-events: none;
-      white-space: nowrap;
-    }
-    :root[data-theme="light"] .viewer-hint {
-      background: rgba(255, 255, 255, 0.86);
-    }
     .obj-list { margin: 8px 0 0; padding-left: 18px; font-size: 0.85rem; color: var(--text-secondary); }
     .obj-list li + li { margin-top: 3px; }
     .two-col-svg {
@@ -156,7 +121,7 @@
       <header class="topic-header">
         <div class="topic-meta-row">
           <span class="lesson-chip">Lesson 2.1.119</span>
-          <span class="topic-meta-text">Module 01 · Topic 03 of 18 · Complete NIMI 2022 PDF Transfer (p. 13–14)</span>
+          <span class="topic-meta-text">Module 01 · Topic 03 of 18 · NIMI p. 13–14</span>
         </div>
         <h1 class="topic-title">Locking Devices — Nuts &amp; Types</h1>
         <p class="topic-lead">Nuts used along with bolts in assemblies may loosen under vibration. Inspect all 11 locking devices rotating smoothly in studio 3D, run a live vibration loosening test, decode split-pin designations (<code>Fig 5–6</code>), and compare every friction and positive-locking arrangement from PDF p. 13–14.</p>
@@ -169,17 +134,17 @@
       <!-- ================= INTERACTIVE PHOTOREALISTIC 3D LOCKING DEVICES BENCH ================= -->
       <section class="sheet-card" aria-label="Interactive 3D locking devices bench">
         <div class="sheet-card-head">
-          <div class="sheet-card-title">Interactive 3D Locking Bench · Rotates on Fixed Axis</div>
+          <div class="sheet-card-title">Inspect the locking devices</div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="seg-btn" id="spin-toggle" aria-pressed="true">Auto spin</button>
-            <button type="button" class="seg-btn" id="view-reset">Reset axis</button>
+            <button type="button" class="seg-btn" id="spin-toggle" aria-pressed="false">Auto-rotate</button>
+            <button type="button" class="seg-btn" id="view-reset">Reset view</button>
           </div>
         </div>
-        <div class="viewer-3d-wrap">
-          <canvas id="lock-3d-canvas" class="viewer-3d-canvas" role="img" aria-label="Interactive photorealistic 3D nut-locking device rotating around its fixed vertical axis. Drag horizontally to spin or vertically to tilt."></canvas>
-          <div class="viewer-hint">Drag ↔ to rotate on fixed axis · Drag ↕ to tilt</div>
+        <div class="studio-stage">
+          <canvas id="lock-3d-canvas" class="studio-canvas" role="img" aria-label="Interactive photorealistic 3D nut-locking device rotating around its fixed vertical axis. Drag horizontally to spin or vertically to tilt."></canvas>
+          <div class="viewer-hint">Drag or use arrow keys</div>
         </div>
-        <div class="preset-row" style="padding:12px 14px 8px;">
+        <div class="model-picker">
           <div class="seg-group" id="lock-3d-tabs" role="group" aria-label="Select 3D locking device"></div>
         </div>
         <div class="render-caption-bar" id="lock-3d-info" aria-live="polite" style="padding:12px 14px; border-top:1px solid var(--border-subtle); font-size:0.88rem; color:var(--text-secondary);"></div>
@@ -417,10 +382,10 @@
     if (typeof motionQuery.addEventListener === 'function') motionQuery.addEventListener('change', (e) => { reducedMotion = e.matches; });
 
     window.addEventListener('message', (e) => {
-      if (e.origin !== window.location.origin || !e.data) return;
+      if (e.source !== window.parent || e.origin !== window.location.origin || !e.data) return;
       if (e.data.type === 'fitter:theme') setTheme(e.data.theme);
       if (e.data.type === 'fitter:reduced-motion') reducedMotion = Boolean(e.data.value);
-      if (e.data.type === 'fitter:visibility' && viewer) viewer.setVisible(Boolean(e.data.visible));
+      if (e.data.type === 'fitter:visibility') document.documentElement.dataset.lessonVisible = String(Boolean(e.data.visible));
     });
 
     // Auto-collapse parent dialer on main screen interaction
@@ -486,8 +451,12 @@
       g.add(thinNut);
       const fullNut = makeMachinedHexNut({ af: 0.96, height: 0.56, boreR: 0.26, mat: M.chrome, boreMat: M.darkSteel });
       fullNut.position.y = 0.13;
-      fullNut.rotation.y = 0.24; // slight counter-turn angle
       g.add(fullNut);
+      g.userData.demoLabel = 'Jam the nuts';
+      g.userData.demonstrate = (progress) => {
+        fullNut.position.y = 0.11 + (1 - progress) * 0.57;
+        fullNut.rotation.y = -progress * Math.PI * 2 * 5;
+      };
       g.position.y = 0.06;
       return g;
     }
@@ -768,7 +737,7 @@
       axis: 'y',
       camDist: currentLock.dist,
       initialPitch: currentLock.pitch,
-      autoSpin: true,
+      autoSpin: false,
       getReducedMotion,
       getTheme,
       buildModel: currentLock.build,
@@ -777,7 +746,7 @@
     function selectLock3D(item) {
       currentLock = item;
       Array.from(tabsWrap.children).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lid === item.id)));
-      viewer.setModel(item.build, 'y', item.pitch, item.dist);
+      viewer.setModel(item.build, 'y', item.pitch, item.dist, item.label);
       info3d.innerHTML = `<strong style="color:var(--accent); font-family:var(--font-mono);">${item.label.toUpperCase()}:</strong> ${item.desc}`;
     }
 

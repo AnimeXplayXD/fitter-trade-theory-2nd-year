@@ -13,54 +13,10 @@
       document.documentElement.classList.add('is-embedded');
     }
   </script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23151c24'/%3E%3Cpath d='M6 24h20L26 10z' fill='none' stroke='%23f0a52b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='7.5' cy='24' r='2.5' fill='%23c4ceda'/%3E%3Ccircle cx='24.5' cy='10' r='2.5' fill='%23c4ceda'/%3E%3C/svg%3E">
+  <link rel="icon" href="../../assets/workshop-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../css/tokens.css">
   <link rel="stylesheet" href="../../css/layout.css">
   <style>
-    .render-frame {
-      position: relative;
-      background: #151c24;
-      border-bottom: 1px solid var(--border-subtle);
-      overflow: hidden;
-    }
-    .render-frame img {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-    }
-    .render-pins {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-    .render-pin {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: 1.5px solid #f0a52b;
-      background: rgba(14, 19, 24, 0.82);
-      color: #f8be56;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 800;
-      cursor: pointer;
-      pointer-events: auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      transition: transform 160ms var(--ease-out), background 160ms ease, color 160ms ease;
-    }
-    .render-pin:hover,
-    .render-pin[aria-pressed="true"] {
-      background: #f0a52b;
-      color: #0e1318;
-      transform: translate(-50%, -50%) scale(1.16);
-    }
     .render-caption-bar {
       padding: 12px 14px;
       background: var(--bg-panel);
@@ -248,7 +204,7 @@
       <header class="topic-header">
         <div class="topic-meta-row">
           <span class="lesson-chip">Lesson 2.1.115</span>
-          <span class="topic-meta-text">Module 01 · Topic 01 of 18 · Complete NIMI 2022 PDF Transfer</span>
+          <span class="topic-meta-text">Module 01 · Topic 01 of 18</span>
         </div>
         <h1 class="topic-title">Screws &amp; Threaded Fasteners</h1>
         <p class="topic-lead">How industrial fasteners hold assemblies safely using thread wedging action, minimum 1.5×D engagement, head/point geometry, self-tapping and drive screws, stud bolts, dowel pins, and IS:1367 property classes.</p>
@@ -279,21 +235,23 @@
         <div class="cat-pill-card"><h4>7. Adhesives</h4><p>Chemical bonding for sealing or joint strength.</p></div>
       </div>
 
-      <!-- 3D CAD Studio Lineup of the 6 Core Fasteners (PDF p. 1-3) -->
-      <section class="sheet-card" aria-label="3D fastener lineup">
+      <section class="sheet-card" aria-label="3D fastener models">
         <div class="sheet-card-head">
-          <div class="sheet-card-title">3D Fastener Overview · Tap pins 1–6</div>
-          <span class="topic-meta-text">Studio 3D render · Machined steel</span>
+          <h2 class="sheet-card-title">Inspect the fasteners</h2>
+          <button type="button" class="seg-btn" id="fastener-reset">Reset view</button>
         </div>
-        <div class="render-frame">
-          <img src="assets/fasteners-3d.jpg" alt="Studio 3D render of 6 precision steel fasteners from left to right: hex machine bolt with nut, knurled socket cap screw, slotted countersunk machine screw, cone-point socket set screw, double-ended stud bolt, and cylindrical dowel pin.">
-          <div class="render-pins" id="lineup-pins">
-            <button type="button" class="render-pin" data-idx="0" aria-pressed="true" style="left:12.5%; top:24%;" aria-label="1. Machine bolt and nut">1</button>
-            <button type="button" class="render-pin" data-idx="1" aria-pressed="false" style="left:28%; top:24%;" aria-label="2. Cap screw">2</button>
-            <button type="button" class="render-pin" data-idx="2" aria-pressed="false" style="left:43%; top:24%;" aria-label="3. Machine screw">3</button>
-            <button type="button" class="render-pin" data-idx="3" aria-pressed="false" style="left:58%; top:24%;" aria-label="4. Set screw">4</button>
-            <button type="button" class="render-pin" data-idx="4" aria-pressed="false" style="left:73%; top:24%;" aria-label="5. Stud bolt">5</button>
-            <button type="button" class="render-pin" data-idx="5" aria-pressed="false" style="left:87%; top:24%;" aria-label="6. Dowel pin">6</button>
+        <div class="studio-stage">
+          <canvas id="fastener-canvas" role="img" aria-label="Fastener models"></canvas>
+          <span class="viewer-hint">Drag or use arrow keys</span>
+        </div>
+        <div class="model-picker">
+          <div class="seg-group" id="lineup-pins" role="group" aria-label="Select a fastener">
+            <button type="button" class="seg-btn" data-idx="0" aria-pressed="true">Bolt and nut</button>
+            <button type="button" class="seg-btn" data-idx="1" aria-pressed="false">Cap screw</button>
+            <button type="button" class="seg-btn" data-idx="2" aria-pressed="false">Machine screw</button>
+            <button type="button" class="seg-btn" data-idx="3" aria-pressed="false">Set screw</button>
+            <button type="button" class="seg-btn" data-idx="4" aria-pressed="false">Stud bolt</button>
+            <button type="button" class="seg-btn" data-idx="5" aria-pressed="false">Dowel pin</button>
           </div>
         </div>
         <div class="render-caption-bar" id="lineup-caption" aria-live="polite"></div>
@@ -383,15 +341,9 @@
             <button type="button" class="seg-btn" data-pt="E" aria-pressed="false">E · Full-dog</button>
           </div>
         </div>
-        <div class="render-frame">
-          <img src="assets/set-screw-points-3d.jpg" alt="Studio 3D render of five headless set screws side by side showing point profiles left to right: Flat, Oval, Cone, Half-dog, and Full-dog.">
-          <div class="render-pins" id="point-pins">
-            <button type="button" class="render-pin" data-pt="A" aria-pressed="true" style="left:16%; top:76%;" aria-label="Point A Flat">A</button>
-            <button type="button" class="render-pin" data-pt="B" aria-pressed="false" style="left:33%; top:76%;" aria-label="Point B Oval">B</button>
-            <button type="button" class="render-pin" data-pt="C" aria-pressed="false" style="left:50%; top:79%;" aria-label="Point C Cone">C</button>
-            <button type="button" class="render-pin" data-pt="D" aria-pressed="false" style="left:67%; top:77%;" aria-label="Point D Half-dog">D</button>
-            <button type="button" class="render-pin" data-pt="E" aria-pressed="false" style="left:84%; top:80%;" aria-label="Point E Full-dog">E</button>
-          </div>
+        <div class="studio-stage">
+          <canvas id="point-canvas" role="img" aria-label="Set screw point models"></canvas>
+          <span class="viewer-hint">Drag or use arrow keys</span>
         </div>
         <div class="spec-grid-two">
           <div>
@@ -590,6 +542,12 @@
 
   <script type="module">
     import { createHandwriter } from '../../js/handwriter.js';
+    import { createStudio3DViewer } from '../../js/studio3d.js';
+    import { FASTENER_MODELS, buildSetScrew } from '../../js/fastener-models.js';
+
+    let fastenerViewer;
+    let pointViewer;
+    const getTheme = () => document.documentElement.dataset.theme || 'dark';
 
     const THEME_KEY = 'fitter-theme-v1';
     const localThemeBtn = document.getElementById('local-theme-toggle');
@@ -601,6 +559,8 @@
         localThemeBtn.setAttribute('aria-pressed', String(isLight));
       }
       try { localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark'); } catch {}
+      fastenerViewer?.refreshTheme();
+      pointViewer?.refreshTheme();
     }
     setTheme(document.documentElement.getAttribute('data-theme') || 'dark');
     if (localThemeBtn) {
@@ -654,13 +614,21 @@
       { tag: '6 · DOWEL PIN', text: 'Non-threaded heat-treated alloy steel locating pin. Guarantees exact alignment between mating parts and allows quick, repeatable reassembly.' },
     ];
     const lineupCaption = document.getElementById('lineup-caption');
-    const lineupPins = Array.from(document.querySelectorAll('#lineup-pins .render-pin'));
+    const lineupPins = Array.from(document.querySelectorAll('#lineup-pins button'));
     function selectLineup(idx) {
       lineupPins.forEach((p, i) => p.setAttribute('aria-pressed', String(i === idx)));
-      lineupCaption.innerHTML = `<strong>${LINEUP[idx].tag}:</strong> ${LINEUP[idx].text}`;
+      lineupCaption.innerHTML = `<strong>${lineupPins[idx].textContent}.</strong> ${LINEUP[idx].text}`;
+      fastenerViewer.setModel(FASTENER_MODELS[idx], 'y', 0.29, 6, lineupPins[idx].textContent);
+      const joint = ['bolt', 'cap', null, null, 'stud'][idx];
+      if (joint) document.querySelector(`[data-joint="${joint}"]`)?.click();
+      if (idx === 3) selectPoint('C');
+
     }
     lineupPins.forEach((p) => p.addEventListener('click', () => selectLineup(Number(p.dataset.idx))));
-    selectLineup(0);
+    fastenerViewer = createStudio3DViewer(document.getElementById('fastener-canvas'), {
+      getReducedMotion, getTheme, buildModel: FASTENER_MODELS[0],
+    });
+    document.getElementById('fastener-reset').addEventListener('click', () => fastenerViewer.setView(0.52, 0.29));
 
     // ---- 2. Interactive Clamping & 1.5 x D Engagement Simulator ----
     const clampState = { joint: 'bolt', D: 12, engRatio: 1.5, tighten: 100 };
@@ -887,7 +855,12 @@
     const setSvg = document.getElementById('set-screw-svg');
     const ptInfo = document.getElementById('point-info');
     const ptBtns = Array.from(document.querySelectorAll('[data-pt]'));
+    pointViewer = createStudio3DViewer(document.getElementById('point-canvas'), {
+      getReducedMotion, getTheme, initialPitch: 0.35, camDist: 4.6, buildModel: () => buildSetScrew('A'),
+    });
     function selectPoint(code) {
+      const label = ptBtns.find((button) => button.dataset.pt === code).textContent;
+      pointViewer.setModel(() => buildSetScrew(code), 'y', 0.35, 4.6, label);
       ptBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pt === code)));
       const p = POINTS[code];
       ptInfo.innerHTML = `
@@ -912,6 +885,7 @@
     }
     ptBtns.forEach((b) => b.addEventListener('click', () => selectPoint(b.dataset.pt)));
     selectPoint('A');
+    selectLineup(0);
 
     // ---- 5. Special Fastening Screws Simulator (PDF p. 2-3 Fig 1–5) ----
     const SPECIALS = {

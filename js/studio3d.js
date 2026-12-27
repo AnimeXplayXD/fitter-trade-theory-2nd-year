@@ -11,12 +11,14 @@
  */
 
 import * as THREE from './vendor/three.module.min.js';
-import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+import { drawModelIllustration } from './studio-illustration.js';
 
 export { THREE };
 
 // ---------------- Procedural PBR Surface Textures (cached once) ----------------
 let cachedTextures = null;
+let sharedMaterials;
+const retainedMaterials = new WeakSet();
 
 function makeCanvas(size = 512) {
   const c = document.createElement('canvas');
@@ -105,8 +107,9 @@ function getTextures() {
 
 // ---------------- Shared Studio PBR Material Library ----------------
 export function createMaterialLibrary() {
+  if (sharedMaterials) return sharedMaterials;
   const { brushedTex, turnedTex, knurlTex, stippleTex } = getTextures();
-  return {
+  sharedMaterials = {
     chrome: new THREE.MeshPhysicalMaterial({
       color: 0xc2cbd4,
       metalness: 0.96,
@@ -167,7 +170,7 @@ export function createMaterialLibrary() {
       envMapIntensity: 1.2,
     }),
     brass: new THREE.MeshPhysicalMaterial({
-      color: 0xcfa04c,
+      color: 0xba976b,
       metalness: 0.95,
       roughness: 0.22,
       bumpMap: brushedTex,
@@ -183,7 +186,7 @@ export function createMaterialLibrary() {
       envMapIntensity: 1.25,
     }),
     handleAmber: new THREE.MeshPhysicalMaterial({
-      color: 0xe38f1c,
+      color: 0x99613a,
       metalness: 0.02,
       roughness: 0.16,
       clearcoat: 0.92,
@@ -191,7 +194,7 @@ export function createMaterialLibrary() {
       envMapIntensity: 1.15,
     }),
     handleRed: new THREE.MeshPhysicalMaterial({
-      color: 0xb9382f,
+      color: 0x853b32,
       metalness: 0.02,
       roughness: 0.38,
       clearcoat: 0.32,
@@ -201,7 +204,7 @@ export function createMaterialLibrary() {
       envMapIntensity: 0.95,
     }),
     handleSlate: new THREE.MeshPhysicalMaterial({
-      color: 0x2c3643,
+      color: 0x373635,
       metalness: 0.08,
       roughness: 0.52,
       bumpMap: stippleTex,
@@ -209,7 +212,7 @@ export function createMaterialLibrary() {
       envMapIntensity: 0.85,
     }),
     castBody: new THREE.MeshPhysicalMaterial({
-      color: 0x3b4757,
+      color: 0x484743,
       metalness: 0.62,
       roughness: 0.44,
       bumpMap: stippleTex,
@@ -217,7 +220,7 @@ export function createMaterialLibrary() {
       envMapIntensity: 1.0,
     }),
     nylonBlue: new THREE.MeshPhysicalMaterial({
-      color: 0x3c79c7,
+      color: 0x526b80,
       metalness: 0.0,
       roughness: 0.30,
       clearcoat: 0.35,
@@ -225,7 +228,7 @@ export function createMaterialLibrary() {
       envMapIntensity: 0.95,
     }),
     zincAccent: new THREE.MeshPhysicalMaterial({
-      color: 0xe09c2c,
+      color: 0xad8258,
       metalness: 0.82,
       roughness: 0.26,
       bumpMap: brushedTex,
@@ -233,6 +236,8 @@ export function createMaterialLibrary() {
       envMapIntensity: 1.2,
     }),
   };
+  Object.values(sharedMaterials).forEach((material) => retainedMaterials.add(material));
+  return sharedMaterials;
 }
 
 // ---------------- Smooth, Edge-Free CAD Geometry Builders ----------------
@@ -596,302 +601,377 @@ export function makeSplitPin({ eyeR = 0.09, wireR = 0.042, length = 0.92, spread
   return mesh;
 }
 
-// ---------------- Fixed Axis Studio Viewer ----------------
-function makeStudioEnvironment(renderer, isLight) {
+// Softbox reflections shared by the materials in this stage.
+function makeStudioEnvironment(renderer) {
+  const width = 256;
+  const height = width / 2;
+  const pixels = new Float32Array(width * height * 4);
+  const panels = [
+    { u: 0.24, v: 0.72, width: 0.13, height: 0.082, rgb: [3.2, 2.95, 2.65] },
+    { u: 0.69, v: 0.56, width: 0.045, height: 0.24, rgb: [1.75, 1.95, 2.1] },
+    { u: 0.94, v: 0.62, width: 0.055, height: 0.18, rgb: [2.1, 1.72, 1.34] },
+  ];
+  for (let y = 0; y < height; y += 1) {
+    const v = y / height;
+    for (let x = 0; x < width; x += 1) {
+      const u = x / width;
+      const i = 4 * (y * width + x);
+      const ambient = 0.065 + v * 0.11;
+      pixels[i] = ambient;
+      pixels[i + 1] = ambient * 0.95;
+      pixels[i + 2] = ambient * 0.89;
+      pixels[i + 3] = 1;
+      for (const panel of panels) {
+        const du = Math.min(Math.abs(u - panel.u), 1 - Math.abs(u - panel.u));
+        const edge = Math.max(du / panel.width, Math.abs(v - panel.v) / panel.height);
+        const intensity = 1 - THREE.MathUtils.smoothstep(edge, 0.79, 1);
+        for (let channel = 0; channel < 3; channel += 1) {
+          pixels[i + channel] += intensity * panel.rgb[channel];
+        }
+      }
+    }
+  }
+
+  const texture = new THREE.DataTexture(pixels, width, height, THREE.RGBAFormat, THREE.FloatType);
+  texture.mapping = THREE.EquirectangularReflectionMapping;
+  texture.needsUpdate = true;
   const pmrem = new THREE.PMREMGenerator(renderer);
-  pmrem.compileEquirectangularShader();
-  const room = new RoomEnvironment();
-  // Add bright overhead softbox strip & warm subtle rim panel for lifelike steel highlights
-  const stripMat = new THREE.MeshBasicMaterial({ color: isLight ? 0xffffff : 0xf4f7fb });
-  const overhead = new THREE.Mesh(new THREE.PlaneGeometry(14, 5), stripMat);
-  overhead.position.set(0, 7.5, 2.5);
-  overhead.rotation.x = Math.PI / 2;
-  room.add(overhead);
-
-  const rimMat = new THREE.MeshBasicMaterial({ color: isLight ? 0xffe4b8 : 0xffc66e });
-  const rimPanel = new THREE.Mesh(new THREE.PlaneGeometry(8, 6), rimMat);
-  rimPanel.position.set(-7, 2.5, -5);
-  rimPanel.lookAt(0, 0, 0);
-  room.add(rimPanel);
-
-  const envRT = pmrem.fromScene(room, 0.035);
+  const environment = pmrem.fromEquirectangular(texture);
+  texture.dispose();
   pmrem.dispose();
-  return envRT.texture;
+  return environment;
 }
 
+function disposeModel(model) {
+  if (!model) return;
+  const geometries = new Set();
+  const materials = new Set();
+  model.traverse((part) => {
+    if (part.geometry) geometries.add(part.geometry);
+    if (part.material) [part.material].flat().forEach((material) => materials.add(material));
+  });
+  geometries.forEach((geometry) => geometry.dispose());
+  materials.forEach((material) => {
+    if (!retainedMaterials.has(material)) material.dispose();
+  });
+}
+
+/** Axis-locked inspection. Warm frames do not acquire a GPU context until revealed. */
 export function createStudio3DViewer(canvas, {
   axis = 'y',
   initialSpin = 0.52,
   initialPitch = 0.28,
   camDist = 5.4,
-  autoSpin = true,
+  autoSpin = false,
   getReducedMotion = () => false,
   getTheme = () => 'dark',
   buildModel,
-  onSpinChange,
 }) {
   const wrap = canvas.parentElement;
-
-  // Lightweight crisp HUD overlay (axis badge + right-aligned degree readout)
-  const hud = document.createElement('div');
-  hud.style.cssText = 'position:absolute;inset:0;pointer-events:none;font:600 11px ui-monospace,SFMono-Regular,Menlo,monospace;';
-  const axisLbl = document.createElement('span');
-  axisLbl.style.cssText = 'position:absolute;left:12px;top:10px;letter-spacing:0.04em;';
-  const degLbl = document.createElement('span');
-  degLbl.style.cssText = 'position:absolute;right:12px;top:10px;font-variant-numeric:tabular-nums;';
-  hud.append(axisLbl, degLbl);
-  if (wrap && getComputedStyle(wrap).position === 'static') wrap.style.position = 'relative';
-  if (wrap) wrap.appendChild(hud);
-
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-  } catch {
-    axisLbl.textContent = 'WebGL unavailable on this device';
-    axisLbl.style.color = '#f0a52b';
-    return { setModel() {}, setSpinning() {}, isSpinning: () => false, setView() {}, setVisible() {}, destroy() { hud.remove(); } };
-  }
-
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.90;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  wrap.classList.add('studio-stage');
+  canvas.classList.add('studio-canvas');
+  canvas.tabIndex = 0;
+  const legend = document.createElement('div');
+  legend.className = 'studio-legend';
+  legend.setAttribute('aria-hidden', 'true');
+  const degrees = document.createElement('span');
+  const mode = document.createElement('span');
+  legend.append(mode, degrees);
+  wrap.append(legend);
+  const fallback = document.createElement('canvas');
+  fallback.className = 'studio-canvas studio-illustration';
+  fallback.setAttribute('role', 'img');
+  fallback.setAttribute('aria-label', canvas.getAttribute('aria-label') || 'Selected part illustration');
+  fallback.hidden = true;
+  wrap.append(fallback);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.1, 100);
-  camera.position.set(0, 0, camDist);
-
-  // Studio 3-point lighting matching Phase 1 hardware photography
-  const hemi = new THREE.HemisphereLight(0xcbd6e4, 0x1c2129, 0.50);
-  scene.add(hemi);
-  const key = new THREE.DirectionalLight(0xffffff, 1.65);
-  key.position.set(4.5, 6.2, 5.5);
-  key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
-  key.shadow.radius = 4;
-  scene.add(key);
-  const fill = new THREE.DirectionalLight(0xaac2df, 0.68);
-  fill.position.set(-5.0, 2.0, 3.5);
-  scene.add(fill);
-  const rim = new THREE.DirectionalLight(0xf5b046, 0.85);
-  rim.position.set(-3.5, 3.5, -5.0);
-  scene.add(rim);
-
-  // Subtle floor contact shadow disc
-  const { shadowTex } = getTextures();
-  const shadowPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(4.8, 4.8),
-    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.55, depthWrite: false })
-  );
-  shadowPlane.rotation.x = -Math.PI / 2;
-  shadowPlane.position.y = -1.65;
-  scene.add(shadowPlane);
-
-  // Camera tilt rig -> fixed axis rod -> rotating model pivot
+  const camera = new THREE.PerspectiveCamera(34, 1.8, 0.1, 100);
   const pitchRig = new THREE.Group();
   const spinPivot = new THREE.Group();
   pitchRig.add(spinPivot);
   scene.add(pitchRig);
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.5, 5.5),
+    new THREE.MeshBasicMaterial({ map: getTextures().shadowTex, transparent: true, opacity: 0.48, depthWrite: false }),
+  );
+  floor.rotation.x = -Math.PI / 2;
+  scene.add(floor);
+  scene.add(new THREE.HemisphereLight(0xfff2e0, 0x46403a, 0.62));
+  const key = new THREE.DirectionalLight(0xfff2de, 2.4);
+  key.position.set(4, 6, 5);
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0xe7edfa, 0.8);
+  fill.position.set(-5, 1, 3);
+  scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xd5b394, 1.65);
+  rim.position.set(-3, 4, -5);
+  scene.add(rim);
 
-  let axisLine = null;
-  function buildAxisLine(ax) {
-    if (axisLine) {
-      pitchRig.remove(axisLine);
-      axisLine.geometry.dispose();
-    }
-    const len = 2.05;
-    const p0 = ax === 'y' ? new THREE.Vector3(0, -len, 0) : (ax === 'x' ? new THREE.Vector3(-len, 0, 0) : new THREE.Vector3(0, 0, -len));
-    const p1 = ax === 'y' ? new THREE.Vector3(0, len, 0) : (ax === 'x' ? new THREE.Vector3(len, 0, 0) : new THREE.Vector3(0, 0, len));
-    const g = new THREE.BufferGeometry().setFromPoints([p0, p1]);
-    const isLight = getTheme() === 'light';
-    const m = new THREE.LineDashedMaterial({
-      color: isLight ? 0xb86e00 : 0xf0a52b,
-      dashSize: 0.14,
-      gapSize: 0.11,
-      transparent: true,
-      opacity: 0.58,
-    });
-    axisLine = new THREE.Line(g, m);
-    axisLine.computeLineDistances();
-    pitchRig.add(axisLine);
-  }
-
-  let currentEnv = null;
-  let lastTheme = '';
-  function syncTheme() {
-    const t = getTheme();
-    if (t === lastTheme) return;
-    lastTheme = t;
-    const isLight = t === 'light';
-    scene.background = new THREE.Color(isLight ? 0xe7e2d7 : 0x15191f);
-    shadowPlane.material.opacity = isLight ? 0.34 : 0.62;
-    axisLbl.style.color = isLight ? '#985a00' : '#f0a52b';
-    degLbl.style.color = isLight ? '#475569' : '#94a3b8';
-    if (currentEnv) currentEnv.dispose();
-    currentEnv = makeStudioEnvironment(renderer, isLight);
-    scene.environment = currentEnv;
-    buildAxisLine(axis);
-  }
-
-  let spinRad = initialSpin;
-  let pitchRad = initialPitch;
-  let curCamDist = camDist;
+  let renderer;
+  let environment;
+  let model;
+  let active = window.self === window.top;
+  let onScreen = false;
+  let disposed = false;
+  let illustration = false;
+  let spin = initialSpin;
+  let pitch = initialPitch;
+  let resetPitch = initialPitch;
   let spinning = autoSpin && !getReducedMotion();
-  let visible = true;
-  let dragging = false;
-  let lastX = 0;
-  let lastY = 0;
-  let velSpin = 0;
-  let rafId = 0;
-  let lastTs = performance.now();
-  let destroyed = false;
+  let viewDirty = true;
+  let modelDirty = true;
+  let animationFrame = 0;
+  let previousTime = 0;
+  let drag = null;
+  let progress = 0;
+  let demonstrationStart = null;
+  let lastSize = '';
 
-  function loadModel(builder, nextAxis = axis, nextPitch = initialPitch, nextDist = camDist) {
-    axis = nextAxis;
-    pitchRad = nextPitch;
-    curCamDist = nextDist;
-    camera.position.z = curCamDist;
-    while (spinPivot.children.length) spinPivot.remove(spinPivot.children[0]);
-    const obj = builder();
-    spinPivot.add(obj);
-    spinPivot.rotation.set(0, 0, 0);
-    buildAxisLine(axis);
-    axisLbl.textContent = `FIXED ${axis.toUpperCase()}-AXIS`;
-    // Position shadow disc cleanly below lowest point
-    shadowPlane.visible = axis === 'y';
-    drawOnce();
+  function activateFallback() {
+    renderer?.dispose();
+    environment?.dispose();
+    renderer = null;
+    environment = null;
+    illustration = true;
+    demoButton.disabled = true;
+    canvas.hidden = true;
+    fallback.hidden = false;
+    wrap.dataset.renderMode = 'illustration';
+    wrap.querySelector('.viewer-hint')?.setAttribute('hidden', '');
   }
 
-  function resizeIfNeeded() {
-    const rect = canvas.getBoundingClientRect();
-    const w = Math.max(240, Math.round(rect.width));
-    const h = Math.max(200, Math.round(rect.height));
-    const pr = Math.min(2, window.devicePixelRatio || 1);
-    if (canvas.width !== Math.round(w * pr) || canvas.height !== Math.round(h * pr)) {
-      renderer.setPixelRatio(pr);
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+  function initialize() {
+    if (renderer || illustration) return;
+    try {
+      const context = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'low-power' });
+      if (!context) {
+        activateFallback();
+        return;
+      }
+      renderer = new THREE.WebGLRenderer({ canvas, context });
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.0;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      environment = makeStudioEnvironment(renderer);
+      scene.environment = environment.texture;
+      wrap.dataset.renderMode = 'webgl';
+    } catch {
+      activateFallback();
     }
   }
 
-  function drawOnce() {
-    syncTheme();
-    resizeIfNeeded();
-    pitchRig.rotation.x = pitchRad;
-    spinPivot.rotation.set(
-      axis === 'x' ? spinRad : 0,
-      axis === 'y' ? spinRad : 0,
-      axis === 'z' ? spinRad : 0
-    );
-    renderer.render(scene, camera);
-    const deg = Math.round(((spinRad * 180) / Math.PI) % 360 + 360) % 360;
-    degLbl.textContent = `${deg}°`;
+  function replaceModel() {
+    disposeModel(model);
+    spinPivot.clear();
+    model = buildModel();
+    spinPivot.add(model);
+    (model.userData.pose || model.userData.demonstrate)?.(progress);
+    model.updateMatrixWorld(true);
+    const bounds = new THREE.Box3().setFromObject(model);
+    floor.position.y = bounds.min.y - 0.04;
+    modelDirty = false;
+    demoButton.hidden = typeof model.userData.demonstrate !== 'function' || illustration;
+    demoButton.textContent = model.userData.demoLabel || 'Play motion';
   }
 
-  function loop(now) {
-    if (destroyed || !visible) { rafId = 0; return; }
-    const dt = Math.min(0.05, (now - lastTs) / 1000);
-    lastTs = now;
+  function paint(now) {
+    animationFrame = 0;
+    if (!canPaint()) return;
+    initialize();
+    if (modelDirty) replaceModel();
+    const step = previousTime ? Math.min(0.05, (now - previousTime) / 1000) : 0;
+    previousTime = now;
+    const auto = spinning && !drag && !illustration && !getReducedMotion();
+    if (auto) spin += step * 0.38;
 
-    if (!dragging) {
-      if (spinning && !getReducedMotion()) {
-        spinRad += dt * 0.72;
-        if (onSpinChange) onSpinChange(spinRad);
-      } else if (Math.abs(velSpin) > 0.002) {
-        spinRad += velSpin * dt;
-        velSpin *= 0.92;
-        if (onSpinChange) onSpinChange(spinRad);
+    if (demonstrationStart !== null) {
+      if (demonstrationStart === 0) demonstrationStart = now;
+      progress = getReducedMotion() ? 1 : Math.min(1, (now - demonstrationStart) / 1700);
+      if (progress >= 1) {
+        demonstrationStart = null;
+        demoButton.textContent = 'Replay motion';
+      }
+      viewDirty = true;
+    }
+
+    if (viewDirty || auto) {
+      const light = getTheme() === 'light';
+      scene.background = new THREE.Color(light ? 0xe7e0d4 : 0x272420);
+      floor.material.opacity = light ? 0.33 : 0.53;
+      const width = Math.max(1, wrap.clientWidth);
+      const height = Math.max(1, wrap.clientHeight);
+      const aspect = width / height;
+      camera.aspect = aspect;
+      camera.position.z = camDist * Math.max(1, 1.28 / aspect);
+      camera.updateProjectionMatrix();
+      pitchRig.rotation.x = pitch;
+      spinPivot.rotation.set(axis === 'x' ? spin : 0, axis === 'y' ? spin : 0, axis === 'z' ? spin : 0);
+      (model.userData.pose || model.userData.demonstrate)?.(progress);
+      if (renderer) {
+        const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+        const size = `${width}x${height}@${ratio}`;
+        if (size !== lastSize) {
+          renderer.setPixelRatio(ratio);
+          renderer.setSize(width, height, false);
+          lastSize = size;
+        }
+        renderer.render(scene, camera);
+      } else {
+        drawModelIllustration(fallback, model, camera, width, height, light);
+      }
+      mode.textContent = illustration ? 'Part illustration' : `${axis.toUpperCase()}-axis rotation`;
+      degrees.textContent = illustration ? '' : `${(Math.round(spin * 180 / Math.PI) % 360 + 360) % 360}°`;
+      viewDirty = false;
+    }
+    if (auto || demonstrationStart !== null) schedule();
+    else previousTime = 0;
+  }
+
+  function canPaint() {
+    return !disposed && active && onScreen && !document.hidden;
+  }
+
+  function schedule() {
+    if (canPaint() && !animationFrame) animationFrame = requestAnimationFrame(paint);
+  }
+
+  function invalidate() {
+    viewDirty = true;
+    schedule();
+  }
+
+  function updateVisibility() {
+    if (canPaint()) invalidate();
+    else {
+      cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+      previousTime = 0;
+      if (demonstrationStart !== null) {
+        demonstrationStart = null;
+        progress = 0;
+        demoButton.textContent = model?.userData.demoLabel || 'Play motion';
       }
     }
-
-    drawOnce();
-    rafId = requestAnimationFrame(loop);
   }
 
-  function startLoop() {
-    if (destroyed || !visible || rafId) return;
-    lastTs = performance.now();
-    rafId = requestAnimationFrame(loop);
+  const demoButton = document.createElement('button');
+  demoButton.type = 'button';
+  demoButton.className = 'seg-btn studio-demo';
+  demoButton.textContent = 'Play motion';
+  demoButton.hidden = true;
+  wrap.append(demoButton);
+  demoButton.addEventListener('click', () => {
+    progress = 0;
+    demonstrationStart = 0;
+    demoButton.textContent = 'Restart motion';
+    invalidate();
+  });
+
+  function onMessage(event) {
+    if (event.source !== window.parent || event.origin !== location.origin) return;
+    if (event.data?.type === 'fitter:visibility') api.setVisible(Boolean(event.data.visible));
+    if (event.data?.type === 'fitter:reduced-motion' || event.data?.type === 'fitter:theme') invalidate();
   }
 
-  function onDown(e) {
-    e.preventDefault();
-    try { window.getSelection()?.removeAllRanges?.(); } catch {}
-    dragging = true;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    velSpin = 0;
-    canvas.style.cursor = 'grabbing';
-    try { canvas.setPointerCapture(e.pointerId); } catch {}
-    startLoop();
-  }
-  function onMove(e) {
-    if (!dragging) return;
-    e.preventDefault();
-    const dx = e.clientX - lastX;
-    const dy = e.clientY - lastY;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    spinRad += dx * 0.015;
-    velSpin = dx * 0.42;
-    pitchRad = Math.max(-1.05, Math.min(1.05, pitchRad + dy * 0.01));
-    if (onSpinChange) onSpinChange(spinRad);
-  }
-  function onUp(e) {
-    dragging = false;
-    canvas.style.cursor = 'grab';
-    try { canvas.releasePointerCapture(e.pointerId); } catch {}
-  }
+  const intersection = new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting;
+    updateVisibility();
+  });
+  intersection.observe(wrap);
+  const resize = new ResizeObserver(invalidate);
+  resize.observe(wrap);
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  document.addEventListener('visibilitychange', updateVisibility, { signal });
+  window.addEventListener('message', onMessage, { signal });
+  window.addEventListener('fitter:dispose', () => api.destroy(), { signal });
+  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', invalidate, { signal });
+  window.addEventListener('pagehide', (event) => {
+    if (!event.persisted) api.destroy();
+  }, { signal });
 
-  canvas.style.cursor = 'grab';
-  canvas.style.touchAction = 'none';
-  canvas.style.userSelect = 'none';
-  canvas.style.webkitUserSelect = 'none';
-  canvas.addEventListener('pointerdown', onDown);
-  canvas.addEventListener('pointermove', onMove);
-  canvas.addEventListener('pointerup', onUp);
-  canvas.addEventListener('pointercancel', onUp);
+  canvas.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault();
+    activateFallback();
+    demonstrationStart = null;
+    invalidate();
+  }, { signal });
+  canvas.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    canvas.setPointerCapture(event.pointerId);
+    invalidate();
+  }, { signal });
+  canvas.addEventListener('pointermove', (event) => {
+    if (event.pointerId !== drag?.id) return;
+    spin += (event.clientX - drag.x) * 0.013;
+    pitch = THREE.MathUtils.clamp(pitch + (event.clientY - drag.y) * 0.008, -1.05, 1.05);
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    invalidate();
+  }, { signal });
+  function stopDrag(event) {
+    if (event.pointerId !== drag?.id) return;
+    drag = null;
+    invalidate();
+  }
+  canvas.addEventListener('lostpointercapture', stopDrag, { signal });
+  canvas.addEventListener('pointercancel', stopDrag, { signal });
+  canvas.addEventListener('keydown', (event) => {
+    switch (event.key) {
+      case 'ArrowLeft': spin -= 0.15; break;
+      case 'ArrowRight': spin += 0.15; break;
+      case 'ArrowUp': pitch = Math.max(-1.05, pitch - 0.1); break;
+      case 'ArrowDown': pitch = Math.min(1.05, pitch + 0.1); break;
+      case 'Home': spin = initialSpin; pitch = resetPitch; break;
+      default: return;
+    }
+    event.preventDefault();
+    invalidate();
+  }, { signal });
 
-  syncTheme();
-  loadModel(buildModel, axis, initialPitch, camDist);
-  startLoop();
-
-  return {
-    setModel(builder, nextAxis = axis, nextPitch = initialPitch, nextDist = camDist) {
-      loadModel(builder, nextAxis, nextPitch, nextDist);
+  const api = {
+    setModel(builder, nextAxis = axis, nextPitch = initialPitch, nextDist = camDist, label) {
+      if (label) {
+        const name = `${label}. Rotate with the arrow keys. Press Home to reset.`;
+        canvas.setAttribute('aria-label', name);
+        fallback.setAttribute('aria-label', `Illustration of ${label}`);
+      }
+      if (buildModel === builder && axis === nextAxis && resetPitch === nextPitch && camDist === nextDist) return;
+      buildModel = builder;
+      axis = nextAxis;
+      resetPitch = pitch = nextPitch;
+      camDist = nextDist;
+      spin = initialSpin;
+      modelDirty = true;
+      progress = 0;
+      demonstrationStart = null;
+      demoButton.textContent = 'Play motion';
+      invalidate();
     },
-    setSpinning(v) {
-      spinning = Boolean(v);
-      if (spinning) startLoop();
-    },
-    isSpinning() { return spinning; },
-    setView(s, p) {
-      spinRad = s;
-      pitchRad = p;
-      drawOnce();
-    },
-    refreshTheme() {
-      lastTheme = '';
-      drawOnce();
-    },
-    setVisible(v) {
-      visible = Boolean(v);
-      if (visible) startLoop();
-      else if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-    },
+    setSpinning(value) { spinning = Boolean(value); invalidate(); },
+    isSpinning: () => spinning && !illustration,
+    setView(nextSpin, nextPitch) { spin = nextSpin; pitch = nextPitch; invalidate(); },
+    refreshTheme: invalidate,
+    setVisible(value) { active = value; updateVisibility(); },
+    setProgress(value) { progress = THREE.MathUtils.clamp(value, 0, 1); invalidate(); },
     destroy() {
-      destroyed = true;
-      if (rafId) cancelAnimationFrame(rafId);
-      canvas.removeEventListener('pointerdown', onDown);
-      canvas.removeEventListener('pointermove', onMove);
-      canvas.removeEventListener('pointerup', onUp);
-      canvas.removeEventListener('pointercancel', onUp);
-      if (currentEnv) currentEnv.dispose();
-      renderer.dispose();
-      hud.remove();
+      if (disposed) return;
+      disposed = true;
+      listeners.abort();
+      intersection.disconnect();
+      resize.disconnect();
+      cancelAnimationFrame(animationFrame);
+      disposeModel(model);
+      disposeModel(floor);
+      environment?.dispose();
+      renderer?.forceContextLoss();
+      renderer?.dispose();
+      legend.remove();
+      demoButton.remove();
+      fallback.remove();
     },
   };
+  return api;
 }

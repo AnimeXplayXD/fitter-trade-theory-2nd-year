@@ -13,45 +13,10 @@
       document.documentElement.classList.add('is-embedded');
     }
   </script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23151c24'/%3E%3Cpath d='M6 24h20L26 10z' fill='none' stroke='%23f0a52b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='7.5' cy='24' r='2.5' fill='%23c4ceda'/%3E%3Ccircle cx='24.5' cy='10' r='2.5' fill='%23c4ceda'/%3E%3C/svg%3E">
+  <link rel="icon" href="../../assets/workshop-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../css/tokens.css">
   <link rel="stylesheet" href="../../css/layout.css">
   <style>
-    .viewer-3d-wrap {
-      position: relative;
-      width: 100%;
-      height: 340px;
-      border-bottom: 1px solid var(--border-subtle);
-      overflow: hidden;
-    }
-    @media (max-width: 639px) {
-      .viewer-3d-wrap { height: 278px; }
-    }
-    .viewer-3d-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-    .viewer-hint {
-      position: absolute;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 0.66rem;
-      color: var(--text-secondary);
-      background: rgba(14, 19, 24, 0.72);
-      border: 1px solid var(--border-subtle);
-      pointer-events: none;
-      white-space: nowrap;
-    }
-    :root[data-theme="light"] .viewer-hint {
-      background: rgba(255, 255, 255, 0.86);
-    }
     .obj-list { margin: 8px 0 0; padding-left: 18px; font-size: 0.85rem; color: var(--text-secondary); }
     .obj-list li + li { margin-top: 3px; }
     .two-col-svg {
@@ -177,7 +142,7 @@
       <header class="topic-header">
         <div class="topic-meta-row">
           <span class="lesson-chip">Lesson 2.1.120</span>
-          <span class="topic-meta-text">Module 01 · Topic 04 of 18 · Complete NIMI 2022 PDF Transfer (p. 15–23)</span>
+          <span class="topic-meta-text">Module 01 · Topic 04 of 18 · NIMI p. 15–23</span>
         </div>
         <h1 class="topic-title">Various Types of Keys, Splines &amp; Key Pullers</h1>
         <p class="topic-lead">A key is a metallic wedge inserted between a shaft and hub, parallel to the shaft axis, to transmit torque and allow disengagement at will. Explore all 11 smooth studio 3D key &amp; spline assemblies, calculate key proportions with worked examples, step through the key puller, and inspect all four complete IS dimension tables (Tables 1–4).</p>
@@ -194,15 +159,15 @@
         <div class="sheet-card-head">
           <div class="sheet-card-title">Interactive 3D Keys &amp; Splines Bench · Rotates on Fixed Axis</div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="seg-btn" id="spin-toggle" aria-pressed="true">Auto spin</button>
-            <button type="button" class="seg-btn" id="view-reset">Reset axis</button>
+            <button type="button" class="seg-btn" id="spin-toggle" aria-pressed="false">Auto-rotate</button>
+            <button type="button" class="seg-btn" id="view-reset">Reset view</button>
           </div>
         </div>
-        <div class="viewer-3d-wrap">
-          <canvas id="key-3d-canvas" class="viewer-3d-canvas" role="img" aria-label="Interactive photorealistic 3D shaft, key, and spline model rotating around its fixed shaft axis."></canvas>
-          <div class="viewer-hint">Drag ↔ to rotate on fixed axis · Drag ↕ to tilt</div>
+        <div class="studio-stage">
+          <canvas id="key-3d-canvas" class="studio-canvas" role="img" aria-label="Interactive photorealistic 3D shaft, key, and spline model rotating around its fixed shaft axis."></canvas>
+          <div class="viewer-hint">Drag or use arrow keys</div>
         </div>
-        <div class="preset-row" style="padding:12px 14px 8px;">
+        <div class="model-picker">
           <div class="seg-group" id="key-3d-tabs" role="group" aria-label="Select 3D key or spline"></div>
         </div>
         <div class="render-caption-bar" id="key-3d-info" aria-live="polite" style="padding:12px 14px; border-top:1px solid var(--border-subtle); font-size:0.88rem; color:var(--text-secondary);"></div>
@@ -478,10 +443,10 @@
     if (typeof motionQuery.addEventListener === 'function') motionQuery.addEventListener('change', (e) => { reducedMotion = e.matches; });
 
     window.addEventListener('message', (e) => {
-      if (e.origin !== window.location.origin || !e.data) return;
+      if (e.source !== window.parent || e.origin !== window.location.origin || !e.data) return;
       if (e.data.type === 'fitter:theme') setTheme(e.data.theme);
       if (e.data.type === 'fitter:reduced-motion') reducedMotion = Boolean(e.data.value);
-      if (e.data.type === 'fitter:visibility' && viewer) viewer.setVisible(Boolean(e.data.visible));
+      if (e.data.type === 'fitter:visibility') document.documentElement.dataset.lessonVisible = String(Boolean(e.data.visible));
     });
 
     // Auto-collapse parent dialer on main screen interaction
@@ -531,6 +496,10 @@
       const key = makeBeveledExtrude(roundedRectShape(2.1, 0.28, 0.025), 0.28, 0.022, M.brass, 4, 20);
       key.position.set(0, 0.52, 0);
       g.add(key);
+      g.userData.demoLabel = 'Seat the key';
+      g.userData.demonstrate = (progress) => {
+        key.position.y = 0.52 + (1 - progress) * 0.66;
+      };
       return g;
     }
 
@@ -601,6 +570,11 @@
       const key = makeBeveledExtrude(half, 0.22, 0.022, M.brass, 5, 48, false);
       key.position.set(0, 0.62, 0);
       g.add(key);
+      const seat = key.position.y;
+      g.userData.demoLabel = 'Seat the key';
+      g.userData.demonstrate = (progress) => {
+        key.position.y = seat + (1 - progress) * 0.57;
+      };
       // Clean dark milled keyway shoulder hint
       const slot = makeBeveledExtrude(roundedRectShape(1.18, 0.12, 0.02), 0.25, 0.008, M.blackOxide, 2, 12);
       slot.position.set(0, 0.52, 0);
@@ -729,7 +703,7 @@
       axis: currentKey.axis,
       camDist: currentKey.dist,
       initialPitch: currentKey.pitch,
-      autoSpin: true,
+      autoSpin: false,
       getReducedMotion,
       getTheme,
       buildModel: currentKey.build,
@@ -738,7 +712,7 @@
     function selectKey3D(k) {
       currentKey = k;
       Array.from(tabsWrap.children).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kid === k.id)));
-      viewer.setModel(k.build, k.axis, k.pitch, k.dist);
+      viewer.setModel(k.build, k.axis, k.pitch, k.dist, k.label);
       info3d.innerHTML = `<strong style="color:var(--accent); font-family:var(--font-mono);">${k.label.toUpperCase()}:</strong> ${k.desc}`;
     }
 

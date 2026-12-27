@@ -11,10 +11,18 @@ export function parseRoute(hashStr = window.location.hash) {
   const cleaned = String(hashStr || '').replace(/^#\/?/, '').trim();
   if (!cleaned) return { view: 'home', chapter: '', topic: '' };
   const parts = cleaned.split('/').filter(Boolean);
+  let chapter;
+  let topic;
+  try {
+    chapter = decodeURIComponent(parts[0] || '');
+    topic = decodeURIComponent(parts[1] || '');
+  } catch {
+    return { view: 'home', chapter: '', topic: '' };
+  }
   return {
     view: 'chapter',
-    chapter: decodeURIComponent(parts[0] || ''),
-    topic: parts[1] ? decodeURIComponent(parts[1]) : '',
+    chapter,
+    topic,
   };
 }
 

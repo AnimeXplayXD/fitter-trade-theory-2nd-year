@@ -1,0 +1,65 @@
+:root {
+  --bg: var(--bg-draft);
+  --surface: var(--bg-surface);
+  --card: var(--bg-panel);
+  --accent2: var(--accent);
+  --text: var(--text-primary);
+  --muted: var(--text-muted);
+  --success: var(--ok);
+  --danger: var(--bad);
+  --border: var(--border-subtle);
+}
+
+body { font-family: var(--font-sans); }
+:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 3px; }
+.topbar { gap: 12px; align-items: center; padding-inline: clamp(12px, 4vw, 48px); }
+.topbar a { flex-shrink: 0; }
+.topbar span { margin-inline-start: auto; }
+.progress-bar { height: 2px; background: var(--accent); }
+.hero {
+  max-width: 1160px;
+  margin: clamp(12px, 3vw, 36px) auto 0;
+  width: calc(100% - 32px);
+  padding: clamp(30px, 7vw, 88px) clamp(18px, 6vw, 70px);
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(125deg, var(--bg-elevated), var(--surface) 85%);
+}
+.hero h1 { font: 400 clamp(2.25rem, 6vw, 5rem)/1.04 var(--font-display); letter-spacing: -.045em; }
+.hero p { margin: 1rem 0 0; color: var(--text-secondary); }
+.hero .badge { border: 0; background: none; padding: 0; }
+.container { max-width: 1040px; }
+.lesson { opacity: 1; transform: none; }
+.lesson-header { flex-wrap: wrap; align-items: baseline; }
+.lesson-header h2 { font: 400 clamp(1.5rem, 4vw, 2.3rem)/1.13 var(--font-display); }
+.lesson-num { color: var(--accent); background: none; padding: 0; }
+p, ul, ol { color: var(--text-secondary); }
+.objectives { color: var(--text); background: var(--surface); border: 1px solid var(--border); }
+.info-card:hover { border-color: var(--accent-border); }
+.opt.correct { background: var(--ok-bg); }
+.opt.wrong { background: var(--bad-bg); }
+.nav-bottom { flex-wrap: wrap; gap: 8px; }
+.nav-bottom a { max-width: 100%; }
+.legacy-theme {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: .82rem;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lesson.visible { animation: settle-lesson 420ms var(--ease-out) both; }
+  @keyframes settle-lesson {
+    from { opacity: .84; transform: translateY(7px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}

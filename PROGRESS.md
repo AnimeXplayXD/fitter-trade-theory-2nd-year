@@ -4,6 +4,14 @@ This file tracks **what is completed**, **what comes next**, **issues we encount
 
 ---
 
+## Graphite workshop redesign
+
+- The homepage, live topics, pending topics, and legacy pages share the graphite and warm paper themes. The course cover uses an original workshop illustration.
+- The rotary dial keeps its bounded 18-topic range and fixed pointer. It no longer draws a rule beneath the labels. Its input, inertia, and snap share one animation frame scheduler.
+- The shell waits for lesson readiness before switching visible frames. It keeps at most four frames, warms adjacent lessons, and offers a retry if a page fails to initialize.
+- Phase 1 now has six fasteners and five set-screw points in the shared Three.js studio. The other live topics keep their model inventories and teaching diagrams, with additional demonstrations for driver engagement, wrench use, jam nuts and key seating, and a filing stroke. The sine-bar preview has a 3D view synchronized with its existing controls.
+- The studio pauses when hidden, releases replaced geometry, and offers a labeled projection of the selected model on devices without WebGL. Templates and Gauges remains the next new lesson.
+
 ## Current Status
 - **Active branch:** `main` only (all commits & pushes go directly to `main`, deploying automatically to GitHub Pages).
 - **Architecture:** 8-module interactive Home menu (`index.html`) → expanding card transition → warm LRU `<iframe>` crossfade pool + bounded morphing half-circle dialer (`js/dial.js`) → numbered folder tree (`chapters/01-assembly/*.html`).
@@ -13,9 +21,9 @@ This file tracks **what is completed**, **what comes next**, **issues we encount
   - Interactive 8-module Home menu with hover/focus/tap SVG mechanisms + expanding transition.
   - Bounded morphing half-circle dialer expanding from a miniature left-edge orb (`30×60 px`), mobile-only haptic vibration (`navigator.vibrate(10)`, zero audio/sound toggle), auto-collapse on main screen interaction, **no background behind topic names**, **no full-screen blur/dim**.
   - Top-bar **Legacy icon button** (replaces inline legacy links/buttons on cards and topic pages).
-  - Zero-shutter warm `<iframe>` pool (up to 6 preloaded frames with GPU opacity crossfade).
+  - Zero-shutter warm `<iframe>` pool (up to 4 frames with GPU opacity crossfade).
   - `chapters/01-assembly/09-sine-bar.html` (early interactive preview built out of order; quiz removed).
-  - **Phase 1 — `chapters/01-assembly/01-screws-and-fasteners.html`** (Lesson 2.1.115 — complete PDF pages 1–4 transfer with 2 studio 3D renders in `chapters/01-assembly/assets/`, clamping/head/point/special-screw simulators, designation decoder, black dot-grid IS:1367 property class calculator, full chemical composition & nut mating tables, and zero quiz; *follow-up upgrade to individual rotatable axis-locked 3D models noted for later discussion*).
+  - **Phase 1 — `chapters/01-assembly/01-screws-and-fasteners.html`** (Lesson 2.1.115 — complete PDF pages 1–4 transfer with 2 studio 3D renders in `chapters/01-assembly/assets/`, clamping/head/point/special-screw simulators, designation decoder, black dot-grid IS:1367 property class calculator, full chemical composition & nut mating tables, and zero quiz).
   - **Zero-dependency interactive 3D renderer (`js/mini3d.js`)** — lightweight Canvas 2D procedural 3D engine with Blinn-Phong lighting, fixed mechanical axis line, drag-to-spin with inertia, auto-spin respecting reduced motion, and Dark/Light theme adaptation.
   - **Phase 2 — `chapters/01-assembly/02-screwdrivers-spanners-power-tools.html`** (Lessons 2.1.116–118 — PDF pages 21–28 / printed pages 5–12: 9 axis-locked rotatable 3D tools, screwdriver specification/fit simulator & precautions, 8-piece open-end vs ring spanner comparison, special-purpose spanners, adjustable spanner pull-direction simulator, pneumatic/power tools, bolt preload & incremental tightening sequence, `T = F × L` lever simulator + black dot-grid handwritten calculation panel, torque table correcting M4 `270 Nm` → `2.70 N·m*`, 10-item care/maintenance checklist & 6 wear parts; zero quiz).
   - **Dialer responsiveness & extended hit-zone update** — instant `pointerdown` open on `.dialer-mini` (zero click delay) and expanded drag/hold/wheel hit zone covering the floating topic names while keeping zero background behind names.
@@ -26,7 +34,7 @@ This file tracks **what is completed**, **what comes next**, **issues we encount
   - **Phase 5 — `chapters/01-assembly/05-special-files.html`** (Lessons 2.1.121–122 — PDF pages 40–41 / printed pages 24–25: 11 smooth studio 3D special files, live animated profile-to-workpiece contour matcher, rasp/abrasive/Dreadnought notes, and comparison table; zero quiz).
 - **Next Up:**
   - **Phase 6:** `chapters/01-assembly/06-templates-and-gauges.html` (Lesson 2.1.123 — starts PDF page 42: templates, screw pitch gauges, radius/fillet gauges, feeler & hole gauges) using `js/studio3d.js` smooth 3D.
-  - Followed strictly in order by Phases 7–18 (one topic per phase), plus revisiting Phase 1 (`01-screws-and-fasteners.html`) to replace static 3D JPEGs with individual rotatable smooth WebGL 3D screw models when requested.
+  - Followed strictly in order by Phases 7–18 (one topic per phase).
 
 ---
 
@@ -59,8 +67,8 @@ This file tracks **what is completed**, **what comes next**, **issues we encount
 
 ## Potential Future Issues to Watch For (Not Yet Fixed)
 
-1. **iOS Safari haptics:** `navigator.vibrate()` is unsupported on iOS Safari; ticks remain visual-only (pointer flick) on iPhones/iPads. Real Android haptic motor intensity (`10 ms`) also still needs physical device testing.
-2. **Iframe pool memory on low-RAM phones:** Keeping 6 warm iframes alive simultaneously works smoothly for light SVG/HTML/Canvas pages, but if future topics run continuous offscreen `requestAnimationFrame` auto-spin loops, pause hidden iframe render loops via `fitter:visibility` messages.
+1. **iOS Safari haptics:** `navigator.vibrate()` is unsupported on iOS Safari; the wheel remains visual-only on iPhones/iPads. Real Android haptic motor intensity (`10 ms`) also still needs physical device testing.
+2. **Iframe pool memory on low-RAM phones:** The pool now warms at most four frames. WebGL work pauses on hidden stages. Continue to check frame memory when adding more substantial topics.
 3. **Canvas 2D painter's-algorithm sorting on complex 3D assemblies:** `js/mini3d.js` sorts faces by average depth (painter's algorithm) rather than using a hardware Z-buffer. It is fast, offline-safe, and immune to WebGL context limits, but complex interlocking assemblies with long intersecting faces (e.g. planetary gearboxes, mated shaft-hub-keyways, or dense helical screw threads) could show occasional face-order clipping/Z-fighting if faces overlap or span vastly different lengths—subdivide long faces or keep meshes non-intersecting.
 4. **Phase 1 static 3D renders upgrade:** `chapters/01-assembly/01-screws-and-fasteners.html` currently uses two static generated 3D JPEG renders (`assets/fasteners-3d.jpg`, `assets/set-screw-points-3d.jpg`). Per owner note, upgrade those to individual rotatable axis-locked 3D screw models (using `js/mini3d.js` or a shared screw geometry module) in a follow-up revision when requested.
 5. **Cross-iframe `localStorage` & `file://` limits:** ES modules and `postMessage` origin checks require HTTP (`http://` or `https://`). Opening HTML files directly over `file://` will break module imports and theme sync.
@@ -70,6 +78,6 @@ This file tracks **what is completed**, **what comes next**, **issues we encount
 7. **Dialer label legibility over bright/busy charts:** With no background behind the topic names, labels rely on text-shadow halos; when floating directly over dense high-contrast diagrams or tables in Light mode, faint overlap can happen until minimized or scrolled.
 8. **Raster 3D image sizes & GitHub Pages bandwidth:** Adding high-res generated raster renders across 18 topics (and Modules 2–8) could inflate repo/page size; prefer procedural `js/mini3d.js` rotatable models or compressed WebP.
 9. **Screen reader / accessibility testing:** SVG mechanisms, 3D canvases, and custom MathML mirrors have semantic attributes, but have not yet been audited with live VoiceOver / TalkBack or a real keyboard-only pass across all future topics.
-10. **Live `09-sine-bar.html` audit:** Built earlier before Phase 1–8; revisit in Phase 9 to verify every PDF sentence, figure (`Fig 1–6` on p. 37–39), and classroom exercise is covered completely, including rotatable 3D if desired.
+10. **Live `09-sine-bar.html` audit:** Built earlier before Phase 1–8; revisit in Phase 9 to verify every PDF sentence, figure (`Fig 1–6` on p. 37–39), and classroom exercise is covered completely, including the new rotatable preview.
 11. **PDF copy/OCR quirks (check visual renders every phase):** `pdftotext` occasionally drops figure labels, arrows, or superscripts (e.g. `450` instead of `45°`, `RE° C` instead of `°C`); always inspect rendered PDF PNGs alongside extracted text.
 12. **Service worker / offline caching:** Large GitHub Pages sites studied on mobile data would benefit from optional offline caching in a later pass—especially keeping asset versions cache-busted cleanly.

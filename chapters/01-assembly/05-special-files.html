@@ -13,45 +13,10 @@
       document.documentElement.classList.add('is-embedded');
     }
   </script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23151c24'/%3E%3Cpath d='M6 24h20L26 10z' fill='none' stroke='%23f0a52b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='7.5' cy='24' r='2.5' fill='%23c4ceda'/%3E%3Ccircle cx='24.5' cy='10' r='2.5' fill='%23c4ceda'/%3E%3C/svg%3E">
+  <link rel="icon" href="../../assets/workshop-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../css/tokens.css">
   <link rel="stylesheet" href="../../css/layout.css">
   <style>
-    .viewer-3d-wrap {
-      position: relative;
-      width: 100%;
-      height: 336px;
-      border-bottom: 1px solid var(--border-subtle);
-      overflow: hidden;
-    }
-    @media (max-width: 639px) {
-      .viewer-3d-wrap { height: 274px; }
-    }
-    .viewer-3d-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-    .viewer-hint {
-      position: absolute;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 0.66rem;
-      color: var(--text-secondary);
-      background: rgba(14, 19, 24, 0.72);
-      border: 1px solid var(--border-subtle);
-      pointer-events: none;
-      white-space: nowrap;
-    }
-    :root[data-theme="light"] .viewer-hint {
-      background: rgba(255, 255, 255, 0.86);
-    }
     .obj-list { margin: 8px 0 0; padding-left: 18px; font-size: 0.85rem; color: var(--text-secondary); }
     .obj-list li + li { margin-top: 3px; }
     .two-col-svg {
@@ -126,7 +91,7 @@
       <header class="topic-header">
         <div class="topic-meta-row">
           <span class="lesson-chip">Lessons 2.1.121–122</span>
-          <span class="topic-meta-text">Module 01 · Topic 05 of 18 · Complete NIMI 2022 PDF Transfer (p. 24–25)</span>
+          <span class="topic-meta-text">Module 01 · Topic 05 of 18 · NIMI p. 24–25</span>
         </div>
         <h1 class="topic-title">Special Files</h1>
         <p class="topic-lead">In addition to common hand files, specialised cross-sections, safe edges, tooth cuts, and machine-mounted profiles handle intricate dies, sharp corners, saw teeth, lock wards, and auto bodies. Rotate all 11 special files in smooth studio 3D, match each profile live against its workpiece contour, and compare every PDF detail.</p>
@@ -141,15 +106,15 @@
         <div class="sheet-card-head">
           <div class="sheet-card-title">Interactive 3D Special Files Bench · Rotates on Fixed Axis</div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="seg-btn" id="spin-toggle" aria-pressed="true">Auto spin</button>
-            <button type="button" class="seg-btn" id="view-reset">Reset axis</button>
+            <button type="button" class="seg-btn" id="spin-toggle" aria-pressed="false">Auto-rotate</button>
+            <button type="button" class="seg-btn" id="view-reset">Reset view</button>
           </div>
         </div>
-        <div class="viewer-3d-wrap">
-          <canvas id="file-3d-canvas" class="viewer-3d-canvas" role="img" aria-label="Interactive photorealistic 3D special file rotating around its fixed longitudinal axis."></canvas>
-          <div class="viewer-hint">Drag ↔ to rotate on fixed axis · Drag ↕ to tilt</div>
+        <div class="studio-stage">
+          <canvas id="file-3d-canvas" class="studio-canvas" role="img" aria-label="Interactive photorealistic 3D special file rotating around its fixed longitudinal axis."></canvas>
+          <div class="viewer-hint">Drag or use arrow keys</div>
         </div>
-        <div class="preset-row" style="padding:12px 14px 8px;">
+        <div class="model-picker">
           <div class="seg-group" id="file-3d-tabs" role="group" aria-label="Select 3D special file"></div>
         </div>
         <div class="render-caption-bar" id="file-3d-info" aria-live="polite" style="padding:12px 14px; border-top:1px solid var(--border-subtle); font-size:0.88rem; color:var(--text-secondary);"></div>
@@ -293,10 +258,10 @@
     if (typeof motionQuery.addEventListener === 'function') motionQuery.addEventListener('change', (e) => { reducedMotion = e.matches; });
 
     window.addEventListener('message', (e) => {
-      if (e.origin !== window.location.origin || !e.data) return;
+      if (e.source !== window.parent || e.origin !== window.location.origin || !e.data) return;
       if (e.data.type === 'fitter:theme') setTheme(e.data.theme);
       if (e.data.type === 'fitter:reduced-motion') reducedMotion = Boolean(e.data.value);
-      if (e.data.type === 'fitter:visibility' && viewer) viewer.setVisible(Boolean(e.data.visible));
+      if (e.data.type === 'fitter:visibility') document.documentElement.dataset.lessonVisible = String(Boolean(e.data.visible));
     });
 
     // Auto-collapse parent dialer on main screen interaction
@@ -542,9 +507,27 @@
       return g;
     }
 
+    function buildBarretteStroke() {
+      const file = buildBarrette();
+      const scene = new THREE.Group();
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.20, 0.76), M.machinedAlloy);
+      floor.position.set(0.57, -0.206, 0);
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.28, 0.15), M.brushedSteel);
+      wall.position.set(0.57, 0.026, -0.29);
+      scene.add(floor, wall, file);
+      scene.userData.demoLabel = 'Show filing stroke';
+      scene.userData.demonstrate = (progress) => {
+        const forward = Math.min(1, progress / 0.61);
+        const back = Math.max(0, (progress - 0.61) / 0.39);
+        file.position.x = -0.30 + 0.68 * (forward - back);
+        file.position.y = 0.08 * Math.sin(Math.PI * back);
+      };
+      return scene;
+    }
+
     const FILES_3D = [
       { id: 'riffler', label: 'Riffler', axis: 'x', pitch: 0.30, dist: 5.5, build: buildRiffler, desc: 'Riffler file (PDF Fig 1) — double-ended curved miniature shapes with standard cuts for die-sinking, engraving, and silversmith work.' },
-      { id: 'barrette', label: 'Barrette', axis: 'x', pitch: 0.32, dist: 5.4, build: buildBarrette, desc: 'Barrette file (PDF Fig 2) — flat triangular section with teeth ONLY on the wide bottom face; smooth backs protect adjacent walls in sharp corners.' },
+      { id: 'barrette', label: 'Barrette', axis: 'x', pitch: 0.32, dist: 6.4, build: buildBarretteStroke, desc: 'Barrette file (PDF Fig 2) — flat triangular section with teeth ONLY on the wide bottom face; smooth backs protect adjacent walls in sharp corners.' },
       { id: 'crossing', label: 'Crossing', axis: 'x', pitch: 0.34, dist: 5.4, build: buildCrossing, desc: 'Crossing / “fish back” file (PDF Fig 3) — oval section where each face has a DIFFERENT curve radius; replaces half-round files.' },
       { id: 'rotary', label: 'Rotary burr', axis: 'y', pitch: 0.28, dist: 5.2, build: buildRotary, desc: 'Rotary file (PDF Fig 4) — round shank driven by portable motor & flexible shaft; used in die-sinking & mould-making.' },
       { id: 'millsaw', label: 'Mill saw', axis: 'x', pitch: 0.34, dist: 5.4, build: buildMillSaw, desc: 'Mill saw file (PDF Fig 5) — flat, single-cut file with square or rounded edges for sharpening wood-working saw teeth.' },
@@ -566,7 +549,7 @@
       axis: currentFile.axis,
       camDist: currentFile.dist,
       initialPitch: currentFile.pitch,
-      autoSpin: true,
+      autoSpin: false,
       getReducedMotion,
       getTheme,
       buildModel: currentFile.build,
@@ -575,7 +558,7 @@
     function selectFile3D(f) {
       currentFile = f;
       Array.from(tabsWrap.children).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fid === f.id)));
-      viewer.setModel(f.build, f.axis, f.pitch, f.dist);
+      viewer.setModel(f.build, f.axis, f.pitch, f.dist, f.label);
       info3d.innerHTML = `<strong style="color:var(--accent); font-family:var(--font-mono);">${f.label.toUpperCase()}:</strong> ${f.desc}`;
     }
 
@@ -606,7 +589,7 @@
       { id: 'ward', label: 'Key ward notch', file: 'Warding (Fig 10)', section: 'Thin tapered point', cut: '2x face · 1x edge', desc: 'Narrow tapered tip enters tiny lock ward notches cleanly for repair and custom key cutting.', work: `<path d="M70 142 L70 96 L158 96 L158 122 L202 122 L202 96 L290 96 L290 142 Z" fill="var(--datum-fill)" stroke="var(--steel-light)" stroke-width="1.6"/>`, prof: `<rect x="164" y="64" width="32" height="54" rx="2" fill="var(--accent)" stroke="var(--steel-hi)" stroke-width="1.5"/>` },
       { id: 'auto', label: 'Auto body panel', file: 'Tinker’s (Fig 7)', section: 'Flat rectangular', cut: 'Bottom face only', desc: 'Top-mounted handle keeps knuckles clear while smoothing flat & gently crowned automobile sheet metal after tinkering.', work: `<path d="M40 152 Q180 126 320 152 L320 170 L40 170 Z" fill="var(--datum-fill)" stroke="var(--steel-light)" stroke-width="1.6"/>`, prof: `<rect x="108" y="122" width="144" height="14" rx="2" fill="var(--accent)" stroke="var(--steel-hi)" stroke-width="1.5"/><path d="M124 122 Q180 76 236 122" fill="none" stroke="var(--steel-hi)" stroke-width="9" stroke-linecap="round"/>` },
     ];
-    let animOn = !getReducedMotion();
+    let animOn = false;
     let curTaskIdx = 0;
     const matchSvg = document.getElementById('match-svg');
     const matchTabs = document.getElementById('match-tabs');

@@ -9,6 +9,8 @@ An interactive, motion-based learning site transforming the complete **NIMI Fitt
 - **No Topic Quizzes (for now):** Individual topic pages focus cleanly on visual explanation, reference tables, and worked calculations rather than Q&A quizzes.
 
 ## Key Features
+
+The course uses a graphite workshop theme with a warm paper alternative. The live lessons support axis-locked 3D and keyboard inspection. When WebGL is unavailable, each selected part has a shaded illustration and the lesson’s diagrams and calculators remain usable.
 - **Interactive 8-Module Home Menu (`#/`):** All 8 syllabus modules with custom engineering SVG mechanisms that react to hover, focus, or tap, plus smooth expanding card-to-chapter transitions.
 - **Bounded Morphing Half-Circle Dialer:**
   - Starts minimized as a compact **miniature half-circle nub** flush against the left edge (no rectangular arrow button, no page cutoff line).
@@ -47,7 +49,7 @@ An interactive, motion-based learning site transforming the complete **NIMI Fitt
 │   │   ├── assets/                             # Studio 3D CAD renders for Module 01 topics
 │   │   ├── manifest.js                         # 18 ordered topics & metadata
 │   │   ├── topic-pending.html                  # Shared view for topics queued for build
-│   │   ├── 01-screws-and-fasteners.html        # Phase 1 (done; rotatable 3D upgrade queued)
+│   │   ├── 01-screws-and-fasteners.html        # Phase 1 with six fasteners and five set-screw points in 3D
 │   │   ├── 02-screwdrivers-spanners-power-tools.html  # Phase 2 (done — smooth studio 3D)
 │   │   ├── 03-locking-devices.html             # Phase 3 (done — smooth studio 3D)
 │   │   ├── 04-keys-and-splines.html            # Phase 4 (done — smooth studio 3D)
@@ -69,7 +71,7 @@ Work advances strictly in syllabus order from Topic 01 to Topic 18. (`09-sine-ba
 
 | Phase | Lesson | Topic | Status |
 |---|---|---|---|
-| Phase 1 | 2.1.115 | Screws and fasteners | **Done** *(rotatable 3D upgrade queued)* |
+| Phase 1 | 2.1.115 | Screws and fasteners | **Done** · rotatable 3D models |
 | Phase 2 | 2.1.116–118 | Screwdrivers, spanners, power tools | **Done** *(smooth studio 3D)* |
 | Phase 3 | 2.1.119 | Locking devices | **Done** *(smooth studio 3D)* |
 | Phase 4 | 2.1.120 | Keys and splines | **Done** *(smooth studio 3D)* |
@@ -91,9 +93,9 @@ Work advances strictly in syllabus order from Topic 01 to Topic 18. (`09-sine-ba
 ## Local Preview
 Because the site uses native ES modules, open it over HTTP rather than `file://`:
 ```bash
-python3 -m http.server 8080
+python3 -m http.server 3000
 ```
-Then visit `http://localhost:8080/`.
+Then visit `http://localhost:3000/`.
 
 ## Source Attribution
 Factual content and syllabus structure derive from **NIMI — Fitter Trade Theory, 2nd Year (NSQF Level 4, Revised July 2022)**, Directorate General of Training, Ministry of Skill Development & Entrepreneurship, Government of India.

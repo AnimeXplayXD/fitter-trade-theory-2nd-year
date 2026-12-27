@@ -24,7 +24,7 @@
 - **Miniature half-circle morph animation (NO rectangular arrow button):** When closed, a compact miniature half-circle nub sits flush on the left edge showing the current topic number. Tapping it opens immediately on `pointerdown` (zero click delay) and fluidly expands (`scale` morph from `0% 50%`) into the full half-circle dialer and shrinks cleanly back down when minimized.
 - **Extended label hit zone:** Dragging, holding, or mouse-wheeling directly across the floating topic names rotates the dialer smoothly (not restricted to the steel wheel rim), while topic names keep zero background fill.
 - **Auto-collapse on main screen interaction:** Touching, clicking, scrolling, or focusing anywhere on the main page (including inside the embedded topic HTML iframe) automatically collapses the dialer back to its miniature half-circle.
-- **Zero-glitch rendering:** All rotation and label positioning run on `requestAnimationFrame`-coalesced GPU `transform`/`opacity` updates with constant label box geometry, WAAPI pointer flick (no forced layout reflow), and guarded ARIA attribute updates.
+- **Zero-glitch rendering:** Drag, inertia and snap share one `requestAnimationFrame` loop. Labels hold their dimensions across stops, the pointer stays still, and only the settled topic updates the route.
 - **Interaction & haptic feedback:** Drag (touch/mouse) with light inertia, mouse wheel (only over the dialer surface), and Arrow keys (`role="listbox"`, `aria-activedescendant`, live region announcements). **No click-to-select on labels.** Waits ~250 ms after settling before switching topics. **Mobile-only haptic vibration** (`navigator.vibrate(10)` gated on coarse pointer + active user gesture; unsupported on iOS Safari). **No sound, no Web Audio click, and no sound toggle.** Desktop stays without vibration.
 
 ## 3. Repository Folder Tree Organization
@@ -50,17 +50,17 @@ js/
   quiz.js                               (kept in repo, currently unused — quizzes removed per directive)
 chapters/
   01-assembly/
-    assets/                             (Phase 1 3D CAD renders; rotatable upgrade queued)
+    assets/                             (original Phase 1 comparison renders)
     manifest.js                         (18 ordered topics, metadata, HTML paths, legacy anchors)
     topic-pending.html                  (shared placeholder for topics not yet built)
-    01-screws-and-fasteners.html        (Phase 1 — done; rotatable axis-locked 3D upgrade queued)
+    01-screws-and-fasteners.html        (Phase 1 — six fasteners and five point types in 3D)
     02-screwdrivers-spanners-power-tools.html (Phase 2 — done, upgraded to smooth studio WebGL 3D)
     03-locking-devices.html             (Phase 3 — done, smooth studio WebGL 3D)
     04-keys-and-splines.html            (Phase 4 — done, smooth studio WebGL 3D)
     05-special-files.html               (Phase 5 — done, smooth studio WebGL 3D)
     06-templates-and-gauges.html        (Phase 6 — next)
     ...
-    09-sine-bar.html                    (early prototype; quiz removed, kept for preview until Phase 9 polish)
+    09-sine-bar.html                    (preview with a synchronized 3D apparatus)
     ...
     18-protective-coatings.html         (Phase 18)
   02-gauges/                            (planned after Module 01)
@@ -70,12 +70,12 @@ chapters/
   06-hydraulics-and-pneumatics/         (planned after Module 05)
   07-preventive-maintenance/            (planned after Module 06)
   08-erection-and-testing/              (planned after Module 07)
-module1_assembly.html ... module8_erection.html   (legacy pages preserved intact)
+module1_assembly.html ... module8_erection.html   (legacy content with shared theme)
 ```
 
 ## 4. Visual, 3D & Calculation Rules
-- **Look:** Workshop engineering drawing — dark drafting surface, machined steel-grey parts, single amber accent, plus a light drafting-vellum theme toggle.
-- **True interactive 3D & motion media:** Transfer every textbook picture into an interactive motion visual or **real rotatable axis-locked 3D model** (`js/studio3d.js` smooth photorealistic WebGL PBR with brushed/knurled steel, continuous helical threads, beveled fillets & fixed-axis rotation; zero faceted edges) where applicable, keeping labels, parts, units, and proportions accurate. *(Phase 1's static 3D JPEG renders are queued for upgrade to individual rotatable axis-locked 3D models in a dedicated follow-up pass.)*
+- **Look:** Graphite workshop with warm ivory typography, machined steel, subdued bronze accents, a photographic course cover, and a warm paper light theme. Use the same palette and reading hierarchy on interactive and legacy pages.
+- **True interactive 3D & motion media:** Transfer every textbook picture into an interactive motion visual or **real rotatable axis-locked 3D model** (`js/studio3d.js` smooth photorealistic WebGL PBR with brushed/knurled steel, continuous helical threads, beveled fillets & fixed-axis rotation; zero faceted edges) where applicable, keeping labels, parts, units, and proportions accurate. Use the original diagrams and a labeled shaded projection when WebGL is unavailable. Only visible models render. Prefer short instructional motions with a manual trigger and a still result for reduced motion.
 - **Calculation panels (every chapter):**
   - Background: **solid black (`#000000`)** with faint white dots in a centred symmetrical `24 px` grid (`radial-gradient`). Stays black in light theme too.
   - Handwriting: single-line vector SVG paths drawn stroke-by-stroke via `stroke-dashoffset` (`js/handwriter.js`), subtle human speed/baseline/spacing variance, pause before the boxed/underlined result, Play/Pause, Replay, Speed (`0.75×`–`2×`), Show all, instant finished state under `prefers-reduced-motion`, and MathML/text screen-reader mirror.
@@ -96,7 +96,7 @@ From now on, **every phase builds ONE single topic in strict order from Topic 01
 
 | Phase | Lesson | File in `chapters/01-assembly/` | Core Interactive Focus | Status |
 |---|---|---|---|---|
-| Phase 1 | 2.1.115 | `01-screws-and-fasteners.html` | Drive screws, clamping, all fastener/head/point types, `>= 1.5 × d`, property classes + 3D renders *(rotatable 3D upgrade queued)* | **Done** |
+| Phase 1 | 2.1.115 | `01-screws-and-fasteners.html` | Drive screws, clamping, all fastener/head/point types, `>= 1.5 × d`, property classes + eleven rotatable 3D models and linked clamping and shaft-locking views | **Done** |
 | Phase 2 | 2.1.116–118 | `02-screwdrivers-spanners-power-tools.html` | 9 photorealistic smooth studio 3D rotatable tools (`studio3d.js`), screwdriver fit, spanner sets, adjustable pull-direction, power tools, `T = F × L` black dot-grid calc, torque table (M4 fix), care checklist | **Done** |
 | Phase 3 | 2.1.119 | `03-locking-devices.html` | 11 photorealistic smooth studio 3D locking devices, vibration loosening simulator, split-pin designation/Fig 6 apps, full table | **Done** |
 | Phase 4 | 2.1.120 | `04-keys-and-splines.html` | 11 smooth studio 3D key/spline models, proportions calc + black dot-grid handwriting, Fig 3 fits, 5-step key puller, all 4 IS tables (errata flagged) | **Done** |
@@ -116,4 +116,4 @@ From now on, **every phase builds ONE single topic in strict order from Topic 01
 | Phase 18 | 2.1.137–138 | `18-protective-coatings.html` | Non-metallic coatings, cladding, spraying, electroplating & galvanising | Queued |
 
 ## 6. Modules 02–08
-Modules 02–08 remain untouched (`Coming soon` in the home menu, legacy HTML pages linked directly) until Module 01 finishes.
+Modules 02–08 use the updated visual system for their pending and legacy pages. Their interactive lessons remain queued until Module 01 finishes.
