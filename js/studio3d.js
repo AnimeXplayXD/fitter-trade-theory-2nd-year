@@ -815,8 +815,10 @@ export function createStudio3DViewer(canvas, {
       camera.aspect = aspect;
       camera.position.z = camDist * Math.max(1, 1.28 / aspect);
       camera.updateProjectionMatrix();
-      pitchRig.rotation.x = pitch;
-      spinPivot.rotation.set(axis === 'x' ? spin : 0, axis === 'y' ? spin : 0, axis === 'z' ? spin : 0);
+      const view = illustration ? model.userData.illustrationView : null;
+      const angle = view?.spin ?? spin;
+      pitchRig.rotation.x = view?.pitch ?? pitch;
+      spinPivot.rotation.set(axis === 'x' ? angle : 0, axis === 'y' ? angle : 0, axis === 'z' ? angle : 0);
       (model.userData.pose || model.userData.demonstrate)?.(progress);
       // Browser zoom changes devicePixelRatio. Pinch zoom changes visualViewport.scale.
       // Limit total pixels to bound memory for warmed frames, even on wide displays.

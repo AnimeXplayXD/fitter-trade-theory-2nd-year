@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Templates and gauges (2.1.123) · Assembly – 1 | Fitter Trade Theory</title>
+  <script>
+    try {
+      const t = localStorage.getItem('fitter-theme-v1') || 'dark';
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    } catch {}
+    if (window.self !== window.top || new URLSearchParams(window.location.search).has('embed')) {
+      document.documentElement.classList.add('is-embedded');
+    }
+  </script>
+  <link rel="icon" href="../../assets/workshop-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="gauges.css">
+</head>
+<body class="topic-page-body">
+  <header class="topbar standalone-bar">
+    <div class="topbar-left">
+      <a href="../../index.html#/01-assembly/06-templates-and-gauges" class="icon-btn">← Assembly Dialer</a>
+      <span class="chapter-pill">Topic 06 · Lesson 2.1.123</span>
+    </div>
+    <button type="button" id="local-theme-toggle" class="icon-btn">Light</button>
+  </header>
+  <main class="topic-page-main">
+    <div class="topic-container">
+      <section class="sheet-card lesson-hero" aria-label="3D inspection tools">
+        <header class="topic-header">
+          <div class="topic-meta-row">
+            <span class="lesson-chip">Lesson 2.1.123</span>
+            <span class="topic-meta-text">Module 01 · Topic 06 of 18 · NIMI pp. 26–30</span>
+          </div>
+          <h1 class="topic-title">Templates &amp; Gauges</h1>
+          <p class="topic-lead">A line of light between two edges can reveal a poor fit. Inspect five workshop tools, then use them to check a profile, a thread, a clearance and a bore.</p>
+        </header>
+        <div class="hero-tools seg-group">
+          <button class="seg-btn" id="spin-toggle" aria-pressed="false">Auto-rotate</button>
+          <button class="seg-btn" id="view-reset">Reset view</button>
+        </div>
+        <div class="studio-stage">
+          <canvas id="gauge-canvas" role="img" aria-label="Folding screw pitch gauge"></canvas>
+          <div class="viewer-hint">Drag or use arrow keys</div>
+        </div>
+        <div class="model-picker">
+          <div class="seg-group" id="gauge-picker" role="group" aria-label="Select a 3D gauge"></div>
+        </div>
+        <div class="render-caption-bar" id="model-caption" aria-live="polite"></div>
+      </section>
+
+      <section class="lesson-objectives">
+        <h2 class="section-heading">What you’ll learn</h2>
+        <ul class="obj-list">
+          <li>Explain how templates save material and speed up repeated layouts.</li>
+          <li>Choose a gauge for the feature and identify a screw pitch blade by its markings.</li>
+          <li>Compare radii and fillets, combine feeler leaves and transfer a small bore measurement.</li>
+        </ul>
+        <p>A <strong>gauge</strong> checks a feature against a known size or form, or transfers a dimension to a measuring instrument. It lets a fitter inspect repeated parts consistently, even where a rule cannot reach.</p>
+      </section>
+
+      <section class="workshop" aria-labelledby="templates">
+        <h2 class="section-heading" id="templates">Checking a profile</h2>
+        <p>A <strong>template</strong>, also called a profile gauge, reproduces the required outline. A fitter can trace around a steel sheet template to mark a blank, guide a cut or check the angle and contour after forming.</p>
+        <div class="sheet-card bench">
+          <figure><svg id="template-art" viewBox="0 0 460 264" role="img" aria-label="Template and matching workpiece"></svg></figure>
+          <div class="controls">
+            <span class="tag">Templates · Figures 1–5</span>
+            <h3>Bring the edges together</h3>
+            <div id="profile-types" class="seg-group" role="group" aria-label="Workpiece"></div>
+            <label for="approach">Template travel <output id="travel"></output></label>
+            <input id="approach" type="range" min="0" max="100" value="65">
+            <button id="seat" class="action-btn">Seat template</button>
+            <p id="template-note" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="notes-grid">
+          <article class="note-card"><h3>Why use a pattern?</h3>
+            <p>Measure and mark one pattern for many identical parts. Move it around the sheet before marking to find an economical starting point and reduce waste. The drawing alone may make the best arrangement hard to see.</p></article>
+          <article class="note-card"><h3>What to mark on the template</h3>
+            <p>Record the job or contract number, plate size and thickness, quantity, bending or folding instructions, drilling requirements, cutting instructions and an assembly reference mark.</p></article>
+        </div>
+
+        <h2 class="section-heading">From a duct to a flat pattern</h2>
+        <p>Before cutting and forming sheet metal, develop each curved surface on the flat. Datum lines locate the intersections so matching edges meet after rolling.</p>
+        <div class="sheet-card bench">
+          <figure><svg id="pattern-art" viewBox="0 0 460 300" role="img" aria-label="Sheet-metal layout"></svg></figure>
+          <div class="controls">
+            <span class="tag">Sheet metal · Figures 6–10</span>
+            <h3 id="pattern-title">Chimney smoke cowl</h3>
+            <div id="patterns" class="seg-group" role="group" aria-label="Fabrication drawing"></div>
+            <p id="pattern-note" aria-live="polite"></p>
+          </div>
+        </div>
+        <p>The cowl uses 250 mm duct. The book marks the developed width as 786 mm. Using π × 250 gives 785.40 mm, or 196.35 mm per quarter. Confirm the shop cutting size and add the specified allowances separately.</p>
+        <p>The square-to-round transition joins ducts of approximately equal area. The drawing office supplies a scale layout with full-size dimensions. Use the marked sizes and add seam and joint allowances before cutting.</p>
+
+        <h2 class="section-heading">Reading a screw pitch gauge</h2>
+        <p>Each hardened spring-steel blade has a standard thread form cut along about 25–30 mm of its edge. The blade carries its pitch. The case identifies the standard and range, such as 0.35–5.00 mm. Some sets carry metric blades at one end and British Standard Whitworth or Fine blades (BSW or BSF) at the other.</p>
+        <div class="sheet-card bench">
+          <figure><svg id="thread-art" viewBox="0 0 460 264" role="img" aria-label="Pitch blade against thread"></svg></figure>
+          <div class="controls">
+            <span class="tag">Screw pitch · Figures 1–2</span>
+            <h3>Check every tooth</h3>
+            <div class="seg-group" id="thread-types" role="group" aria-label="Thread location"></div>
+            <label for="thread">Thread on the part</label>
+            <select id="thread">
+              <option value="1.5">Metric · 1.50 mm</option>
+              <option value="2">Metric · 2.00 mm</option>
+              <option value="16">Whitworth · 16 TPI</option>
+            </select>
+            <label for="pitch">Gauge blade</label>
+            <select id="pitch">
+              <option value="1.25">Metric · 1.25 mm</option>
+              <option value="1.5" selected>Metric · 1.50 mm</option>
+              <option value="2">Metric · 2.00 mm</option>
+              <option value="16">Whitworth · 16 TPI</option>
+              <option value="18">Whitworth · 18 TPI</option>
+            </select>
+            <p id="pitch-result" class="reading" aria-live="polite"></p>
+          </div>
+        </div>
+        <p>Place the entire cut edge on the external thread or inside the threaded hole. Check both tooth spacing and profile along its full length. Metric pitch is the distance between adjacent crests in millimetres. For a blade marked in threads per inch (TPI), divide 25.4 by the TPI to find that distance.</p>
+
+        <h2 class="section-heading">Radius and fillet gauges</h2>
+        <p>A drawing may specify a round on an outside edge or a fillet where two steps meet. Match a concave blade to an external round and a convex blade to an internal fillet. Use this comparison on turned shoulders, corners filed to shape and curves produced by a milling cutter.</p>
+        <div class="sheet-card bench">
+          <figure><svg id="radius-art" viewBox="0 0 460 264" role="img" aria-label="Gauge radius and workpiece radius"></svg></figure>
+          <div class="controls">
+            <span class="tag">Workshop gauges · Figures 1–12</span>
+            <h3>Read the gap</h3>
+            <div id="radius-types" class="seg-group" role="group" aria-label="Corner type"></div>
+            <label for="radius">Blade radius <output id="radius-value"></output></label>
+            <input id="radius" type="range" min="1" max="25" step=".5" value="10">
+            <p id="radius-result" class="reading" aria-live="polite"></p>
+          </div>
+        </div>
+        <p>Clean the gauge, check it for damage and remove burrs from the workpiece. Swing out the leaf marked with the drawing radius. Check it square to the surface. For an unknown radius, change leaves until the edges meet evenly. If the drawing requires a different radius, check the available stock before filing or machining the part.</p>
+        <div class="notes-grid">
+          <article class="note-card"><h3>Folding sets</h3><p>Each hardened sheet-metal leaf swings independently and carries its engraved size. Sets may combine both profiles on each leaf or group them at opposite ends. The three ranges are 1–7 mm, 7.5–15 mm and 15.5–25 mm, all in 0.5 mm steps.</p></article>
+          <article class="note-card"><h3>Individual gauges</h3><p>A single gauge usually carries both an inside and an outside radius. Individual sizes run from 1 to 100 mm in 1 mm steps. A mark of R15 means a radius of 15 mm.</p></article>
+        </div>
+
+        <h2 class="section-heading">Measuring a clearance</h2>
+        <p>A feeler gauge holds hardened and tempered steel leaves in a steel case. The thickness is marked on each leaf. Choose the fewest leaves that give the required thickness, keep them flat and feel for a slight, even pull as you withdraw them.</p>
+        <div class="sheet-card bench">
+          <figure><svg id="feeler-art" viewBox="0 0 460 264" role="img" aria-label="Feeler stack between mating faces"></svg></figure>
+          <div class="controls">
+            <span class="tag">Figures 13–14 · BIS Set No. 4</span>
+            <h3>Build a stack</h3>
+            <label for="gap">Clearance <output id="gap-value"></output></label>
+            <input id="gap" type="range" min="3" max="100" value="35">
+            <div id="leaves" class="seg-group" role="group" aria-label="Leaf thicknesses in millimetres"></div>
+            <div class="seg-group">
+              <button class="action-btn" id="fewest">Use fewest leaves</button>
+              <button class="action-btn is-secondary" id="clear">Clear</button>
+            </div>
+            <p id="stack-result" class="reading" aria-live="polite"></p>
+          </div>
+        </div>
+        <div id="stack-math"></div>
+        <div class="notes-grid">
+          <article class="note-card"><h3>Leaf sizes</h3><p>The lesson describes four Indian Standard sets, Nos. 1–4. Counts and ranges vary. Sizes span 0.03–1 mm with increments as fine as 0.01 mm. Leaves are usually 100 mm long. Set No. 4 uses the 13 sizes above to make many combinations.</p></article>
+          <article class="note-card"><h3>Where feel matters</h3><p>Check mating faces and bearing clearances, set spark plug gaps or set the distance between a fixture’s setting block and the cutter. A light drag takes practice to judge. Never force a thick leaf into a gap.</p></article>
+        </div>
+
+        <h2 class="section-heading">Transferring a small bore</h2>
+        <p>A small-hole gauge has a precision-machined, hardened steel split ball. Its two halves touch opposite sides of the bore. This simple tool transfers the size to an outside micrometer and is generally less precise than a dedicated bore gauge.</p>
+        <div class="sheet-card bench">
+          <figure><svg id="bore-art" viewBox="0 0 460 264" role="img" aria-label="Small-hole gauge at the selected depth"></svg></figure>
+          <div class="controls">
+            <span class="tag">Figure 15 · Two-point contact</span>
+            <h3>Check along the bore</h3>
+            <div class="seg-group" id="depths" role="group" aria-label="Bore depth"></div>
+            <label for="span">Contact span <output id="span-value"></output></label>
+            <input type="range" id="span" min="760" max="804" value="770">
+            <button class="action-btn" id="transfer">Lock and transfer</button>
+            <p class="reading" id="bore-result" aria-live="polite"></p>
+          </div>
+        </div>
+        <p>Choose a head suited to the bore. Insert it slightly undersize, expand gently to light contact and lock it. Withdraw without disturbing the setting and measure across the contacts. Repeat at several depths and directions to check for taper or ovality. The example magnifies the clearance.</p>
+
+        <h2 class="section-heading">Looking after gauges</h2>
+        <ol class="care">
+          <li>Check for rust, flaws and burrs before use. Clean and correct defects before inspection. Set aside damaged gauges for verification.</li>
+          <li>Keep gauges free from impacts. Never hammer a gauge into place.</li>
+          <li>Inspect for wear periodically. Set the interval according to use and working conditions.</li>
+          <li>Reserve gauges for inspection. Keep marking and cutting work for templates.</li>
+        </ol>
+        <footer class="shell-footer">
+          <span>NIMI · Fitter Trade Theory, 2nd year · Exercise 2.1.123</span>
+          <a href="../../Fitter%20-%202nd%20Year%20-%20TT%20(2022)%20(1).pdf#page=42" target="_blank" rel="noopener">Original figures · pages 26–30 ↗</a>
+        </footer>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="gauges.js"></script>
+</body>
+</html>

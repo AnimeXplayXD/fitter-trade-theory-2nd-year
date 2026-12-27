@@ -7,7 +7,7 @@ This file tracks **what is completed**, **what comes next**, **issues we encount
 ## Midnight and silver refinement
 
 - Module icons move around fixed SVG pivots before navigation. The shell waits for the incoming model, fades between pages and restores the original card position on return.
-- All six live lessons begin with the 3D stage. The sine bar setup follows its model. The drawing buffer tracks display density and touch zoom.
+- All seven live lessons begin with the 3D stage. The sine bar setup follows its model. The drawing buffer tracks display density and touch zoom.
 - The dial uses one numbered toggle and localized blur behind labels. Calculations use a solid black panel. Future strokes stay hidden until playback reaches them.
 - The earlier appearance and dial decisions below are retained as project history.
 
@@ -17,31 +17,33 @@ This file tracks **what is completed**, **what comes next**, **issues we encount
 - The rotary dial keeps its bounded 18-topic range and fixed pointer. It no longer draws a rule beneath the labels. Its input, inertia, and snap share one animation frame scheduler.
 - The shell waits for lesson readiness before switching visible frames. It keeps at most four frames, warms adjacent lessons, and offers a retry if a page fails to initialize.
 - Phase 1 now has six fasteners and five set-screw points in the shared Three.js studio. The other live topics keep their model inventories and teaching diagrams, with additional demonstrations for driver engagement, wrench use, jam nuts and key seating, and a filing stroke. The sine-bar preview has a 3D view synchronized with its existing controls.
-- The studio pauses when hidden, releases replaced geometry, and offers a labeled projection of the selected model on devices without WebGL. Templates and Gauges remains the next new lesson.
+- The studio pauses when hidden, releases replaced geometry, and offers a labeled projection of the selected model on devices without WebGL.
 
 ## Current Status
 - **Active branch:** `main` only (all commits & pushes go directly to `main`, deploying automatically to GitHub Pages).
 - **Architecture:** 8-module interactive Home menu (`index.html`) → expanding card transition → warm LRU `<iframe>` crossfade pool + bounded morphing half-circle dialer (`js/dial.js`) → numbered folder tree (`chapters/01-assembly/*.html`).
 - **Completed:**
-  - Shell, hash router (`js/router.js`), Dark drafting / Light vellum theme sync, inline SVG favicon.
-  - Black dot-grid single-line SVG handwriting calculation engine (`js/handwriter.js`) with playback controls and MathML mirror.
+  - Shell, hash router (`js/router.js`), midnight and light theme sync, inline SVG favicon.
+  - Solid black single-line SVG handwriting calculation engine (`js/handwriter.js`) with playback controls and MathML mirror.
   - Interactive 8-module Home menu with hover/focus/tap SVG mechanisms + expanding transition.
-  - Bounded morphing half-circle dialer expanding from a miniature left-edge orb (`30×60 px`), mobile-only haptic vibration (`navigator.vibrate(10)`, zero audio/sound toggle), auto-collapse on main screen interaction, **no background behind topic names**, **no full-screen blur/dim**.
+  - Bounded morphing half-circle dialer expanding from a miniature left-edge orb (`30×60 px`), mobile-only haptic vibration (`navigator.vibrate(10)`, zero audio/sound toggle), auto-collapse on main screen interaction, a frosted backing behind the topic names and one numbered toggle.
   - Top-bar **Legacy icon button** (replaces inline legacy links/buttons on cards and topic pages).
   - Zero-shutter warm `<iframe>` pool (up to 4 frames with GPU opacity crossfade).
   - `chapters/01-assembly/09-sine-bar.html` (early interactive preview built out of order; quiz removed).
   - **Phase 1 — `chapters/01-assembly/01-screws-and-fasteners.html`** (Lesson 2.1.115 — complete PDF pages 1–4 transfer with 2 studio 3D renders in `chapters/01-assembly/assets/`, clamping/head/point/special-screw simulators, designation decoder, black dot-grid IS:1367 property class calculator, full chemical composition & nut mating tables, and zero quiz).
   - **Zero-dependency interactive 3D renderer (`js/mini3d.js`)** — lightweight Canvas 2D procedural 3D engine with Blinn-Phong lighting, fixed mechanical axis line, drag-to-spin with inertia, auto-spin respecting reduced motion, and Dark/Light theme adaptation.
   - **Phase 2 — `chapters/01-assembly/02-screwdrivers-spanners-power-tools.html`** (Lessons 2.1.116–118 — PDF pages 21–28 / printed pages 5–12: 9 axis-locked rotatable 3D tools, screwdriver specification/fit simulator & precautions, 8-piece open-end vs ring spanner comparison, special-purpose spanners, adjustable spanner pull-direction simulator, pneumatic/power tools, bolt preload & incremental tightening sequence, `T = F × L` lever simulator + black dot-grid handwritten calculation panel, torque table correcting M4 `270 Nm` → `2.70 N·m*`, 10-item care/maintenance checklist & 6 wear parts; zero quiz).
-  - **Dialer responsiveness & extended hit-zone update** — instant `pointerdown` open on `.dialer-mini` (zero click delay) and expanded drag/hold/wheel hit zone covering the floating topic names while keeping zero background behind names.
+  - **Dialer responsiveness & extended hit-zone update** — instant `pointerdown` open on `.dialer-mini` (zero click delay) and expanded drag/hold/wheel hit zone covering the floating topic names with a local blur behind names.
   - **Photorealistic smooth WebGL 3D studio engine (`js/studio3d.js` + `js/vendor/`)** — vendored Three.js r170 (`three.module.min.js`, `RoomEnvironment.js`, MIT license, offline-safe, zero CDN), brushed/lathe-turned/knurled/stippled PBR textures, continuous helical threads, CNC chamfered hex nuts, spline-fluted handles, ACES tone mapping, softbox studio reflections, and `fitter:visibility` pause hook in `js/app.js`.
   - **Phase 2 upgraded to photorealistic smooth 3D** — all 9 tools in `02-screwdrivers-spanners-power-tools.html` rebuilt with rounded bevels, knurling, smooth flutes, and zero faceted edges.
   - **Phase 3 — `chapters/01-assembly/03-locking-devices.html`** (Lesson 2.1.119 — PDF pages 29–30 / printed pages 13–14: all 11 smooth 3D locking device assemblies rotating on fixed vertical axis, live vibration loosening simulator, split-pin Fig 5 designation builder + Fig 6 4-use gallery, and complete locking reference table; zero quiz).
   - **Phase 4 — `chapters/01-assembly/04-keys-and-splines.html`** (Lesson 2.1.120 — PDF pages 31–39 / printed pages 15–23: 11 smooth studio 3D key & spline models, live proportions calculator + black dot-grid handwriting for all 5 PDF formulas/examples, Fig 3 feather-key fits, 5-step key puller Fig 20 walkthrough, IS 2048–1983 key forms A–J, and complete Tables 1–4 with flagged Table 2/p. 21 errata; zero quiz).
   - **Phase 5 — `chapters/01-assembly/05-special-files.html`** (Lessons 2.1.121–122 — PDF pages 40–41 / printed pages 24–25: 11 smooth studio 3D special files, live animated profile-to-workpiece contour matcher, rasp/abrasive/Dreadnought notes, and comparison table; zero quiz).
-- **Next Up:**
-  - **Phase 6:** `chapters/01-assembly/06-templates-and-gauges.html` (Lesson 2.1.123 — starts PDF page 42: templates, screw pitch gauges, radius/fillet gauges, feeler & hole gauges) using `js/studio3d.js` smooth 3D.
-  - Followed strictly in order by Phases 7–18 (one topic per phase).
+  - **Phase 6 — `chapters/01-assembly/06-templates-and-gauges.html`** (Lesson 2.1.123, PDF pages 42–46, printed pages 26–30). Five 3D tools demonstrate blade selection, duct checking and two-point contact. Interactive drawings cover profiles, smoke-cowl developments, the square-to-round transition, thread forms, radii and fillets. The clearance exercise combines the 13 leaves in BIS Set No. 4 with a handwritten total. The bore exercise transfers measurements at three depths.
+- **Next Up**
+  - **Phase 7 — Slip gauges** (Lesson 2.1.124, starting on PDF page 47). Build the M112, M103 and M46 sets, wringing demonstrations, grades and care instructions.
+  - Follow with Phases 8–18 in order.
+
 
 ---
 

@@ -41,6 +41,7 @@ The course pairs midnight blue and silver with a light theme. Each live lesson o
 │   ├── dial.js                                 # Bounded zero-glitch morphing half-circle dialer
 │   ├── handwriter.js                           # Reusable single-line SVG handwriting engine
 │   ├── studio3d.js                             # Photorealistic smooth WebGL studio 3D engine (Three.js r170)
+│   ├── gauge-models.js                         # Folding gauges, disc template and small-hole gauge
 │   ├── vendor/                                 # Local Three.js r170 + RoomEnvironment + MIT license
 │   ├── mini3d.js                               # Legacy Canvas 2D 3D fallback
 │   └── quiz.js                                 # Retained in repo (currently paused/unused)
@@ -54,8 +55,9 @@ The course pairs midnight blue and silver with a light theme. Each live lesson o
 │   │   ├── 03-locking-devices.html             # Phase 3 (done — smooth studio 3D)
 │   │   ├── 04-keys-and-splines.html            # Phase 4 (done — smooth studio 3D)
 │   │   ├── 05-special-files.html               # Phase 5 (done — smooth studio 3D)
+│   │   ├── 06-templates-and-gauges.html        # Phase 6 with gauges.js and gauges.css
 │   │   ├── 09-sine-bar.html                    # Early interactive preview (quiz removed)
-│   │   └── ... (06–18 added sequentially)
+│   │   └── ... (07–18 added sequentially)
 │   ├── 02-gauges/                              # Planned after Module 01
 │   ├── 03-pipes-and-fittings/                  # Planned after Module 02
 │   ├── 04-drill-jig/                           # Planned after Module 03
@@ -76,8 +78,8 @@ Work advances strictly in syllabus order from Topic 01 to Topic 18. (`09-sine-ba
 | Phase 3 | 2.1.119 | Locking devices | **Done** *(smooth studio 3D)* |
 | Phase 4 | 2.1.120 | Keys and splines | **Done** *(smooth studio 3D)* |
 | Phase 5 | 2.1.121–122 | Special files | **Done** *(smooth studio 3D)* |
-| Phase 6 | 2.1.123 | Templates and gauges | **Next** |
-| Phase 7 | 2.1.124 | Slip gauges | Queued |
+| Phase 6 | 2.1.123 | [Templates and gauges](https://animexplayxd.github.io/fitter-trade-theory-2nd-year/#/01-assembly/06-templates-and-gauges) | **Done** · 5 models and 6 interactive diagrams |
+| Phase 7 | 2.1.124 | Slip gauges | **Next** |
 | Phase 8 | 2.1.125 | Slip gauge applications | Queued |
 | Phase 9 | 2.1.126 | Sine bar | Early preview (quiz removed) |
 | Phase 10 | 2.1.127 | Specification and quality | Queued |

@@ -1,0 +1,76 @@
+.obj-list { color: var(--text-secondary); }
+.workshop > p, .lesson-objectives p, .care {
+  max-width: 84ch;
+  color: var(--text-secondary);
+  line-height: 1.75;
+  margin-bottom: 24px;
+}
+.workshop strong, .lesson-objectives strong { color: var(--text-primary); }
+.workshop .section-heading { margin-top: clamp(36px, 5vw, 64px); }
+.bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(340px, 1fr);
+  margin-bottom: 20px;
+}
+.bench figure {
+  margin: 0;
+  display: grid;
+  align-items: center;
+  background: radial-gradient(ellipse at 50% 25%, var(--stage-mid), var(--stage-base));
+  padding: clamp(8px, 2vw, 28px);
+}
+.bench svg { display: block; width: 100%; overflow: visible; }
+.bench svg text {
+  fill: var(--text-primary);
+  font: 650 16px var(--font-sans);
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+.metal { fill: var(--work-fill); stroke: var(--work-stroke); stroke-width: 1.6; }
+.blade { fill: var(--accent-dim); stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.edge { stroke: var(--accent); fill: none; stroke-width: 2.4; stroke-linejoin: round; }
+.datum { fill: none; stroke: var(--text-muted); stroke-dasharray: 6 5; stroke-width: 1.2; }
+.detail { fill: none; stroke: var(--steel-hi); stroke-width: 1.5; }
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 13px;
+  padding: clamp(18px, 3vw, 38px);
+  justify-content: center;
+}
+.controls h3 { font-size: clamp(1.18rem, 2.1vw, 1.6rem); letter-spacing: -.03em; margin: 0; line-height: 1.2; }
+.controls :is(p,label) { margin: 0; color: var(--text-secondary); font-size: .93rem; }
+.controls label { display: flex; justify-content: space-between; width: 100%; }
+.controls output, .tag { color: var(--accent); font: 650 .8rem/1.5 var(--font-mono); }
+.controls .reading { padding-top: 14px; border-top: 1px solid var(--border-subtle); width: 100%; }
+.controls .reading[data-fit="true"] { color: var(--ok); }
+.controls .seg-btn, .controls .action-btn { min-height: 44px; border-radius: 12px; font: 650 .85rem var(--font-sans); }
+.controls select {
+  padding: 8px 10px;
+  width: 100%;
+  min-height: 44px;
+  font-size: 1rem;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+}
+.controls input { min-height: 36px; margin: 0; }
+.controls button:disabled { opacity: .55; cursor: default; }
+#stack-math:empty { min-height: 212px; }
+#leaves { display: grid; grid-template-columns: repeat(auto-fit,minmax(54px,1fr)); width: 100%; }
+#leaves button { padding: 4px; font-variant-numeric: tabular-nums; }
+.care { padding-left: 22px; }
+.care li { padding: 0 0 10px 6px; }
+.care li::marker { color: var(--accent); }
+@media (max-width: 790px) {
+  .bench { grid-template-columns: minmax(0, 1fr); }
+  .bench svg { max-width: 490px; margin: auto; }
+  .controls { gap: 10px; }
+  .controls :is(input, select, button) { scroll-margin-top: 72px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bench .moving { animation: seat 360ms var(--ease-out); }
+  @keyframes seat { from { transform: translateY(-18px); opacity: .35; } }
+}
