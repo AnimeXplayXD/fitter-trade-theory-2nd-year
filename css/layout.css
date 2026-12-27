@@ -1,8 +1,8 @@
 /* Layout & component styles for Fitter Trade Theory (2nd Year)
  * - Home menu (8 interactive module cards with animated SVG mechanisms)
  * - Expanding card-to-chapter transition overlay
- * - Full-viewport connected topic iframe + completely background-transparent rotary wheel overlay
- * - Shared topic page styles (diagram sheet, black dot-grid calc panel, notes, table, accessible quiz)
+ * - Full-viewport connected topic iframe + rotary wheel with a frosted label area
+ * - Shared topic page styles (diagram sheet, black calculation panel, notes, table, accessible quiz)
  */
 
 *, *::before, *::after {
@@ -18,7 +18,7 @@ html, body {
   font-family: var(--font-sans);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -86,8 +86,9 @@ button, input, select {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 0 16px;
-  background: var(--bg-surface);
+  padding: 0 clamp(18px, 5vw, 84px);
+  background: var(--chrome);
+  backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -151,7 +152,7 @@ button, input, select {
   padding: 5px 10px;
   background: var(--bg-panel);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
+  border-radius: 99px;
   color: var(--text-secondary);
   font-size: 0.8rem;
   font-weight: 500;
@@ -209,78 +210,70 @@ button, input, select {
 
 /* ================= Home: 8-Module Menu ================= */
 .home-view {
-  max-width: 1360px;
+  max-width: 1580px;
   margin: 0 auto;
-  padding: clamp(16px, 3vw, 38px) clamp(16px, 4vw, 54px) 56px;
+  padding: 0 clamp(18px, 5vw, 84px) 64px;
 }
 
 .home-hero {
   position: relative;
-  display: grid;
-  min-height: clamp(420px, 48vw, 575px);
-  align-items: center;
-  overflow: hidden;
   isolation: isolate;
-  margin-bottom: clamp(34px, 5vw, 68px);
-  padding: clamp(24px, 6vw, 78px);
-  border: 1px solid #51483e;
-  border-radius: var(--radius-lg);
-  color: #f7efe6;
-  background: #24211d url("../assets/workshop-hero.webp") center 55% / cover no-repeat;
-  box-shadow: var(--shadow-panel);
+  display: grid;
+  align-items: center;
+  min-height: clamp(440px, 43vw, 665px);
+  margin: 0 clamp(-84px, -5vw, -18px) clamp(36px, 4vw, 64px);
+  padding: clamp(42px, 5vw, 90px) clamp(24px, 7vw, 112px);
+  background: #030d1d url("../assets/precision-gear.webp") center / cover no-repeat;
+  color: #f6f9ff;
 }
-
 .home-hero::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, #191612 0%, #191612e8 26%, #19161280 55%, #19161212 86%);
+  background: linear-gradient(90deg, #020b19a8, #020b1960 38%, transparent 67%);
 }
-
-.home-hero-main { max-width: 36rem; }
-
+.home-hero-main { max-width: 43%; }
 .home-eyebrow {
-  margin: 0 0 20px;
-  color: #e0ba91;
+  margin: 0 0 18px;
+  color: #a0caff;
+  letter-spacing: .12em;
+  font-size: .8rem;
   text-transform: uppercase;
-  letter-spacing: 0.17em;
-  font-size: 0.76rem;
-  font-weight: 650;
+  font-weight: 700;
 }
-
 .home-title {
-  margin: 0 0 20px;
-  font: 400 clamp(3.4rem, 7vw, 7.4rem) / 0.93 var(--font-display);
-  letter-spacing: -0.055em;
+  margin: 0 0 24px;
+  font: 750 clamp(3rem, 6.25vw, 6.6rem)/1.01 var(--font-display);
+  letter-spacing: -.065em;
+  background: linear-gradient(168deg, #fff 35%, #acc9ed);
+  background-clip: text;
+  color: transparent;
 }
-
 .home-lead {
+  text-wrap: balance;
   margin: 0;
-  max-width: 34ch;
-  font-size: clamp(1rem, 1.4vw, 1.17rem);
-  color: #e8dfd2;
+  max-width: 35ch;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  color: #c5d3e8;
+  line-height: 1.58;
 }
-
 .hero-action {
   display: inline-flex;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
   min-height: 48px;
-  margin-top: 26px;
-  padding: 10px 18px;
-  border-radius: var(--radius-sm);
-  background: #ead5bb;
-  color: #28221b;
-  font-weight: 700;
+  margin-top: 28px;
+  padding: 10px 22px;
+  border-radius: 99px;
+  background: #edf6ff;
+  color: #0a2242;
+  font-weight: 750;
   transition: background-color var(--t-fast), transform var(--t-med) var(--ease-out);
 }
-
-.hero-action:hover {
-  background: #f7e9d8;
-  text-decoration: none;
-  transform: translateY(-2px);
-}
+.hero-action span { font: 1.3rem/1 system-ui; }
+.hero-action:hover { background: #cde4ff; text-decoration: none; }
+.hero-action.is-opening { transform: scale(.975); }
 
 .modules-header {
   display: flex;
@@ -293,7 +286,7 @@ button, input, select {
 
 .modules-header .section-heading {
   margin: 0;
-  font: 400 clamp(1.75rem, 4vw, 2.8rem)/1.1 var(--font-display);
+  font: 750 clamp(1.85rem, 3vw, 2.65rem)/1.12 var(--font-display);
   letter-spacing: -0.035em;
   text-transform: none;
 }
@@ -307,22 +300,33 @@ button, input, select {
 .modules-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: 20px;
 }
 @media (max-width: 1080px) {
   .modules-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 580px) {
+@media (max-width: 740px) {
   .home-hero {
     align-items: end;
-    background-position: 60% 45%;
+    min-height: 0;
+    padding: clamp(200px, 59vw, 330px) 7vw 36px;
+    background-size: auto clamp(288px, 84vw, 482px);
+    background-position: 88% top;
   }
   .home-hero::before {
-    background: linear-gradient(0deg, #171410 1%, #181510e8 39%, #19161238 88%);
+    background: linear-gradient(0deg, #030d1d 0 49%, transparent 82%);
   }
-  .modules-grid { grid-template-columns: 1fr; }
+  .home-hero-main { max-width: 100%; }
+  .home-eyebrow { margin-bottom: 10px; font-size: .7rem; }
+  .home-title { font-size: clamp(2.8rem, 11vw, 4.3rem); margin-bottom: 15px; }
+  .home-title br { display: none; }
+  .home-lead { font-size: .96rem; }
+  .hero-action { margin-top: 18px; }
+}
+@media (max-width: 580px) {
+  .modules-grid { grid-template-columns: 1fr; gap: 16px; }
 }
 
 .module-card {
@@ -335,9 +339,8 @@ button, input, select {
   overflow: hidden;
   transition: transform var(--t-med) var(--ease-out), border-color var(--t-fast), box-shadow var(--t-med) var(--ease-out);
 }
-.module-card:hover,
-.module-card:focus-within {
-  transform: translateY(-4px);
+.module-card.is-previewing,
+.module-card:has(:focus-visible) {
   border-color: var(--accent-border);
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
 }
@@ -362,24 +365,26 @@ button, input, select {
 
 .mech-stage {
   position: relative;
-  height: 112px;
+  height: 154px;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(ellipse at 50% 20%, var(--bg-elevated), var(--bg-surface) 75%);
+  background: radial-gradient(ellipse at 50% 110%, var(--stage-light), var(--stage-mid) 62%, var(--stage-base));
   border-bottom: 1px solid var(--border-subtle);
   padding: 10px 14px;
 }
 .mech-stage svg {
   width: 100%;
-  max-width: 190px;
-  height: 86px;
-  overflow: visible;
+  max-width: 208px;
+  height: 100px;
+  margin-top: 17px;
+  overflow: hidden;
 }
 .mech-num-tag {
   position: absolute;
-  top: 8px;
-  left: 10px;
+  top: 15px;
+  left: 18px;
   font-family: var(--font-mono);
   font-size: 0.68rem;
   font-weight: 700;
@@ -388,8 +393,8 @@ button, input, select {
 }
 .mech-status {
   position: absolute;
-  top: 8px;
-  right: 10px;
+  top: 12px;
+  right: 15px;
   font-family: var(--font-mono);
   font-size: 0.62rem;
   font-weight: 700;
@@ -406,7 +411,8 @@ button, input, select {
 }
 
 .module-body {
-  padding: 14px 14px 10px;
+  padding: 20px;
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -414,7 +420,8 @@ button, input, select {
 }
 .module-title {
   margin: 0;
-  font-size: 1.04rem;
+  font-size: 1.2rem;
+  letter-spacing: -.035em;
   font-weight: 700;
   line-height: 1.25;
   color: var(--text-primary);
@@ -426,96 +433,51 @@ button, input, select {
 }
 .module-desc {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: 0.88rem;
+  line-height: 1.65;
   color: var(--text-secondary);
 }
 
-.module-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 9px 14px 11px;
-  border-top: 1px solid var(--border-subtle);
-  background: var(--bg-elevated);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-}
-.module-legacy-link {
-  color: var(--text-secondary);
-  font-weight: 600;
-}
-.module-legacy-link:hover {
-  color: var(--accent);
-}
 .module-open-cue {
   display: inline-block;
-  margin-top: 12px;
+  margin-top: auto;
+  padding-top: 18px;
+  font-size: .88rem;
   color: var(--accent);
   font-weight: 700;
 }
 
-/* Mechanism animations reacting to hover, focus, or active tap */
-.mech-spin-cw,
-.mech-spin-ccw,
-.mech-slide-x,
-.mech-slide-y,
-.mech-swing,
-.mech-bubble,
-.mech-drop {
-  transition: transform 420ms var(--ease-out), opacity 300ms ease;
+/* Mechanism pivots use the SVG viewBox, independent of the card's screen location. */
+.mech-stage [class^="mech-"] {
+  transform-box: view-box;
+  transition: transform 320ms cubic-bezier(.2,.7,.25,1), opacity 300ms ease;
 }
-.mech-spin-cw { transform-box: fill-box; transform-origin: center; }
-.mech-spin-ccw { transform-box: fill-box; transform-origin: center; }
-.mech-swing { transform-box: fill-box; transform-origin: 78% 50%; }
+.module-card.is-previewing { --travel: .28; }
+.module-card.is-opening { --travel: 1; }
+.mech-spin-cw { transform: rotate(calc(var(--travel, 0) * 103deg)); }
+.mech-spin-ccw { transform: rotate(calc(var(--travel, 0) * -143deg)); }
+.mech-slide-x { transform: translateX(calc(var(--travel, 0) * 21px)); }
+.mech-slide-y { transform: translateY(calc(var(--travel, 0) * 10px)); }
+.mech-swing { transform: rotate(calc(var(--travel, 0) * -26deg)); }
+.mech-bubble { transform: translateX(calc(var(--travel, 0) * 18px)); }
+.mech-drop { transform: translateY(calc(var(--travel, 0) * 10px)); }
 
-.module-card:hover .mech-spin-cw,
-.module-card:focus-within .mech-spin-cw,
-.module-card:active .mech-spin-cw {
-  transform: rotate(90deg);
-}
-.module-card:hover .mech-spin-ccw,
-.module-card:focus-within .mech-spin-ccw,
-.module-card:active .mech-spin-ccw {
-  transform: rotate(-120deg);
-}
-.module-card:hover .mech-slide-x,
-.module-card:focus-within .mech-slide-x,
-.module-card:active .mech-slide-x {
-  transform: translateX(24px);
-}
-.module-card:hover .mech-slide-y,
-.module-card:focus-within .mech-slide-y,
-.module-card:active .mech-slide-y {
-  transform: translateY(15px);
-}
-.module-card:hover .mech-swing,
-.module-card:focus-within .mech-swing,
-.module-card:active .mech-swing {
-  transform: rotate(-28deg);
-}
-.module-card:hover .mech-bubble,
-.module-card:focus-within .mech-bubble,
-.module-card:active .mech-bubble {
-  transform: translateX(18px);
-}
-.module-card:hover .mech-drop,
-.module-card:focus-within .mech-drop,
-.module-card:active .mech-drop {
-  transform: translateY(11px);
-  opacity: 0.85;
-}
-
-/* ================= Expanding Card-to-Chapter Transition ================= */
-.expand-transition {
+.home-view.is-departing {
   position: fixed;
-  z-index: 250;
+  left: 0;
+  right: 0;
   pointer-events: none;
-  background: var(--bg-elevated);
-  border: 1px solid var(--accent-border);
-  border-radius: var(--radius-md);
-  transform-origin: 0 0;
-  box-shadow: var(--shadow-panel);
+}
+.is-departing .module-card, .is-departing .mech-stage * {
+  transition: none;
+}
+.coming-soon-view { position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  .home-view.is-departing { animation: fade-home 280ms ease-out forwards; }
+  @keyframes fade-home { to { opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .module-card.is-opening, .module-card.is-previewing { --travel: 0; }
 }
 
 /* ================= Chapter View (Zero-shutter warm iframe pool + morphing dialer) ================= */
@@ -596,13 +558,13 @@ button, input, select {
 
 /* Coming-soon view for Modules 2–8 */
 .coming-soon-view {
-  max-width: 760px;
+  max-width: 1040px;
   margin: 40px auto;
   padding: 0 18px 48px;
 }
 
 /* ================= BOUNDED MORPHING HALF-CIRCLE DIALER =================
- * - NO full-screen backdrop / NO dim / NO blur over the page.
+ * - Keep the blur local to the label area.
  * - The dialer HALF-CIRCLE itself has its own proper machined background.
  * - NO rectangular arrow button: miniature left-edge half-circle expands smoothly into the full dialer.
  */
@@ -622,9 +584,9 @@ button, input, select {
   position: absolute;
   left: 0;
   top: 50%;
-  width: 30px;
-  height: 60px;
-  margin-top: -30px;
+  width: 40px;
+  height: 72px;
+  margin-top: -36px;
   padding: 0 4px 0 0;
   border: 1.5px solid var(--accent-border);
   border-left: none;
@@ -656,8 +618,8 @@ button, input, select {
 }
 .dialer-mini-num {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 800;
+  font-size: 0.87rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--accent);
   line-height: 1;
@@ -674,10 +636,15 @@ button, input, select {
 }
 
 .wheel-overlay.is-open .dialer-mini {
-  transform: scale(1.35);
-  opacity: 0;
-  pointer-events: none;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  transform: translateX(5px) scale(1.34);
 }
+.wheel-overlay.is-open .dialer-mini :is(.dialer-mini-dot, .dialer-mini-ticks) {
+  visibility: hidden;
+}
+.dialer-mini:focus-visible { outline-offset: -3px; }
 
 /* Full semicircular dialer expanding instantaneously out of the mini half-circle */
 .dialer-surface {
@@ -696,16 +663,26 @@ button, input, select {
   transform-origin: 0% 50%;
   transform: translate3d(0, 0, 0) scale(0.3);
   opacity: 0;
-  will-change: transform, opacity;
+  /* A permanent opacity layer would isolate the label blur from the lesson. */
+  will-change: transform;
   transition: transform 195ms cubic-bezier(0.16, 1, 0.3, 1), opacity 90ms linear;
 }
 .dialer-surface:active {
   cursor: grabbing;
 }
-.dialer-surface:focus-visible .dialer-hub-counter {
-  outline: 1px solid var(--border-focus);
-  outline-offset: 4px;
+/* Feather the local backdrop only where the wheel labels move. */
+.dialer-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0 -6px;
+  border-radius: 0 42% 42% 0 / 0 50% 50% 0;
+  background: var(--dial-glass);
+  backdrop-filter: blur(10px) saturate(.8);
+  -webkit-backdrop-filter: blur(10px) saturate(.8);
+  mask-image: radial-gradient(ellipse 100% 51% at 0 50%, black 78%, transparent 100%);
+  pointer-events: none;
 }
+.dialer-surface:focus-visible + .dialer-mini { border-color: var(--border-focus); }
 .wheel-overlay.is-open .dialer-surface {
   transform: translate3d(0, 0, 0) scale(1);
   opacity: 1;
@@ -747,22 +724,6 @@ button, input, select {
   border-right: 6.5px solid var(--accent);
 }
 
-.dialer-hub-readout {
-  position: absolute;
-  left: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-  white-space: nowrap;
-}
-.dialer-hub-counter {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: var(--accent);
-  line-height: 1.1;
-}
 .dialer-labels {
   position: absolute;
   left: 0;
@@ -775,8 +736,7 @@ button, input, select {
   pointer-events: none;
 }
 
-/* Constant box geometry across active & inactive states -> zero reflow glitching!
- * Zero background fill behind topic names — halo keeps text crisp over any surface. */
+/* Keep the label dimensions fixed as the selection changes. */
 .dialer-option {
   position: absolute;
   left: 0;
@@ -813,7 +773,7 @@ button, input, select {
 }
 @media (max-width: 959px) {
   .dialer-opt-title {
-    max-width: 185px;
+    max-width: min(185px, 100vw - 153px);
   }
 }
 .dialer-option.is-active {
@@ -834,30 +794,6 @@ button, input, select {
   border-radius: 50%;
   background: var(--accent);
   vertical-align: middle;
-}
-
-/* Compact minimize dot inside top of hub */
-.dialer-close-btn {
-  position: absolute;
-  left: 10px;
-  top: calc(50% - 44px);
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-panel);
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  padding: 0;
-}
-.dialer-close-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
 }
 
 /* ================= Standalone Topic HTML Pages (Symmetric — NO vertical left cut!) ================= */
@@ -907,7 +843,7 @@ button, input, select {
 }
 .topic-title {
   margin: 0 0 6px;
-  font: 400 clamp(2.2rem, 5.5vw, 4.55rem) / 1.03 var(--font-display);
+  font: 750 clamp(2rem, 4.6vw, 4rem) / 1.09 var(--font-display);
   letter-spacing: -0.045em;
   text-wrap: balance;
 }
@@ -923,7 +859,7 @@ button, input, select {
   background: var(--bg-panel);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  margin-bottom: 20px;
+  margin-bottom: clamp(22px, 3.2vw, 40px);
   overflow: hidden;
   box-shadow: var(--shadow-panel);
 }
@@ -933,20 +869,16 @@ button, input, select {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 14px;
+  padding: 16px 20px;
   background: var(--bg-elevated);
   border-bottom: 1px solid var(--border-subtle);
 }
 .sheet-card-title {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
+  margin: 0;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  font-size: clamp(.95rem, 1.6vw, 1.12rem);
+  color: var(--text-primary);
+  letter-spacing: -.02em;
 }
 .diagram-viewport {
   position: relative;
@@ -961,7 +893,7 @@ button, input, select {
   display: block;
   width: 100%;
   height: auto;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .diagram-readout-strip {
@@ -1154,7 +1086,7 @@ input[type="range"]::-moz-range-thumb {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  padding: 10px 14px;
+  padding: 16px 20px;
   background: var(--bg-elevated);
   border-top: 1px solid var(--border-subtle);
 }
@@ -1206,15 +1138,12 @@ input[type="range"]::-moz-range-thumb {
   font-weight: 700;
 }
 
-/* ================= Black Dot-Grid Calculation Panel ================= */
+/* ================= Black Calculation Panel ================= */
 .calc-panel {
   border: 1px solid var(--calc-border);
   border-radius: var(--radius-md);
   overflow: hidden;
   background-color: var(--calc-bg);
-  background-image: radial-gradient(circle, var(--calc-dot) 1px, transparent 1.3px);
-  background-size: 24px 24px;
-  background-position: center center;
   color: var(--calc-ink);
   margin-bottom: 20px;
   box-shadow: var(--shadow-panel);
@@ -1287,19 +1216,12 @@ input[type="range"]::-moz-range-thumb {
 
 /* ================= Notes, Table & Quiz ================= */
 .section-heading {
-  font-size: 1.05rem;
-  font-weight: 700;
-  margin: 0 0 12px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.section-heading::before {
-  content: '';
-  width: 3px;
-  height: 1.05em;
-  background: var(--accent);
-  border-radius: 2px;
+  font-size: clamp(1.25rem, 2.15vw, 1.7rem);
+  font-weight: 750;
+  line-height: 1.22;
+  letter-spacing: -.032em;
+  margin: 32px 0 16px;
+  text-wrap: balance;
 }
 .notes-grid {
   display: grid;
@@ -1391,7 +1313,7 @@ input[type="range"]::-moz-range-thumb {
 .quiz-feedback.is-ok { border-left-color: var(--ok); background: var(--ok-bg); color: var(--text-primary); }
 .quiz-feedback.is-bad { border-left-color: var(--bad); background: var(--bad-bg); color: var(--text-primary); }
 
-.placeholder-sheet { background: var(--bg-panel); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); padding: 24px 20px; }
+.placeholder-sheet { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: clamp(20px, 4vw, 46px); }
 .placeholder-badge {
   display: inline-block;
   font-family: var(--font-mono);
@@ -1426,7 +1348,6 @@ input[type="range"]::-moz-range-thumb {
   .topic-frame,
   .module-card,
   .module-card::before,
-  .expand-transition,
   .mech-spin-cw,
   .mech-spin-ccw,
   .mech-slide-x,
@@ -1441,16 +1362,17 @@ input[type="range"]::-moz-range-thumb {
 /* Shared model stage for embedded and standalone lessons */
 .studio-stage {
   position: relative;
+  min-width: 0;
   height: clamp(260px, 45vw, 480px);
   isolation: isolate;
   overflow: hidden;
-  background: var(--bg-surface);
+  background: radial-gradient(ellipse at 60% 42%, var(--stage-light), var(--stage-mid) 62%, var(--stage-base));
 }
 .studio-canvas {
   display: block;
   width: 100%;
   height: 100%;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 .studio-canvas:not(.studio-illustration) { cursor: grab; }
 .studio-canvas:active { cursor: grabbing; }
@@ -1474,8 +1396,8 @@ input[type="range"]::-moz-range-thumb {
 .studio-stage .viewer-hint {
   position: absolute;
   inset: auto auto 12px 14px;
-  font: .72rem var(--font-sans);
-  color: var(--text-muted);
+  font: .76rem var(--font-sans);
+  color: var(--text-secondary);
   pointer-events: none;
 }
 .studio-stage[data-render-mode="illustration"] .viewer-hint { display: none; }
@@ -1491,3 +1413,116 @@ input[type="range"]::-moz-range-thumb {
   display: none;
 }
 html[data-lesson-visible="false"] .stroke-anim { animation-play-state: paused; }
+
+
+/* A single full-width product stage for the lesson introduction and model. */
+.lesson-hero {
+  display: grid;
+  grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+  grid-template-rows: 1fr auto auto auto;
+  grid-template-areas: "title stage" "tools stage" "picker picker" "caption caption";
+  border-radius: var(--radius-lg);
+  background: radial-gradient(ellipse 63% 93% at 77% 35%, var(--stage-light), var(--stage-mid) 60%, var(--stage-base));
+}
+.lesson-hero .topic-header {
+  grid-area: title;
+  align-self: center;
+  padding: clamp(28px, 4vw, 62px) 0 24px clamp(26px, 4vw, 60px);
+  border: 0;
+  background: transparent;
+  margin: 0;
+}
+.lesson-hero .topic-title { margin: 16px 0 18px; overflow-wrap: anywhere; }
+.lesson-hero .topic-lead { line-height: 1.6; font-size: clamp(.95rem, 1.33vw, 1.1rem); }
+.lesson-hero .topic-meta-text { font-family: var(--font-sans); font-size: .78rem; }
+.lesson-hero .studio-stage {
+  grid-area: stage;
+  align-self: stretch;
+  height: auto;
+  min-height: clamp(365px, 39vw, 510px);
+  background: transparent;
+}
+.lesson-hero .studio-canvas { position: absolute; inset: 0; }
+.lesson-hero .studio-legend { inset: 20px 22px auto; }
+.lesson-hero .hero-tools {
+  grid-area: tools;
+  padding: 0 16px 36px clamp(26px, 4vw, 60px);
+}
+.lesson-hero .model-picker {
+  grid-area: picker;
+  padding: 18px clamp(16px, 3vw, 44px);
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border-subtle);
+}
+.lesson-hero .seg-group { gap: 8px; }
+.lesson-hero .seg-btn, .studio-demo {
+  border-radius: 50px;
+  padding: 8px 15px;
+  font: 650 .84rem var(--font-sans);
+}
+.lesson-hero .seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--text-inverse);
+}
+.lesson-hero .render-caption-bar {
+  grid-area: caption;
+  margin: 0;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  padding: 18px clamp(18px, 3vw, 44px);
+  font: 450 .93rem/1.63 var(--font-sans);
+  color: var(--text-secondary);
+}
+.lesson-objectives { margin: 0 0 34px; }
+.lesson-objectives .obj-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 14px 28px;
+  list-style: none;
+  padding: 0;
+  font-size: .94rem;
+  line-height: 1.65;
+}
+.lesson-objectives .obj-list li {
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-strong);
+}
+.lesson-objectives .obj-list li + li { margin-top: 0; }
+@media (max-width: 760px) {
+  .lesson-hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto;
+    grid-template-areas: "title" "stage" "tools" "picker" "caption";
+    background: radial-gradient(ellipse at 50% 34%, var(--stage-light), var(--stage-mid) 48%, var(--stage-base));
+    border-radius: 20px;
+  }
+  .lesson-hero .topic-header { padding: 24px 20px 4px; }
+  .lesson-hero .topic-meta-row { gap: 4px 12px; }
+  .lesson-hero .topic-title { margin: 10px 0 12px; font-size: clamp(1.9rem, 8vw, 3.1rem); }
+  .lesson-hero .studio-stage { min-height: clamp(272px, 79vw, 390px); }
+  .lesson-hero .hero-tools { padding: 8px 14px 14px; }
+  .lesson-hero .studio-legend { inset: 12px 16px auto; }
+  .lesson-hero .seg-btn { padding: 8px 12px; }
+  .lesson-hero .model-picker { padding: 14px; }
+  .lesson-hero .viewer-hint { font-size: .68rem; }
+}
+
+.coming-soon-view .topic-header {
+  padding-right: 42%;
+  background: radial-gradient(ellipse at 80% 56%, var(--stage-light), var(--stage-mid) 45%, var(--stage-base));
+}
+.module-mechanism {
+  position: absolute;
+  inset: 0 2% 0 auto;
+  display: grid;
+  width: 38%;
+  align-items: center;
+}
+.module-mechanism svg { width: 100%; }
+.coming-soon-view .topic-title { font-size: clamp(2rem, 4.5vw, 3.6rem); }
+@media (max-width: 760px) {
+  .coming-soon-view .topic-header { padding: 20px; }
+  .module-mechanism { position: static; width: min(220px, 94%); margin: 16px auto 0; }
+}

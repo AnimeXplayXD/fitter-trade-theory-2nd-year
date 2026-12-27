@@ -88,6 +88,7 @@
     <div class="topic-container">
 
       <!-- Header & Objectives (PDF p. 24) -->
+      <section class="sheet-card lesson-hero" aria-label="Interactive 3D special files bench">
       <header class="topic-header">
         <div class="topic-meta-row">
           <span class="lesson-chip">Lessons 2.1.121–122</span>
@@ -95,16 +96,8 @@
         </div>
         <h1 class="topic-title">Special Files</h1>
         <p class="topic-lead">In addition to common hand files, specialised cross-sections, safe edges, tooth cuts, and machine-mounted profiles handle intricate dies, sharp corners, saw teeth, lock wards, and auto bodies. Rotate all 11 special files in smooth studio 3D, match each profile live against its workpiece contour, and compare every PDF detail.</p>
-        <ul class="obj-list" aria-label="Lesson objectives">
-          <li>Describe the different types of special files (shapes, tooth cuts, safe edges &amp; mounting).</li>
-          <li>State the exact workshop uses of each special file, plus rasps and modern abrasive tools.</li>
-        </ul>
       </header>
-
-      <!-- ================= PHOTOREALISTIC SMOOTH 3D SPECIAL FILES BENCH ================= -->
-      <section class="sheet-card" aria-label="Interactive 3D special files bench">
-        <div class="sheet-card-head">
-          <div class="sheet-card-title">Interactive 3D Special Files Bench · Rotates on Fixed Axis</div>
+        <div class="hero-tools">
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="seg-btn" id="spin-toggle" aria-pressed="false">Auto-rotate</button>
             <button type="button" class="seg-btn" id="view-reset">Reset view</button>
@@ -117,7 +110,15 @@
         <div class="model-picker">
           <div class="seg-group" id="file-3d-tabs" role="group" aria-label="Select 3D special file"></div>
         </div>
-        <div class="render-caption-bar" id="file-3d-info" aria-live="polite" style="padding:12px 14px; border-top:1px solid var(--border-subtle); font-size:0.88rem; color:var(--text-secondary);"></div>
+        <div class="render-caption-bar" id="file-3d-info" aria-live="polite"></div>
+      </section>
+
+      <section class="lesson-objectives">
+        <h2 class="section-heading">What you’ll learn</h2>
+        <ul class="obj-list" aria-label="Lesson objectives">
+          <li>Describe the different types of special files (shapes, tooth cuts, safe edges &amp; mounting).</li>
+          <li>State the exact workshop uses of each special file, plus rasps and modern abrasive tools.</li>
+        </ul>
       </section>
 
       <!-- ================= INTERACTIVE PROFILE-TO-CONTOUR MATCHER ================= -->
@@ -327,7 +328,7 @@
       tri.moveTo(-0.24, -0.08); tri.lineTo(0.24, -0.08); tri.lineTo(0, 0.16); tri.closePath();
       const body = makeBeveledExtrude(tri, 2.05, 0.015, safeEdgeMat, 4, 16, false);
       body.rotation.y = Math.PI / 2;
-      body.position.x = -0.75;
+      body.position.x = 0.275; // Centre the 2.05-long blade between the handle and tip.
       g.add(body);
       // Single toothed wide working face on bottom
       const face = makeBeveledExtrude(roundedRectShape(2.0, 0.44, 0.02), 0.032, 0.008, fileCutMat, 3, 12);
@@ -348,7 +349,7 @@
       oval.quadraticCurveTo(0, -0.10, -0.26, 0); // flatter curve side!
       const body = makeBeveledExtrude(oval, 2.05, 0.018, fileCutMat, 4, 48, false);
       body.rotation.y = Math.PI / 2;
-      body.position.x = -0.75;
+      body.position.x = 0.275; // Centre the 2.05-long blade between the handle and tip.
       g.add(body);
       addHandleX(g, -0.76, 1.0, M.handleRed);
       g.position.x = 0.12;

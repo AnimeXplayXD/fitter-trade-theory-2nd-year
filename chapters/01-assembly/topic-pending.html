@@ -73,18 +73,11 @@
           <span class="topic-meta-text">Module ${CHAPTER_MANIFEST.number} · Topic ${String(idx + 1).padStart(2, '0')} of ${CHAPTER_MANIFEST.topics.length} · ${escapeHtml(topic.phase)}</span>
         </div>
         <h1 class="topic-title">${escapeHtml(topic.title)}</h1>
-        <p class="topic-lead">Standalone animated HTML file (<code>${escapeHtml(topic.page)}</code>) will be authored from the full NIMI 2022 syllabus PDF — including all diagrams, tables, examples, and values.</p>
+        <p class="topic-lead">${escapeHtml(topic.interaction)}</p>
       </header>
-
-      <section class="placeholder-sheet" aria-label="Queued topic overview">
-        <span class="placeholder-badge">${escapeHtml(topic.phase.toUpperCase())} · UPCOMING</span>
-        <h2>Full PDF-to-interactive build queued in sequence</h2>
-        <p>Work proceeds strictly from <strong>Topic 01 · Screws and fasteners</strong> through <strong>Topic 18 · Protective coatings</strong>, one topic per phase, transferring every picture, chart, table, and example into fluid motion-based interactive visuals (no Q&amp;A quizzes for now).</p>
-        <ul class="placeholder-list">
-          <li><strong>Planned interactive build:</strong> ${escapeHtml(topic.interaction)}</li>
-          <li><strong>Dedicated file:</strong> <code>${escapeHtml(topic.page)}</code></li>
-          <li><strong>Existing prototype:</strong> Topic <strong>09 · Sine bar</strong> (<code>09-sine-bar.html</code>) was built early and remains viewable as a preview.</li>
-        </ul>
+      <section class="placeholder-sheet" aria-label="Upcoming topic">
+        <h2>Lesson coming soon</h2>
+        <p>Explore the sine bar preview or turn the dial to another topic.</p>
         <div class="placeholder-actions">
           <button type="button" class="action-btn" id="jump-sine-bar">Preview 09 · Sine bar</button>
         </div>

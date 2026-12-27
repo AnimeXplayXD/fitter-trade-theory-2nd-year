@@ -1,61 +1,69 @@
-/* Design tokens for Fitter Trade Theory (2nd Year)
- * Aesthetic: Graphite workshop, warm ivory text, and restrained bronze accents.
- * Light theme uses warm drafting vellum; calculation dot-grid panels stay solid black in both themes.
- * Transparent rotary wheel overlay uses a machined disc and crisp text shadows so no box background is needed.
- */
+/* Self-hosted Manrope, licensed under the SIL Open Font License. */
+@font-face {
+  font-family: Manrope;
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../assets/manrope-latin.woff2") format("woff2");
+}
 
 :root {
   color-scheme: dark;
+  --dial-glass: rgba(8, 17, 32, .76);
+  --stage-light: #274263;
+  --stage-mid: #11233a;
+  --stage-base: #0b1526;
+  --chrome: #0b1422e8;
 
   /* Drafting surfaces */
-  --bg-draft: #181715;
-  --bg-surface: #211f1c;
-  --bg-panel: #252320;
-  --bg-elevated: #2d2a26;
+  --bg-draft: #070c15;
+  --bg-surface: #0c1421;
+  --bg-panel: #111c2c;
+  --bg-elevated: #17263b;
   --bg-overlay: rgba(8, 12, 16, 0.5);
 
   /* Drafting grid hint */
   --draft-grid-line: rgba(211, 198, 179, 0.045);
 
   /* Borders & hairlines */
-  --border-subtle: #393530;
-  --border-strong: #565047;
-  --border-focus: #d5ae83;
+  --border-subtle: #233248;
+  --border-strong: #40516b;
+  --border-focus: #89bbff;
 
   /* Text */
-  --text-primary: #f3eee6;
-  --text-secondary: #d1c6b8;
-  --text-muted: #ada397;
-  --text-inverse: #181715;
+  --text-primary: #f4f8ff;
+  --text-secondary: #bfccde;
+  --text-muted: #9daec5;
+  --text-inverse: #061322;
 
-  /* Single amber accent */
-  --accent: #d5ae83;
-  --accent-bright: #e9c8a3;
-  --accent-dim: rgba(202, 162, 119, 0.14);
-  --accent-border: rgba(202, 162, 119, 0.45);
+  /* Ice blue accents */
+  --accent: #9ac6ff;
+  --accent-bright: #c5e1ff;
+  --accent-dim: #609aff1c;
+  --accent-border: #85b8ff54;
 
   /* Bounded half-circle dialer own machined background (NO full-screen backdrop/blur!) */
-  --dial-disc-core: #1b1917;
-  --dial-disc-mid: #26231f;
-  --dial-disc-edge: rgba(35, 32, 29, 0.96);
-  --dial-rotor-fill: rgba(46, 43, 39, 0.96);
+  --dial-disc-core: #101a29;
+  --dial-disc-mid: #1f314a;
+  --dial-disc-edge: #263c5b;
+  --dial-rotor-fill: #182639;
   --dial-rim-stroke: rgba(196, 206, 218, 0.45);
   --dial-shadow: 10px 0 30px rgba(0, 0, 0, 0.52);
-  --dial-name-halo: 0 1px 2px #181715, 0 1px 5px #181715, 0 0 7px #181715;
+  --dial-name-halo: 0 1px 2px #081122a8;
 
   /* Machined steel palette for SVGs & wheel */
-  --steel-dark: #383630;
-  --steel-mid: #64625e;
-  --steel-light: #a4a09a;
-  --steel-hi: #dedbd4;
-  --steel-surface: #302e2a;
-  --datum-fill: #333028;
+  --steel-dark: #283748;
+  --steel-mid: #61768e;
+  --steel-light: #99aec7;
+  --steel-hi: #e3edf9;
+  --steel-surface: #182535;
+  --datum-fill: #24354a;
   --datum-hatch: rgba(180, 192, 206, 0.16);
-  --work-fill: #46433d;
-  --work-stroke: #b7b1a8;
-  --gauge-a: #77736e;
-  --gauge-b: #908d86;
-  --gauge-stroke: #ddd8cc;
+  --work-fill: #354c65;
+  --work-stroke: #9bb1ca;
+  --gauge-a: #66809a;
+  --gauge-b: #8aa0b9;
+  --gauge-stroke: #cedbea;
 
   /* Semantic feedback (always paired with text/icons) */
   --ok: #a4c5a8;
@@ -65,30 +73,29 @@
   --bad: #e4a09a;
   --bad-bg: rgba(228, 160, 154, 0.12);
 
-  /* Calculation dot-grid panel — ALWAYS solid black in every theme */
+  /* Calculation panel — ALWAYS solid black in every theme */
   --calc-bg: #000000;
-  --calc-dot: rgba(255, 255, 255, 0.2);
   --calc-ink: #f3f6f9;
   --calc-ink-dim: #9aa7b8;
-  --calc-accent: #d9b182;
-  --calc-bar-bg: #0a0d11;
-  --calc-border: #262e38;
+  --calc-accent: #aaccff;
+  --calc-bar-bg: #101722;
+  --calc-border: #273245;
 
   /* Typography */
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-display: Georgia, 'Times New Roman', serif;
+  --font-sans: Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: var(--font-sans);
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Radii & elevation */
   --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --radius-md: 18px;
+  --radius-lg: 28px;
+  --shadow-panel: 0 16px 50px #0003;
 
   /* Layout metrics */
   --topbar-h: 60px;
   --dial-handle-w: 26px;
-  --content-max: 1040px;
+  --content-max: 1180px;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -98,46 +105,51 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
+  --dial-glass: rgba(242, 248, 255, .83);
+  --stage-light: #fff;
+  --stage-mid: #e2eefb;
+  --stage-base: #cbdcf0;
+  --chrome: #f9fbfff0;
 
-  --bg-draft: #f1efe9;
-  --bg-surface: #e7e3da;
+  --bg-draft: #f5f8fc;
+  --bg-surface: #eaf0f8;
   --bg-panel: #ffffff;
-  --bg-elevated: #f7f5f0;
+  --bg-elevated: #edf3fc;
   --bg-overlay: rgba(20, 26, 34, 0.28);
 
   --draft-grid-line: rgba(67, 58, 47, 0.055);
 
-  --border-subtle: #d0cabd;
-  --border-strong: #94897b;
-  --border-focus: #855b37;
+  --border-subtle: #dce4ef;
+  --border-strong: #a1b2c8;
+  --border-focus: #1452ad;
 
-  --text-primary: #24211d;
-  --text-secondary: #4a443c;
-  --text-muted: #61594f;
-  --text-inverse: #ffffff;
+  --text-primary: #0d192c;
+  --text-secondary: #374961;
+  --text-muted: #51637b;
+  --text-inverse: #fff;
 
-  --accent: #83532f;
-  --accent-bright: #684024;
-  --accent-dim: rgba(131, 83, 47, 0.11);
-  --accent-border: rgba(131, 83, 47, 0.45);
+  --accent: #1658aa;
+  --accent-bright: #124784;
+  --accent-dim: #1566bd10;
+  --accent-border: #1666bb49;
 
-  --dial-disc-core: #e3ded4;
-  --dial-disc-mid: #eeebe4;
-  --dial-disc-edge: rgba(248, 246, 242, 0.97);
-  --dial-rotor-fill: rgba(235, 231, 223, 0.96);
+  --dial-disc-core: #f4f8ff;
+  --dial-disc-mid: #dee8f4;
+  --dial-disc-edge: #c5d2e5;
+  --dial-rotor-fill: #d5e1f0;
   --dial-rim-stroke: rgba(55, 68, 85, 0.42);
   --dial-shadow: 8px 0 24px rgba(15, 23, 42, 0.18);
   --dial-name-halo: 0 1px 2px #fff, 0 1px 5px #fff, 0 0 7px #fff;
 
-  --steel-dark: #55504a;
-  --steel-mid: #766f63;
-  --steel-light: #aaa39a;
-  --steel-hi: #e3ded6;
-  --steel-surface: #e9e3d9;
-  --datum-fill: #ddd6cb;
+  --steel-dark: #455b73;
+  --steel-mid: #71849a;
+  --steel-light: #99abc0;
+  --steel-hi: #d9e6f5;
+  --steel-surface: #e1ebf5;
+  --datum-fill: #d8e2ee;
   --datum-hatch: rgba(67, 58, 47, 0.14);
-  --work-fill: #d9cfc0;
-  --work-stroke: #50483e;
+  --work-fill: #c9d8eb;
+  --work-stroke: #3a4c64;
   --gauge-a: #958b80;
   --gauge-b: #a99f93;
   --gauge-stroke: #50483e;
@@ -151,12 +163,11 @@
 
   /* Calculation panel stays solid black in light theme */
   --calc-bg: #000000;
-  --calc-dot: rgba(255, 255, 255, 0.2);
   --calc-ink: #f3f6f9;
   --calc-ink-dim: #9aa7b8;
-  --calc-accent: #d9b182;
-  --calc-bar-bg: #0a0d11;
-  --calc-border: #262e38;
+  --calc-accent: #aaccff;
+  --calc-bar-bg: #101722;
+  --calc-border: #273245;
 
   --shadow-panel: 0 8px 24px rgba(15, 23, 42, 0.1);
 }
@@ -165,5 +176,31 @@
   :root {
     --t-fast: 0ms;
     --t-med: 0ms;
+  }
+}
+
+/* The archive and upcoming lessons share a workshop photograph. */
+:is(body .hero, #pending-root .topic-header) {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background: var(--stage-base);
+}
+:is(body .hero, #pending-root .topic-header)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("../assets/workshop-hero.webp") right 47% / cover no-repeat;
+  filter: grayscale(1);
+  opacity: .65;
+  mask-image: linear-gradient(90deg, transparent 28%, #0002 55%, #000 85%);
+}
+@media (min-width: 761px) {
+  :is(body .hero, #pending-root .topic-header) > * { max-width: 66%; }
+}
+@media (max-width: 760px) {
+  :is(body .hero, #pending-root .topic-header)::before {
+    mask-image: linear-gradient(105deg, transparent 12%, #0006);
   }
 }

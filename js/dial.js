@@ -81,7 +81,6 @@ export function createTopicDial({
   miniBtn.type = 'button';
   miniBtn.className = 'dialer-mini';
   miniBtn.setAttribute('aria-expanded', 'false');
-  miniBtn.setAttribute('aria-label', `Open ${chapterTitle} topic dialer (${String(loadedIndex + 1).padStart(2, '0')} of ${count})`);
   miniBtn.innerHTML = `
     <span class="dialer-mini-ticks" aria-hidden="true"></span>
     <span class="dialer-mini-num" aria-hidden="true">${String(loadedIndex + 1).padStart(2, '0')}</span>
@@ -107,14 +106,6 @@ export function createTopicDial({
   const pointerLine = document.createElement('div');
   pointerLine.className = 'dialer-pointer-line';
   pointerLine.setAttribute('aria-hidden', 'true');
-
-  // Hub counter readout inside the inner disc
-  const hubReadout = document.createElement('div');
-  hubReadout.className = 'dialer-hub-readout';
-  hubReadout.setAttribute('aria-hidden', 'true');
-  const hubCounter = document.createElement('div');
-  hubCounter.className = 'dialer-hub-counter';
-  hubReadout.append(hubCounter);
 
   // Upright labels riding smoothly on GPU transform only
   const labelsList = document.createElement('ul');
@@ -143,27 +134,26 @@ export function createTopicDial({
     return li;
   });
 
-  // Compact close trigger inside the top edge of the dialer hub
-  const closeOrb = document.createElement('button');
-  closeOrb.type = 'button';
-  closeOrb.className = 'dialer-close-btn';
-  closeOrb.setAttribute('aria-label', 'Minimize topic dialer');
-  closeOrb.textContent = '×';
-
   const liveRegion = document.createElement('div');
   liveRegion.className = 'sr-only';
   liveRegion.setAttribute('aria-live', 'polite');
 
-  surface.append(housingSvg, wheelSvg, pointerLine, hubReadout, labelsList, closeOrb, liveRegion);
+  surface.append(housingSvg, wheelSvg, pointerLine, labelsList, liveRegion);
+  surface.id = 'lesson-wheel';
+  miniBtn.setAttribute('aria-controls', surface.id);
   overlayEl.append(surface, miniBtn);
+
+  function updateToggleLabel(number) {
+    miniBtn.setAttribute('aria-label', `${isOpen ? 'Close' : 'Open'} ${chapterTitle} topic dialer, topic ${number}`);
+  }
 
   function computeMetrics() {
     if (window.innerWidth < DESKTOP_BREAKPOINT) {
-      outerR = Math.min(272, Math.max(256, window.innerWidth - 62));
+      outerR = Math.min(331, window.innerWidth - 9);
       wheelR = 92;
       labelR = 105;
     } else {
-      outerR = 306;
+      outerR = 358;
       wheelR = 118;
       labelR = 132;
     }
@@ -323,7 +313,7 @@ export function createTopicDial({
       optionEls[activeIdx].setAttribute('aria-selected', 'true');
       surface.setAttribute('aria-activedescendant', optionEls[activeIdx].id);
       const numText = String(activeIdx + 1).padStart(2, '0');
-      hubCounter.textContent = `${numText} / ${String(count).padStart(2, '0')}`;
+      updateToggleLabel(numText);
       miniNumEl.textContent = numText;
       lastRenderedActiveIdx = activeIdx;
     }
@@ -383,7 +373,6 @@ export function createTopicDial({
     settleTimer = window.setTimeout(() => {
       loadedIndex = snappedIdx;
       const topic = topics[loadedIndex];
-      miniBtn.setAttribute('aria-label', `Open ${chapterTitle} topic dialer (${loadedIndex + 1} of ${count})`);
       liveRegion.textContent = `Topic ${loadedIndex + 1} of ${count}: ${topic.title}, Lesson ${topic.lessons}`;
       onSelect(topic, { index: loadedIndex, source });
 
@@ -447,7 +436,6 @@ export function createTopicDial({
   }
 
   function onSurfacePointerDown(e) {
-    if (e.target.closest('.dialer-close-btn')) return;
     if (!isOpen || isDragging) return;
     if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
 
@@ -556,7 +544,7 @@ export function createTopicDial({
 
     overlayEl.classList.toggle('is-open', isOpen);
     miniBtn.setAttribute('aria-expanded', String(isOpen));
-    miniBtn.tabIndex = isOpen ? -1 : 0;
+    updateToggleLabel(miniNumEl.textContent);
     surface.tabIndex = isOpen ? 0 : -1;
     if (!isOpen && surface.contains(document.activeElement)) miniBtn.focus({ preventScroll: true });
     surface.inert = !isOpen;
@@ -587,27 +575,13 @@ export function createTopicDial({
     setOpen(false);
   }
 
-  function onMiniPointerDown(e) {
-    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
-    e.preventDefault();
-    e.stopPropagation();
+  function toggleDial(event) {
+    if (event.type === 'click' && event.detail !== 0) return;
+    if (event.type === 'pointerdown' && (event.button !== 0 || !event.isPrimary)) return;
+    event.preventDefault();
+    event.stopPropagation();
     hasUserGesture = true;
-    setOpen(true);
-  }
-
-  function onMiniClick(e) {
-    // Keyboard activation (Enter / Space) fires click with detail === 0
-    if (e.detail === 0) {
-      hasUserGesture = true;
-      setOpen(true);
-    }
-  }
-
-  function onCloseClick(e) {
-    e.stopPropagation();
-    hasUserGesture = true;
-    setOpen(false);
-    miniBtn.focus();
+    setOpen(!isOpen);
   }
 
   // Close when clicking/tapping anywhere in parent document outside the dialer
@@ -631,8 +605,8 @@ export function createTopicDial({
     clearSettleTimer();
     wheelAngleDeg = -targetIdx * STEP_DEG;
     lastDetentStep = -targetIdx;
-    miniBtn.setAttribute('aria-label', `Open ${chapterTitle} topic dialer (${String(loadedIndex + 1).padStart(2, '0')} of ${count})`);
     renderNow();
+    updateToggleLabel(miniNumEl.textContent);
   }
 
   surface.addEventListener('pointerdown', onSurfacePointerDown);
@@ -643,9 +617,8 @@ export function createTopicDial({
   surface.addEventListener('wheel', onSurfaceWheel, { passive: false });
   surface.addEventListener('keydown', onSurfaceKeyDown);
 
-  miniBtn.addEventListener('pointerdown', onMiniPointerDown);
-  miniBtn.addEventListener('click', onMiniClick);
-  closeOrb.addEventListener('click', onCloseClick);
+  miniBtn.addEventListener('pointerdown', toggleDial);
+  miniBtn.addEventListener('click', toggleDial);
   document.addEventListener('pointerdown', onDocPointerDown);
   document.addEventListener('focusin', onDocPointerDown);
   window.addEventListener('resize', onResize);
@@ -664,9 +637,8 @@ export function createTopicDial({
     surface.removeEventListener('lostpointercapture', finishDrag);
     surface.removeEventListener('wheel', onSurfaceWheel);
     surface.removeEventListener('keydown', onSurfaceKeyDown);
-    miniBtn.removeEventListener('pointerdown', onMiniPointerDown);
-    miniBtn.removeEventListener('click', onMiniClick);
-    closeOrb.removeEventListener('click', onCloseClick);
+    miniBtn.removeEventListener('pointerdown', toggleDial);
+    miniBtn.removeEventListener('click', toggleDial);
     document.removeEventListener('pointerdown', onDocPointerDown);
     document.removeEventListener('focusin', onDocPointerDown);
     window.removeEventListener('resize', onResize);

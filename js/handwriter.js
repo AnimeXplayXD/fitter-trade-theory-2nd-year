@@ -5,7 +5,7 @@
  * pen order using open SVG paths animated via `stroke-dashoffset`.
  * No handwriting font fade/wipe, no hollow font outline tracing.
  *
- * Rendered inside a solid-black panel with a centred 24px white dot grid
+ * Rendered inside a solid-black panel with no visible marks before a stroke starts
  * (stays black in both dark and light themes).
  */
 
@@ -285,10 +285,11 @@ export function createHandwriter(container, options = {}) {
       'stroke-linejoin': 'round',
     });
     if (transform) p.setAttribute('transform', transform);
+    p.style.visibility = 'hidden';
     parent.appendChild(p);
 
     const len = estimatePathLength(p);
-    p.style.strokeDasharray = `${len}`;
+    p.style.strokeDasharray = `${len} ${len + strokeWidth * 2}`;
     p.style.strokeDashoffset = `${len}`;
 
     // Human-like stroke speed variation (~13–17 px/100ms base)
@@ -527,7 +528,7 @@ export function createHandwriter(container, options = {}) {
       srBlock.textContent = currentAria;
     }
 
-    altNote.innerHTML = `<span>${escapeHtml(currentFooter || 'Single-line vector stroke calculation · black dot-grid board')}</span><span>${lines.length} steps</span>`;
+    altNote.innerHTML = `<span>${escapeHtml(currentFooter || 'Worked calculation')}</span><span>${lines.length} steps</span>`;
 
     if (instant || getReducedMotion()) {
       showAll();
@@ -542,10 +543,14 @@ export function createHandwriter(container, options = {}) {
     const clamped = Math.max(0, Math.min(totalDurationMs, ms));
     for (let i = 0; i < strokes.length; i += 1) {
       const s = strokes[i];
+      const started = clamped > s.startTime;
+      if (started !== s.started) {
+        s.el.style.visibility = started ? 'visible' : 'hidden';
+        s.started = started;
+      }
+      if (!started) continue;
       if (clamped >= s.endTime) {
         s.el.style.strokeDashoffset = '0';
-      } else if (clamped <= s.startTime) {
-        s.el.style.strokeDashoffset = `${s.length}`;
       } else {
         const p = (clamped - s.startTime) / s.durationMs;
         // Slight ease-in-out mimicking pen acceleration & deceleration
@@ -631,6 +636,7 @@ export function createHandwriter(container, options = {}) {
       pause();
     } else if (elapsedMs >= totalDurationMs) {
       elapsedMs = 0;
+      applyTime(0);
       play();
     } else {
       play();

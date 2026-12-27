@@ -12,7 +12,7 @@
 
 body { font-family: var(--font-sans); }
 :focus-visible { outline: 2px solid var(--border-focus); outline-offset: 3px; }
-.topbar { gap: 12px; align-items: center; padding-inline: clamp(12px, 4vw, 48px); }
+.topbar { background: var(--chrome); backdrop-filter: blur(18px); gap: 12px; align-items: center; padding-inline: clamp(12px, 4vw, 48px); }
 .topbar a { flex-shrink: 0; }
 .topbar span { margin-inline-start: auto; }
 .progress-bar { height: 2px; background: var(--accent); }
@@ -24,15 +24,14 @@ body { font-family: var(--font-sans); }
   text-align: left;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: linear-gradient(125deg, var(--bg-elevated), var(--surface) 85%);
 }
-.hero h1 { font: 400 clamp(2.25rem, 6vw, 5rem)/1.04 var(--font-display); letter-spacing: -.045em; }
+.hero h1 { text-wrap: balance; font: 750 clamp(2.25rem, 6vw, 5rem)/1.04 var(--font-display); letter-spacing: -.045em; }
 .hero p { margin: 1rem 0 0; color: var(--text-secondary); }
 .hero .badge { border: 0; background: none; padding: 0; }
 .container { max-width: 1040px; }
 .lesson { opacity: 1; transform: none; }
 .lesson-header { flex-wrap: wrap; align-items: baseline; }
-.lesson-header h2 { font: 400 clamp(1.5rem, 4vw, 2.3rem)/1.13 var(--font-display); }
+.lesson-header h2 { font: 750 clamp(1.5rem, 4vw, 2.3rem)/1.13 var(--font-display); }
 .lesson-num { color: var(--accent); background: none; padding: 0; }
 p, ul, ol { color: var(--text-secondary); }
 .objectives { color: var(--text); background: var(--surface); border: 1px solid var(--border); }
@@ -45,7 +44,7 @@ p, ul, ol { color: var(--text-secondary); }
   min-height: 36px;
   padding: 4px 10px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: 99px;
   background: var(--surface);
   color: var(--text);
   font: inherit;

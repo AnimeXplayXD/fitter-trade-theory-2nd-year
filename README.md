@@ -10,19 +10,19 @@ An interactive, motion-based learning site transforming the complete **NIMI Fitt
 
 ## Key Features
 
-The course uses a graphite workshop theme with a warm paper alternative. The live lessons support axis-locked 3D and keyboard inspection. When WebGL is unavailable, each selected part has a shaded illustration and the lesson’s diagrams and calculators remain usable.
-- **Interactive 8-Module Home Menu (`#/`):** All 8 syllabus modules with custom engineering SVG mechanisms that react to hover, focus, or tap, plus smooth expanding card-to-chapter transitions.
+The course pairs midnight blue and silver with a light theme. Each live lesson opens with a 3D model that supports keyboard inspection and adapts to browser and pinch zoom. When WebGL is unavailable, a shaded illustration replaces the model and the diagrams and calculators remain available.
+- **Course modules** — Eight engineering mechanisms respond to pointer movement and activation. The selected mechanism moves in place while the lesson loads, then the page fades into the lesson. Returning restores the card position and keyboard focus.
 - **Bounded Morphing Half-Circle Dialer:**
   - Starts minimized as a compact **miniature half-circle nub** flush against the left edge (no rectangular arrow button, no page cutoff line).
   - Opens immediately on `pointerdown` and expands fluidly into a machined **bounded** semicircular dialer (exact count of topics in the module, starting on Topic `01`, rubber-band ends).
-  - Inner rotating wheel disc carries its own machined background, while **topic names have zero background fill** and there is **no** dimming, blur, or backdrop curtain over the page behind it.
+  - The topic number at the hub opens and closes the wheel. A feathered blur separates the labels from lesson text while leaving the rest of the page clear.
   - Extended hit zone lets users drag, hold, or scroll directly over the floating topic names—not just the wheel rim.
   - Auto-collapses cleanly back into the miniature half-circle whenever you interact with the main topic page.
   - **Mobile-only haptic ticks** (`navigator.vibrate(10)` where supported on coarse-pointer devices). **No audio / no sound toggle**; desktop stays silent without vibration.
 - **Photorealistic Smooth Axis-Locked 3D (`js/studio3d.js`):** Offline-safe vendored Three.js r170 WebGL PBR renderer (brushed & lathe-turned steel, diamond knurling, continuous helical threads, filleted bevels, studio softbox reflections, ACES tone mapping, zero faceted edges). Warm-pooled iframes pause rendering via `fitter:visibility` when offscreen.
 - **Top-Bar Legacy Icon:** Legacy HTML pages remain reachable through a compact history icon in the top bar (not cluttered inline across cards or topic sheets).
-- **Black Dot-Grid Handwriting Calculation Panels:** Single-line SVG vector strokes drawn stroke-by-stroke (`js/handwriter.js`) over a centred 24 px solid-black white dot grid (stays black in both dark and light themes), complete with Play/Pause, Replay, Speed selector, Show all, reduced-motion instant mode, and MathML accessibility mirror.
-- **Dark Drafting & Light Vellum Themes:** Toggle cleanly across the shell and embedded topic pages; full `prefers-reduced-motion` support throughout.
+- **Handwritten calculations** — On a plain black panel, each SVG stroke stays hidden until its turn. Controls include play, pause, replay, speed and show all. Calculations include a MathML alternative and appear immediately for reduced motion.
+- **Midnight and light themes** — The shell, lessons and archive share the same theme preference and respect reduced motion.
 
 ## Repository Structure
 ```text

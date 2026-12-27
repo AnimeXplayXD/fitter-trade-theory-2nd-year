@@ -1,16 +1,14 @@
 import * as THREE from './vendor/three.module.min.js';
 
 // A still, shaded projection of the selected geometry for devices without WebGL.
-export function drawModelIllustration(canvas, model, camera, width, height, light) {
-  const scale = Math.min(1, 720 / width);
+export function drawModelIllustration(canvas, model, camera, width, height, scale) {
   canvas.width = Math.max(1, Math.round(width * scale));
   canvas.height = Math.max(1, Math.round(height * scale));
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const halfWidth = canvas.width / 2;
   const halfHeight = canvas.height / 2;
-  ctx.fillStyle = light ? '#e7e0d4' : '#272420';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   camera.updateMatrixWorld();
   model.updateWorldMatrix(true, true);

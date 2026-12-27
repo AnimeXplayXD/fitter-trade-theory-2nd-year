@@ -123,24 +123,16 @@
     <div class="topic-container">
 
       <!-- Header & Objectives (PDF p. 5, 8, 10) -->
+      <section class="sheet-card lesson-hero" aria-label="Interactive 3D axis-locked tool viewer">
       <header class="topic-header">
         <div class="topic-meta-row">
           <span class="lesson-chip">Lessons 2.1.116–118</span>
           <span class="topic-meta-text">Module 01 · Topic 02 of 18 · NIMI p. 5–12</span>
         </div>
         <h1 class="topic-title">Screwdrivers, Spanners &amp; Power Tools</h1>
-        <p class="topic-lead">Inspect every screwdriver, spanner, and power tool rotating on its own fixed 3D axis, compare standard metric sets, test preload and torque leverage (<code>T = F × L</code>), and review verified maximum tightening torque and maintenance standards.</p>
-        <ul class="obj-list" aria-label="Lesson objectives">
-          <li><strong>Screwdrivers:</strong> Identify types &amp; uses, specify blade length/tip width &amp; Phillips point sizes, and follow safe grinding &amp; handling precautions.</li>
-          <li><strong>Spanners:</strong> Identify open-end, 15°-offset ring, tubular box, socket, adjustable, and C-hook spanners plus standard 8–27 mm sets.</li>
-          <li><strong>Power tools &amp; torque:</strong> Define power tool, torque, and torque wrench; apply incremental tightening, air-wrench specs, and proper storage/maintenance.</li>
-        </ul>
+        <p class="topic-lead">Compare driver tips and spanner jaws, then see how lever length changes tightening torque.</p>
       </header>
-
-      <!-- ================= REAL INTERACTIVE AXIS-LOCKED 3D TOOL BENCH ================= -->
-      <section class="sheet-card" aria-label="Interactive 3D axis-locked tool viewer">
-        <div class="sheet-card-head">
-          <div class="sheet-card-title">Interactive 3D Tool Bench · Rotates on Fixed Axis</div>
+        <div class="hero-tools">
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="seg-btn" id="spin-toggle" aria-pressed="false">Auto-rotate</button>
             <button type="button" class="seg-btn" id="view-reset">Reset view</button>
@@ -153,7 +145,16 @@
         <div class="model-picker">
           <div class="seg-group" id="tool-3d-tabs" role="group" aria-label="Select 3D tool"></div>
         </div>
-        <div class="render-caption-bar" id="tool-3d-info" aria-live="polite" style="padding:12px 14px; border-top:1px solid var(--border-subtle); font-size:0.88rem; color:var(--text-secondary);"></div>
+        <div class="render-caption-bar" id="tool-3d-info" aria-live="polite"></div>
+      </section>
+
+      <section class="lesson-objectives">
+        <h2 class="section-heading">What you’ll learn</h2>
+        <ul class="obj-list" aria-label="Lesson objectives">
+          <li><strong>Screwdrivers:</strong> Identify types &amp; uses, specify blade length/tip width &amp; Phillips point sizes, and follow safe grinding &amp; handling precautions.</li>
+          <li><strong>Spanners:</strong> Identify open-end, 15°-offset ring, tubular box, socket, adjustable, and C-hook spanners plus standard 8–27 mm sets.</li>
+          <li><strong>Power tools &amp; torque:</strong> Define power tool, torque, and torque wrench; apply incremental tightening, air-wrench specs, and proper storage/maintenance.</li>
+        </ul>
       </section>
 
       <!-- ================= SCREWDRIVERS: SPECIFICATION, FIT & PRECAUTIONS (PDF p. 5–7) ================= -->
@@ -825,12 +826,12 @@
     }
 
     const TOOLS_3D = [
-      { id: 'std', label: 'Std driver', axis: 'y', pitch: 0.26, dist: 7.2, build: buildDriverEngagement, desc: 'Standard (light duty) — round chrome shank with smooth fluted amber handle and tapered flat tip. Spins stably around its longitudinal Y-axis.' },
+      { id: 'std', label: 'Std driver', axis: 'y', pitch: 0.26, dist: 8.9, build: buildDriverEngagement, desc: 'Standard (light duty) — round chrome shank with smooth fluted amber handle and tapered flat tip. Spins stably around its longitudinal Y-axis.' },
       { id: 'heavy', label: 'Heavy sq.', axis: 'y', pitch: 0.26, dist: 6.7, build: buildHeavySquareScrewdriver, desc: 'Heavy duty (PDF Fig 2–3) — square-section chamfered blade & machined hex bolster accept a spanner for extra turning torque.' },
       { id: 'phillips', label: 'Phillips', axis: 'y', pitch: 0.34, dist: 6.6, build: buildPhillipsScrewdriver, desc: 'Phillips driver (PDF Fig 5–8) — cruciform 4-flute tip resists slipping/cam-out. Sizes: point 1, 2, 3, and 4.' },
       { id: 'offset', label: 'Offset', axis: 'y', pitch: 0.22, dist: 5.5, build: buildOffsetScrewdriver, desc: 'Offset screwdriver (PDF Fig 9–11) — smooth 90° bent ends reach tight spaces where straight handles cannot fit and apply higher torque.' },
       { id: 'open', label: 'Open-end', axis: 'z', pitch: 0.24, dist: 6.2, build: buildOpenEndSpanner, desc: 'Double-ended open-end spanner (PDF Fig 3) — drop-forged chrome-vanadium 15° angled jaws; set of 8 covers 8×10 to 24×27 mm.' },
-      { id: 'ring', label: 'Ring 15°', axis: 'z', pitch: 0.38, dist: 7, build: buildRingEngagement, desc: 'Ring spanner (PDF Fig 4–6) — 15° cranked-offset closed 12-point bi-hex rings clear side obstructions; set of 8 covers 8×9 to 24×27 mm.' },
+      { id: 'ring', label: 'Ring 15°', axis: 'z', pitch: 0.38, dist: 8.2, build: buildRingEngagement, desc: 'Ring spanner (PDF Fig 4–6) — 15° cranked-offset closed 12-point bi-hex rings clear side obstructions; set of 8 covers 8×9 to 24×27 mm.' },
       { id: 'socket', label: 'Socket', axis: 'y', pitch: 0.32, dist: 6.3, build: buildSocketSpanner, desc: 'Socket spanner (PDF Fig 9) — knurled 12-point chrome socket + extension drive + sliding amber T-handle spins cleanly on the bolt axis.' },
       { id: 'adj', label: 'Adjustable', axis: 'z', pitch: 0.22, dist: 6.0, build: buildAdjustableSpanner, desc: 'Adjustable spanner (PDF Fig 10–11) — fixed jaw (chrome) vs movable jaw (anodized amber) driven by diamond-knurled worm. Always pull on stationary side.' },
       { id: 'power', label: 'Air wrench', axis: 'y', pitch: 0.20, dist: 6.4, build: buildPowerWrench, desc: 'Pneumatic torque/power wrench (PDF Fig 1–2) — cast air motor + planetary gearbox (up to 125:1, 118–47,600 Nm, 20–25 CFM) + reaction arm.' },

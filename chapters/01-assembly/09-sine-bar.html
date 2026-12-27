@@ -432,18 +432,16 @@
     `;
 
     const modelSection = document.createElement('section');
-    modelSection.className = 'sheet-card';
+    modelSection.className = 'sheet-card lesson-hero';
     modelSection.innerHTML = `
-      <div class="sheet-card-head">
-        <h2 class="sheet-card-title">Inspect the bar and gauge stack</h2>
-      </div>
       <div class="studio-stage">
         <canvas id="sine-3d-canvas" role="img" aria-label="Sine bar and slip gauges. Rotate with arrow keys. Press Home to reset."></canvas>
         <span class="viewer-hint">Drag or use arrow keys</span>
       </div>
-      <p class="render-caption-bar">The slip gauges raise one roller while the other rests on the surface plate. Change the length or angle above to compare setups.</p>
+      <p class="render-caption-bar">The slip gauges raise one roller while the other rests on the surface plate. Change the length or angle below to compare setups.</p>
     `;
-    container.append(header, appSheet, modelSection, calcWrap, notesSection, tableHeading, tableWrap);
+    modelSection.prepend(header);
+    container.append(modelSection, appSheet, calcWrap, notesSection, tableHeading, tableWrap);
 
     function buildSineBarModel() {
       const m = createMaterialLibrary();

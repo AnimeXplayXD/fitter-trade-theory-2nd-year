@@ -4,6 +4,13 @@ This file tracks **what is completed**, **what comes next**, **issues we encount
 
 ---
 
+## Midnight and silver refinement
+
+- Module icons move around fixed SVG pivots before navigation. The shell waits for the incoming model, fades between pages and restores the original card position on return.
+- All six live lessons begin with the 3D stage. The sine bar setup follows its model. The drawing buffer tracks display density and touch zoom.
+- The dial uses one numbered toggle and localized blur behind labels. Calculations use a solid black panel. Future strokes stay hidden until playback reaches them.
+- The earlier appearance and dial decisions below are retained as project history.
+
 ## Graphite workshop redesign
 
 - The homepage, live topics, pending topics, and legacy pages share the graphite and warm paper themes. The course cover uses an original workshop illustration.
@@ -75,7 +82,7 @@ This file tracks **what is completed**, **what comes next**, **issues we encount
 6. **Known PDF printing errors (verify before coding those phases):**
    - **Phase 15 (2.1.132–133):** Tempering defined below `400 °C` while table reaches `450–700 °C` (toughening); hardening temperature listed as both `30–50 °C` and `30–60 °C` above critical.
    - **Phase 18 (2.1.137–138):** Enamel baking listed as `80–100 °C` (too low for glass-based enamel).
-7. **Dialer label legibility over bright/busy charts:** With no background behind the topic names, labels rely on text-shadow halos; when floating directly over dense high-contrast diagrams or tables in Light mode, faint overlap can happen until minimized or scrolled.
+7. **Dialer label legibility** — Addressed with a local translucent surface and blur behind topic labels.
 8. **Raster 3D image sizes & GitHub Pages bandwidth:** Adding high-res generated raster renders across 18 topics (and Modules 2–8) could inflate repo/page size; prefer procedural `js/mini3d.js` rotatable models or compressed WebP.
 9. **Screen reader / accessibility testing:** SVG mechanisms, 3D canvases, and custom MathML mirrors have semantic attributes, but have not yet been audited with live VoiceOver / TalkBack or a real keyboard-only pass across all future topics.
 10. **Live `09-sine-bar.html` audit:** Built earlier before Phase 1–8; revisit in Phase 9 to verify every PDF sentence, figure (`Fig 1–6` on p. 37–39), and classroom exercise is covered completely, including the new rotatable preview.

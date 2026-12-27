@@ -41,8 +41,11 @@ let dial = null;
 let warmTimer = 0;
 let statusTimer = 0;
 let lastModuleTrigger = null;
-let activeTransition = null;
 let entrySurface = null;
+let entryTimer = 0;
+let homeScroll = 0;
+let revealAnimation = null;
+history.scrollRestoration = 'manual';
 
 function getTopicUrl(topic) {
   return topic.implemented
@@ -94,11 +97,17 @@ window.addEventListener('message', (e) => {
   const source = [...framePool.values()].find((entry) => entry.el.contentWindow === e.source);
   if (!source) return;
 
+  if (e.data.type === 'fitter:hero-ready') {
+    source.painted = true;
+    if (source.ready && pendingTargetId === source.id) revealFrame(source.id);
+    return;
+  }
+
   if (e.data.type === 'fitter:topic-ready' && e.data.id === source.id) {
     clearTimeout(source.deadline);
     source.ready = true;
     sendFramePreferences(source);
-    if (pendingTargetId === source.id) revealFrame(source.id);
+    if (pendingTargetId === source.id) prepareReveal(source);
     return;
   }
 
@@ -116,12 +125,12 @@ function getMechanismSvg(kind) {
   switch (kind) {
     case 'gears':
       return `<svg viewBox="0 0 180 86" fill="none" stroke="currentColor" aria-hidden="true">
-        <g class="mech-spin-cw" stroke="var(--accent)" stroke-width="2">
+        <g class="mech-spin-cw" style="transform-origin:70px 44px" stroke="var(--accent)" stroke-width="2">
           <circle cx="70" cy="44" r="21" fill="var(--bg-panel)"/>
           <circle cx="70" cy="44" r="7" fill="var(--steel-dark)"/>
           <path d="M70 17v6M70 65v6M43 44h6M91 44h6M51 25l4 4M85 59l4 4M89 25l-4 4M55 59l-4 4" stroke-width="4" stroke-linecap="round"/>
         </g>
-        <g class="mech-spin-ccw" stroke="var(--steel-hi)" stroke-width="2">
+        <g class="mech-spin-ccw" style="transform-origin:112px 44px" stroke="var(--steel-hi)" stroke-width="2">
           <circle cx="112" cy="44" r="15" fill="var(--bg-panel)"/>
           <circle cx="112" cy="44" r="5" fill="var(--steel-dark)"/>
           <path d="M112 24v5M112 59v5M92 44h5M127 44h5M98 30l3.5 3.5M122.5 54.5l3.5 3.5M126 30l-3.5 3.5M101.5 54.5l-3.5 3.5" stroke-width="3.5" stroke-linecap="round"/>
@@ -129,15 +138,16 @@ function getMechanismSvg(kind) {
       </svg>`;
     case 'caliper':
       return `<svg viewBox="0 0 180 86" fill="none" aria-hidden="true">
-        <path d="M36 22h88v12H96v24H82V34H54v24H36V22z" fill="var(--steel-dark)" stroke="var(--steel-hi)" stroke-width="1.6"/>
-        <rect class="mech-slide-x" x="56" y="42" width="24" height="22" rx="2" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="2"/>
+        <path d="M36 22h106v12H50v17l-14 12V22z" fill="var(--steel-dark)" stroke="var(--steel-hi)" stroke-width="1.6"/>
+        <path d="M61 23v5m10-5v5m10-5v5m10-5v5m10-5v5m10-5v5m10-5v5" stroke="var(--steel-hi)" stroke-width="1.5"/>
+        <path class="mech-slide-x" d="M74 19h24v18H87v26L74 51Z" fill="var(--steel-mid)" stroke="var(--accent)" stroke-width="2"/>
         <line x1="126" y1="28" x2="152" y2="28" stroke="var(--steel-light)" stroke-width="1.5" stroke-dasharray="3 3"/>
       </svg>`;
     case 'valve':
       return `<svg viewBox="0 0 180 86" fill="none" aria-hidden="true">
         <path d="M32 56h116M90 56V30" stroke="var(--steel-hi)" stroke-width="6" stroke-linecap="round"/>
         <rect x="76" y="46" width="28" height="20" rx="3" fill="var(--steel-dark)" stroke="var(--steel-light)" stroke-width="1.6"/>
-        <g class="mech-spin-cw">
+        <g class="mech-spin-cw" style="transform-origin:90px 26px">
           <circle cx="90" cy="26" r="16" stroke="var(--accent)" stroke-width="2.6" fill="var(--bg-panel)"/>
           <line x1="74" y1="26" x2="106" y2="26" stroke="var(--accent)" stroke-width="2.2"/>
           <line x1="90" y1="10" x2="90" y2="42" stroke="var(--accent)" stroke-width="2.2"/>
@@ -157,7 +167,7 @@ function getMechanismSvg(kind) {
       return `<svg viewBox="0 0 180 86" fill="none" aria-hidden="true">
         <polygon points="62,32 76,32 83,44 76,56 62,56 55,44" fill="var(--steel-dark)" stroke="var(--steel-hi)" stroke-width="1.8"/>
         <circle cx="69" cy="44" r="6" fill="var(--bg-surface)" stroke="var(--steel-light)" stroke-width="1.2"/>
-        <g class="mech-swing">
+        <g class="mech-swing" style="transform-origin:69px 44px">
           <path d="M74 37h48a9 9 0 1 1 0 14H74" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
           <circle cx="122" cy="44" r="3" fill="var(--bg-panel)"/>
         </g>
@@ -176,7 +186,7 @@ function getMechanismSvg(kind) {
     case 'bearing':
       return `<svg viewBox="0 0 180 86" fill="none" aria-hidden="true">
         <circle cx="90" cy="46" r="24" stroke="var(--steel-hi)" stroke-width="3" fill="var(--bg-panel)"/>
-        <g class="mech-spin-cw">
+        <g class="mech-spin-cw" style="transform-origin:90px 46px">
           <circle cx="90" cy="46" r="12" stroke="var(--accent)" stroke-width="2.4" fill="var(--steel-dark)"/>
           <circle cx="90" cy="28" r="3.5" fill="var(--steel-hi)"/>
           <circle cx="108" cy="46" r="3.5" fill="var(--steel-hi)"/>
@@ -222,6 +232,10 @@ MODULES_CATALOG.forEach((mod) => {
   `;
 
   trigger.addEventListener('click', () => openModule(mod.id, trigger, card));
+  trigger.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'mouse') card.classList.add('is-previewing');
+  });
+  trigger.addEventListener('pointerleave', () => card.classList.remove('is-previewing'));
 
   const cue = document.createElement('span');
   cue.className = 'module-open-cue';
@@ -244,39 +258,70 @@ document.querySelector('.skip-link').addEventListener('click', (event) => {
   document.getElementById('main-region').focus();
 });
 
-function openModule(moduleId, trigger, surface) {
-  lastModuleTrigger = trigger;
-  activeTransition?.cancel();
-  entrySurface = moduleId === CHAPTER_MANIFEST.id ? surface : null;
-  if (!entrySurface) playCardExpansion(surface);
-  router.navigate(moduleId);
+function cancelEntry() {
+  clearTimeout(entryTimer);
+  entrySurface?.classList.remove('is-opening');
+  entrySurface = null;
 }
 
-function playCardExpansion(surface) {
-  if (getReducedMotion() || !surface || typeof surface.animate !== 'function') return;
-  const card = surface.getBoundingClientRect();
-  const top = document.querySelector('.topbar').getBoundingClientRect().bottom;
-  const height = Math.max(1, window.innerHeight - top);
-  const width = document.documentElement.clientWidth;
-  const visual = document.createElement('div');
-  visual.className = 'expand-transition';
-  visual.style.inset = `${top}px 0 0`;
-  document.body.appendChild(visual);
-  const animation = visual.animate([
-    {
-      opacity: 0.82,
-      transform: `translate(${card.left}px, ${card.top - top}px) scale(${card.width / width}, ${card.height / height})`,
-    },
-    { opacity: 0.9, transform: 'translate(0px, 0px) scale(1)', offset: 0.55 },
-    { opacity: 0, transform: 'translate(0px, 0px) scale(1)' },
-  ], { duration: 460, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
-  activeTransition = animation;
-  const cleanup = () => {
-    visual.remove();
-    if (activeTransition === animation) activeTransition = null;
+// Keep the selected mechanism mounted for its stroke, even on a warm load.
+function openModule(moduleId, trigger, surface) {
+  cancelEntry();
+  lastModuleTrigger = trigger;
+  homeScroll = window.scrollY;
+  entrySurface = surface;
+  surface.classList.add('is-opening');
+  if (moduleId === CHAPTER_MANIFEST.id) {
+    getOrCreateFrame(CHAPTER_MANIFEST.topics[0]);
+  }
+  const enter = () => {
+    entryTimer = 0;
+    router.navigate(moduleId);
   };
-  animation.oncancel = cleanup;
-  animation.onfinish = cleanup;
+  if (getReducedMotion()) enter();
+  else entryTimer = window.setTimeout(enter, surface === startAssembly ? 110 : 340);
+}
+
+function endReveal() {
+  if (revealAnimation) {
+    revealAnimation.onfinish = null;
+    revealAnimation.cancel();
+  }
+  revealAnimation = null;
+  homeView.hidden = true;
+  homeView.querySelectorAll('.is-previewing, .is-opening').forEach(card => card.classList.remove('is-previewing', 'is-opening'));
+  homeView.inert = false;
+  homeView.classList.remove('is-departing');
+  homeView.style.removeProperty('top');
+}
+
+// Freeze the outgoing page at its actual scroll position. The incoming view
+// uses its final dimensions throughout, including the first WebGL render.
+function revealModule(view) {
+  const surface = entrySurface;
+  if (!surface || homeView.hidden) return;
+  homeScroll = window.scrollY;
+  const bounds = surface.getBoundingClientRect();
+  const origin = Math.min(innerHeight, Math.max(0, bounds.top + bounds.height / 2));
+  entrySurface = null;
+  homeView.inert = true;
+  homeView.style.top = `${homeView.getBoundingClientRect().top}px`;
+  homeView.classList.add('is-departing');
+  window.scrollTo(0, 0);
+  backBtn.focus({ preventScroll: true });
+  if (getReducedMotion()) {
+    endReveal();
+    return;
+  }
+  revealAnimation = view.animate([
+    { opacity: 0, transform: 'translateY(12px) scale(.978)' },
+    { opacity: 1, transform: 'translateY(0) scale(1)' },
+  ], {
+    duration: 390,
+    easing: 'cubic-bezier(.2,.75,.25,1)',
+  });
+  view.style.transformOrigin = `${bounds.left + bounds.width / 2}px ${origin}px`;
+  revealAnimation.onfinish = endReveal;
 }
 
 function sendFramePreferences(entry) {
@@ -285,7 +330,7 @@ function sendFramePreferences(entry) {
   const theme = document.documentElement.dataset.theme || 'dark';
   recipient.postMessage({ type: 'fitter:theme', theme }, window.location.origin);
   recipient.postMessage({ type: 'fitter:reduced-motion', value: reducedMotion }, window.location.origin);
-  setFrameVisible(entry, entry.id === activeTopicId);
+  setFrameVisible(entry, entry.id === activeTopicId || entry.id === pendingTargetId);
 }
 
 function setFrameVisible(entry, visible) {
@@ -294,6 +339,7 @@ function setFrameVisible(entry, visible) {
 
 function removeFrame(entry) {
   clearTimeout(entry.deadline);
+  clearTimeout(entry.paintTimer);
   clearTimeout(entry.exitTimer);
   try { entry.el.contentWindow?.dispatchEvent(new Event('fitter:dispose')); } catch {}
   entry.el.remove();
@@ -326,7 +372,7 @@ function getOrCreateFrame(topic) {
   iframe.inert = true;
   iframe.tabIndex = -1;
   iframe.setAttribute('aria-hidden', 'true');
-  const entry = { id: topic.id, el: iframe, ready: false, lastUsed: performance.now() };
+  const entry = { id: topic.id, el: iframe, ready: false, painted: !topic.implemented, lastUsed: performance.now() };
   framePool.set(topic.id, entry);
   iframe.addEventListener('load', () => sendFramePreferences(entry));
   entry.deadline = window.setTimeout(() => {
@@ -348,17 +394,29 @@ function endExit(entry) {
   prunePool();
 }
 
+function prepareReveal(entry) {
+  if (entry.painted) {
+    revealFrame(entry.id);
+    return;
+  }
+  setFrameVisible(entry, true);
+  // A restored lesson can have its hero scrolled out of view.
+  clearTimeout(entry.paintTimer);
+  entry.paintTimer = window.setTimeout(() => revealFrame(entry.id), 1200);
+}
+
 function revealFrame(topicId) {
   const next = framePool.get(topicId);
   if (!next?.ready || pendingTargetId !== topicId) return;
+  clearTimeout(next.paintTimer);
   clearTimeout(statusTimer);
   showStatus('');
   chapterView.classList.remove('is-loading-first');
   if (chapterView.classList.contains('is-staged')) {
-    playCardExpansion(entrySurface);
+    backBtn.hidden = false;
+    revealModule(chapterView);
     chapterView.classList.remove('is-staged');
     document.body.classList.add('in-chapter');
-    homeView.hidden = true;
     wheelOverlay.hidden = false;
     backBtn.focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -409,13 +467,18 @@ function revealFrame(topicId) {
 function loadTopicSeamless(topic) {
   clearTimeout(warmTimer);
   clearTimeout(statusTimer);
+  const superseded = framePool.get(pendingTargetId);
+  if (superseded && superseded.id !== topic.id && superseded.id !== activeTopicId) {
+    clearTimeout(superseded.paintTimer);
+    setFrameVisible(superseded, false);
+  }
   pendingTargetId = topic.id;
   chapterView.classList.toggle('is-loading-first', !activeTopicId);
-  showStatus(activeTopicId ? '' : `Opening ${topic.title}…`);
+  showStatus('');
   const entry = getOrCreateFrame(topic);
   if (entry.ready) {
-    revealFrame(topic.id);
-  } else if (activeTopicId) {
+    prepareReveal(entry);
+  } else {
     statusTimer = window.setTimeout(() => showStatus(`Opening ${topic.title}…`), 300);
   }
   prunePool();
@@ -468,9 +531,9 @@ function syncLegacyIcon(href, label) {
 }
 
 function showHome() {
-  const returning = homeView.hidden;
-  activeTransition?.cancel();
-  entrySurface = null;
+  const returning = homeView.hidden || homeView.inert;
+  cancelEntry();
+  endReveal();
   document.body.classList.remove('in-chapter');
   homeView.hidden = false;
   chapterView.hidden = true;
@@ -482,7 +545,11 @@ function showHome() {
   document.title = 'Fitter Trade Theory (2nd Year) | Interactive Learning';
   destroyDial();
   clearFramePool();
-  if (returning) (lastModuleTrigger || startAssembly).focus();
+  if (returning) {
+    window.scrollTo(0, homeScroll);
+    (lastModuleTrigger || startAssembly).focus({ preventScroll: true });
+    if (!getReducedMotion()) homeView.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 220 });
+  }
 }
 
 function resolveTopicId(rawTopic) {
@@ -498,7 +565,7 @@ function setTopicHeader(topic, idx) {
     ? `${CHAPTER_MANIFEST.legacyPage}#${topic.legacyAnchor}`
     : CHAPTER_MANIFEST.legacyPage;
   syncLegacyIcon(legacyHref, 'Open legacy Module 01 page');
-  headerTitle.textContent = `M01 · ${String(idx + 1).padStart(2, '0')}/${CHAPTER_MANIFEST.topics.length} ${topic.shortTitle}`;
+  headerTitle.textContent = `${String(idx + 1).padStart(2, '0')} · ${topic.shortTitle}`;
   document.title = `${topic.title} (${topic.lessons}) · Assembly – 1 | Fitter Trade Theory`;
 }
 
@@ -515,7 +582,7 @@ function showAssemblyChapter(rawTopicId) {
   comingSoonView.hidden = true;
   chapterView.hidden = false;
   wheelOverlay.hidden = stage;
-  backBtn.hidden = false;
+  backBtn.hidden = stage;
 
   if (!activeTopicId) setTopicHeader(topic, idx);
   ensureDial(topic.id);
@@ -524,9 +591,8 @@ function showAssemblyChapter(rawTopicId) {
 }
 
 function showModuleComingSoon(mod) {
-  entrySurface = null;
   document.body.classList.add('in-chapter');
-  homeView.hidden = true;
+  if (!entrySurface) homeView.hidden = true;
   chapterView.hidden = true;
   wheelOverlay.hidden = true;
   comingSoonView.hidden = false;
@@ -546,16 +612,18 @@ function showModuleComingSoon(mod) {
       </div>
       <h1 class="topic-title">${escapeHtml(mod.title)}</h1>
       <p class="topic-lead">${escapeHtml(mod.desc)}</p>
+      <div class="module-mechanism" aria-hidden="true">${getMechanismSvg(mod.mechanism)}</div>
     </header>
     <section class="placeholder-sheet">
       <h2>Interactive lessons coming soon</h2>
       <p>Open the original Module ${mod.number} lesson with the history icon in the top bar.</p>
       <div class="placeholder-actions">
-        <a class="action-btn" href="#/01-assembly/01-screws-and-fasteners">Start Module 01 (Topic 01)</a>
+        <a class="action-btn" href="#/01-assembly/01-screws-and-fasteners">Start Assembly</a>
         <a class="action-btn is-secondary" href="#/">← Back to all modules</a>
       </div>
     </section>
   `;
+  revealModule(comingSoonView);
   if (lastModuleTrigger) backBtn.focus({ preventScroll: true });
 }
 
@@ -565,6 +633,8 @@ backBtn.addEventListener('click', () => {
 
 const router = createRouter({
   onRoute(route) {
+    if (entryTimer) cancelEntry();
+    if (revealAnimation && route.view !== 'home') endReveal();
     if (route.view === 'home' || !route.chapter) {
       showHome();
       return;

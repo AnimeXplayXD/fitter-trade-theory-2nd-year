@@ -727,6 +727,16 @@ export function createStudio3DViewer(canvas, {
   let progress = 0;
   let demonstrationStart = null;
   let lastSize = '';
+  let firstPaint = true;
+  let densityTimer = 0;
+  let lastDpr = 0;
+  // Pinch zoom is reported by the top-level viewport, even for embedded lessons.
+  let viewport = window.visualViewport;
+  try {
+    viewport = window.top.visualViewport || viewport;
+  } catch {
+    // A cross-origin host can only expose the local viewport.
+  }
 
   function activateFallback() {
     renderer?.dispose();
@@ -744,12 +754,13 @@ export function createStudio3DViewer(canvas, {
   function initialize() {
     if (renderer || illustration) return;
     try {
-      const context = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'low-power' });
+      const context = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'default' });
       if (!context) {
         activateFallback();
         return;
       }
-      renderer = new THREE.WebGLRenderer({ canvas, context });
+      renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true });
+      renderer.setClearColor(0x000000, 0);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.0;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -797,7 +808,6 @@ export function createStudio3DViewer(canvas, {
 
     if (viewDirty || auto) {
       const light = getTheme() === 'light';
-      scene.background = new THREE.Color(light ? 0xe7e0d4 : 0x272420);
       floor.material.opacity = light ? 0.33 : 0.53;
       const width = Math.max(1, wrap.clientWidth);
       const height = Math.max(1, wrap.clientHeight);
@@ -808,21 +818,31 @@ export function createStudio3DViewer(canvas, {
       pitchRig.rotation.x = pitch;
       spinPivot.rotation.set(axis === 'x' ? spin : 0, axis === 'y' ? spin : 0, axis === 'z' ? spin : 0);
       (model.userData.pose || model.userData.demonstrate)?.(progress);
+      // Browser zoom changes devicePixelRatio. Pinch zoom changes visualViewport.scale.
+      // Limit total pixels to bound memory for warmed frames, even on wide displays.
+      lastDpr = window.devicePixelRatio || 1;
+      const density = lastDpr * (viewport?.scale || 1);
+      const ratio = Math.min(Math.max(density, 1.5), 5, Math.sqrt(5000000 / (width * height)));
       if (renderer) {
-        const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
         const size = `${width}x${height}@${ratio}`;
         if (size !== lastSize) {
-          renderer.setPixelRatio(ratio);
-          renderer.setSize(width, height, false);
+          renderer.setDrawingBufferSize(width, height, ratio);
           lastSize = size;
         }
         renderer.render(scene, camera);
       } else {
-        drawModelIllustration(fallback, model, camera, width, height, light);
+        drawModelIllustration(fallback, model, camera, width, height, ratio);
       }
       mode.textContent = illustration ? 'Part illustration' : `${axis.toUpperCase()}-axis rotation`;
       degrees.textContent = illustration ? '' : `${(Math.round(spin * 180 / Math.PI) % 360 + 360) % 360}°`;
       viewDirty = false;
+      if (firstPaint && wrap.closest('.lesson-hero')) {
+        firstPaint = false;
+        wrap.dataset.painted = 'true';
+        if (window.self !== window.top) {
+          window.parent.postMessage({ type: 'fitter:hero-ready' }, window.location.origin);
+        }
+      }
     }
     if (auto || demonstrationStart !== null) schedule();
     else previousTime = 0;
@@ -842,8 +862,16 @@ export function createStudio3DViewer(canvas, {
   }
 
   function updateVisibility() {
-    if (canPaint()) invalidate();
-    else {
+    if (canPaint()) {
+      invalidate();
+      // Some embedded browsers change DPR without sending resize or media events.
+      // Check only visible stages and leave a still model untouched until DPR changes.
+      densityTimer ||= window.setInterval(() => {
+        if ((window.devicePixelRatio || 1) !== lastDpr) invalidate();
+      }, 500);
+    } else {
+      clearInterval(densityTimer);
+      densityTimer = 0;
       cancelAnimationFrame(animationFrame);
       animationFrame = 0;
       previousTime = 0;
@@ -884,6 +912,8 @@ export function createStudio3DViewer(canvas, {
   const listeners = new AbortController();
   const { signal } = listeners;
   document.addEventListener('visibilitychange', updateVisibility, { signal });
+  viewport?.addEventListener('resize', invalidate, { signal });
+  window.addEventListener('resize', invalidate, { signal });
   window.addEventListener('message', onMessage, { signal });
   window.addEventListener('fitter:dispose', () => api.destroy(), { signal });
   window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', invalidate, { signal });
@@ -959,6 +989,7 @@ export function createStudio3DViewer(canvas, {
     destroy() {
       if (disposed) return;
       disposed = true;
+      clearInterval(densityTimer);
       listeners.abort();
       intersection.disconnect();
       resize.disconnect();

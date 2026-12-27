@@ -11,7 +11,9 @@
       document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
     } catch {}
   </script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2322201e'/%3E%3Cpath d='M6 24h20L26 10z' fill='none' stroke='%23caa77f' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='7.5' cy='24' r='2.5' fill='%23c4ceda'/%3E%3Ccircle cx='24.5' cy='10' r='2.5' fill='%23c4ceda'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="assets/workshop-mark.svg">
+  <link rel="preload" href="assets/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/precision-gear.webp" as="image">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/layout.css">
 </head>
@@ -22,7 +24,7 @@
     <div class="topbar-left">
       <button type="button" id="back-home-btn" class="icon-btn" hidden aria-label="Back to all modules">← Modules</button>
       <a href="#/" class="brand-mark">
-        <span class="brand-code">NSQF-4</span>
+        <img src="assets/workshop-mark.svg" width="30" height="30" alt="">
         <span class="brand-title">Fitter Trade Theory</span>
       </a>
       <span class="chapter-pill" id="header-chapter-pill">2nd Year · NSQF Level 4</span>
@@ -54,10 +56,10 @@
     <section id="home-view" class="home-view" aria-label="Course modules menu">
       <section class="home-hero" aria-labelledby="home-title">
         <div class="home-hero-main">
-          <p class="home-eyebrow">ITI Fitter · Second year</p>
-          <h1 class="home-title" id="home-title">Fitter Trade<br>Theory</h1>
-          <p class="home-lead">Explore the tools, materials, and methods of the fitting workshop through interactive lessons from the NIMI syllabus.</p>
-          <a class="hero-action" id="start-assembly" href="#/01-assembly">Start Assembly – 1 <span aria-hidden="true">→</span></a>
+          <p class="home-eyebrow">ITI · Second year</p>
+          <h1 class="home-title" id="home-title">Fitter Trade <br>Theory</h1>
+          <p class="home-lead">Inspect tools in 3D, try workshop techniques, and work through the calculations step by step.</p>
+          <a class="hero-action" id="start-assembly" href="#/01-assembly">Start Assembly <span aria-hidden="true">→</span></a>
         </div>
       </section>
 

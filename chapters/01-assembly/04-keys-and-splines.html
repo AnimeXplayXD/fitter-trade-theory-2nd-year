@@ -139,25 +139,16 @@
     <div class="topic-container">
 
       <!-- Header & Objectives (PDF p. 15) -->
+      <section class="sheet-card lesson-hero" aria-label="Interactive 3D keys and splines viewer">
       <header class="topic-header">
         <div class="topic-meta-row">
           <span class="lesson-chip">Lesson 2.1.120</span>
           <span class="topic-meta-text">Module 01 · Topic 04 of 18 · NIMI p. 15–23</span>
         </div>
-        <h1 class="topic-title">Various Types of Keys, Splines &amp; Key Pullers</h1>
+        <h1 class="topic-title">Keys, Splines &amp; Key Pullers</h1>
         <p class="topic-lead">A key is a metallic wedge inserted between a shaft and hub, parallel to the shaft axis, to transmit torque and allow disengagement at will. Explore all 11 smooth studio 3D key &amp; spline assemblies, calculate key proportions with worked examples, step through the key puller, and inspect all four complete IS dimension tables (Tables 1–4).</p>
-        <ul class="obj-list" aria-label="Lesson objectives">
-          <li>List the types of keys, splines, and serrated shafts (plus feather &amp; peg feather keys).</li>
-          <li>State the specification and proportions of keys (parallel, gib-headed, Woodruff, flat saddle, round).</li>
-          <li>State the standard taper of a key (<strong>1 in 100</strong> on top face only; tangential also notes <strong>1:60</strong>).</li>
-          <li>State the advantages and 5-step operation of a key puller (keys <strong>5–35 mm</strong> width).</li>
-        </ul>
       </header>
-
-      <!-- ================= PHOTOREALISTIC SMOOTH 3D KEYS & SPLINES BENCH ================= -->
-      <section class="sheet-card" aria-label="Interactive 3D keys and splines viewer">
-        <div class="sheet-card-head">
-          <div class="sheet-card-title">Interactive 3D Keys &amp; Splines Bench · Rotates on Fixed Axis</div>
+        <div class="hero-tools">
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="seg-btn" id="spin-toggle" aria-pressed="false">Auto-rotate</button>
             <button type="button" class="seg-btn" id="view-reset">Reset view</button>
@@ -170,7 +161,17 @@
         <div class="model-picker">
           <div class="seg-group" id="key-3d-tabs" role="group" aria-label="Select 3D key or spline"></div>
         </div>
-        <div class="render-caption-bar" id="key-3d-info" aria-live="polite" style="padding:12px 14px; border-top:1px solid var(--border-subtle); font-size:0.88rem; color:var(--text-secondary);"></div>
+        <div class="render-caption-bar" id="key-3d-info" aria-live="polite"></div>
+      </section>
+
+      <section class="lesson-objectives">
+        <h2 class="section-heading">What you’ll learn</h2>
+        <ul class="obj-list" aria-label="Lesson objectives">
+          <li>List the types of keys, splines, and serrated shafts (plus feather &amp; peg feather keys).</li>
+          <li>State the specification and proportions of keys (parallel, gib-headed, Woodruff, flat saddle, round).</li>
+          <li>State the standard taper of a key (<strong>1 in 100</strong> on top face only; tangential also notes <strong>1:60</strong>).</li>
+          <li>State the advantages and 5-step operation of a key puller (keys <strong>5–35 mm</strong> width).</li>
+        </ul>
       </section>
 
       <!-- ================= INTERACTIVE KEY PROPORTIONS CALCULATOR + BLACK DOT-GRID ================= -->
@@ -194,7 +195,7 @@
         </div>
       </section>
 
-      <!-- Solid-black white-dot-grid handwritten derivation -->
+      <!-- Handwritten derivation on a solid black panel -->
       <div id="key-calc-wrap"></div>
 
       <!-- ================= FEATHER KEY 3 FITS (PDF Fig 3) ================= -->
@@ -485,7 +486,7 @@
       }
       const mesh = makeBeveledExtrude(s, length, 0.035, M.brushedSteel, 5, 64, false);
       mesh.rotation.y = Math.PI / 2;
-      mesh.position.x = -length / 2;
+      // The extrusion already spans −length/2 to +length/2 along its local Z axis.
       return mesh;
     }
 
@@ -596,7 +597,6 @@
       arc.closePath();
       const key = makeBeveledExtrude(arc, 2.0, 0.018, M.brass, 4, 32, false);
       key.rotation.y = Math.PI / 2;
-      key.position.x = -1.0;
       g.add(key);
       return g;
     }
@@ -659,7 +659,6 @@
       s.closePath();
       const shaft = makeBeveledExtrude(s, 2.9, 0.025, M.chrome, 4, 24, false);
       shaft.rotation.y = Math.PI / 2;
-      shaft.position.x = -1.45;
       g.add(shaft);
       // Mating sliding splined hub ring collar positioned cleanly on right half
       const hOuter = new THREE.Shape();

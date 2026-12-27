@@ -201,6 +201,7 @@
     <div class="topic-container">
 
       <!-- Header & Learning Objectives (PDF p. 1 & p. 2) -->
+      <section class="sheet-card lesson-hero" aria-label="3D fastener models">
       <header class="topic-header">
         <div class="topic-meta-row">
           <span class="lesson-chip">Lesson 2.1.115</span>
@@ -208,12 +209,35 @@
         </div>
         <h1 class="topic-title">Screws &amp; Threaded Fasteners</h1>
         <p class="topic-lead">How industrial fasteners hold assemblies safely using thread wedging action, minimum 1.5×D engagement, head/point geometry, self-tapping and drive screws, stud bolts, dowel pins, and IS:1367 property classes.</p>
+      </header>
+        <div class="hero-tools">
+          <button type="button" class="seg-btn" id="fastener-reset">Reset view</button>
+        </div>
+        <div class="studio-stage">
+          <canvas id="fastener-canvas" role="img" aria-label="Fastener models"></canvas>
+          <span class="viewer-hint">Drag or use arrow keys</span>
+        </div>
+        <div class="model-picker">
+          <div class="seg-group" id="lineup-pins" role="group" aria-label="Select a fastener">
+            <button type="button" class="seg-btn" data-idx="0" aria-pressed="true">Bolt and nut</button>
+            <button type="button" class="seg-btn" data-idx="1" aria-pressed="false">Cap screw</button>
+            <button type="button" class="seg-btn" data-idx="2" aria-pressed="false">Machine screw</button>
+            <button type="button" class="seg-btn" data-idx="3" aria-pressed="false">Set screw</button>
+            <button type="button" class="seg-btn" data-idx="4" aria-pressed="false">Stud bolt</button>
+            <button type="button" class="seg-btn" data-idx="5" aria-pressed="false">Dowel pin</button>
+          </div>
+        </div>
+        <div class="render-caption-bar" id="lineup-caption" aria-live="polite"></div>
+      </section>
+
+      <section class="lesson-objectives">
+        <h2 class="section-heading">What you’ll learn</h2>
         <ul class="obj-list" aria-label="Lesson objectives">
           <li>State the consequences of poorly selected fasteners and list the 7 industrial fastener categories.</li>
           <li>Distinguish machine screws, machine bolts, cap screws, set screws (points A–E), self-tapping / thread-cutting / drive screws, stud bolts, and dowel pins.</li>
           <li>Interpret metric designations (e.g., <code>M 8 × 35</code>), IS:1367 property classes (e.g., <code>5.8</code>), chemical composition limits, tempering temperatures, and nut mating rules.</li>
         </ul>
-      </header>
+      </section>
 
       <!-- Consequences of poor fastener selection -->
       <h2 class="section-heading">Why Fastener Selection Matters</h2>
@@ -234,28 +258,6 @@
         <div class="cat-pill-card"><h4>6. Staples</h4><p>Light fastening of sheet/packing materials.</p></div>
         <div class="cat-pill-card"><h4>7. Adhesives</h4><p>Chemical bonding for sealing or joint strength.</p></div>
       </div>
-
-      <section class="sheet-card" aria-label="3D fastener models">
-        <div class="sheet-card-head">
-          <h2 class="sheet-card-title">Inspect the fasteners</h2>
-          <button type="button" class="seg-btn" id="fastener-reset">Reset view</button>
-        </div>
-        <div class="studio-stage">
-          <canvas id="fastener-canvas" role="img" aria-label="Fastener models"></canvas>
-          <span class="viewer-hint">Drag or use arrow keys</span>
-        </div>
-        <div class="model-picker">
-          <div class="seg-group" id="lineup-pins" role="group" aria-label="Select a fastener">
-            <button type="button" class="seg-btn" data-idx="0" aria-pressed="true">Bolt and nut</button>
-            <button type="button" class="seg-btn" data-idx="1" aria-pressed="false">Cap screw</button>
-            <button type="button" class="seg-btn" data-idx="2" aria-pressed="false">Machine screw</button>
-            <button type="button" class="seg-btn" data-idx="3" aria-pressed="false">Set screw</button>
-            <button type="button" class="seg-btn" data-idx="4" aria-pressed="false">Stud bolt</button>
-            <button type="button" class="seg-btn" data-idx="5" aria-pressed="false">Dowel pin</button>
-          </div>
-        </div>
-        <div class="render-caption-bar" id="lineup-caption" aria-live="polite"></div>
-      </section>
 
       <!-- Interactive Drive-a-Screw & 1.5xD Clamping Simulator (PDF p. 1 Fig 1, Fig 4, Fig 5, Fig 6; p. 3 Fig 6) -->
       <section class="sheet-card" aria-label="Interactive clamping and engagement simulation">
