@@ -86,10 +86,14 @@ module1_assembly.html ... module8_erection.html   (legacy content with shared th
   - Slip stack 44.8725 mm (M112): **1.0005 + 1.002 + 1.37 + 16.5 + 25**.
   - Property class 5.8: tensile **500 N/mm²**, yield **400 N/mm²**.
 - **Known PDF printing errors to verify (do not copy blindly):**
-  - Torque table lists M4 as 270 Nm (**verified & corrected to 2.70 N·m*** in Phase 2).
+  - The M4 torque entry on printed p. 11 reads 270 Nm. Flag this value and avoid inferring a replacement without an authoritative specification.
   - Tempering defined below 400 °C while table goes to 450–700 °C (toughening).
   - Hardening temperature appears as both 30–50 °C and 30–60 °C above critical.
   - Enamel baking temperature listed at 80–100 °C (far too low for glass-based enamel).
+
+### Textbook comparison in Phases 1–5
+
+`js/lesson-inspector.js` maps each model to its printed page in the 2022 NIMI edition. Update these mappings when changing a model picker. Verify end views, motion, the PDF page offset and the mobile illustration with `tests/lesson_review.py`.
 
 ## 5. Topic-by-Topic Phase Plan — Module 01: Assembly – 1
 From now on, **every phase builds ONE single topic in strict order from Topic 01 to Topic 18** (no skipping ahead).
@@ -99,10 +103,10 @@ From now on, **every phase builds ONE single topic in strict order from Topic 01
 | Phase | Lesson | File in `chapters/01-assembly/` | Core Interactive Focus | Status |
 |---|---|---|---|---|
 | Phase 1 | 2.1.115 | `01-screws-and-fasteners.html` | Drive screws, clamping, all fastener/head/point types, `>= 1.5 × d`, property classes + eleven rotatable 3D models and linked clamping and shaft-locking views | **Done** |
-| Phase 2 | 2.1.116–118 | `02-screwdrivers-spanners-power-tools.html` | 9 photorealistic smooth studio 3D rotatable tools (`studio3d.js`), screwdriver fit, spanner sets, adjustable pull-direction, power tools, `T = F × L` black panel calc, torque table (M4 fix), care checklist | **Done** |
+| Phase 2 | 2.1.116–118 | `02-screwdrivers-spanners-power-tools.html` | 12 rotatable 3D tools (`studio3d.js`), screwdriver fit, spanner sets, adjustable pull-direction, power tools, `T = F × L` black panel calc, torque table (M4 warning), care checklist | **Done** |
 | Phase 3 | 2.1.119 | `03-locking-devices.html` | 11 photorealistic smooth studio 3D locking devices, vibration loosening simulator, split-pin designation/Fig 6 apps, full table | **Done** |
-| Phase 4 | 2.1.120 | `04-keys-and-splines.html` | 11 smooth studio 3D key/spline models, proportions calc + black panel handwriting, Fig 3 fits, 5-step key puller, all 4 IS tables (errata flagged) | **Done** |
-| Phase 5 | 2.1.121–122 | `05-special-files.html` | 11 smooth studio 3D special files, animated contour-matching SVG, rasp/abrasive notes & comparison table | **Done** |
+| Phase 4 | 2.1.120 | `04-keys-and-splines.html` | 12 interactive models of keys, splines and serrations, proportions calc + black panel handwriting, Fig 3 fits, 5-step key puller, all 4 IS tables (errata flagged) | **Done** |
+| Phase 5 | 2.1.121–122 | `05-special-files.html` | 11 smooth studio 3D special files, 11 linked workpiece profiles, rasp/abrasive notes & comparison table | **Done** |
 | Phase 6 | 2.1.123 | `06-templates-and-gauges.html` | 5 inspection tools in 3D, profile and duct layouts, pitch and radius checks, BIS No. 4 feeler stack with handwriting, two-point bore transfer | **Done** |
 | Phase 7 | 2.1.124 | `07-slip-gauges.html` | M112/M103/M46 wringing builder, grades 00/0/I/II, care & calc | **Next** |
 | Phase 8 | 2.1.125 | `08-slip-gauge-applications.html` | Accessories assembly for internal/external sizes, height, scribing, hole centres | Queued |

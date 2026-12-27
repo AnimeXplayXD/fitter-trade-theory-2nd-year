@@ -92,12 +92,22 @@ Work advances strictly in syllabus order from Topic 01 to Topic 18. (`09-sine-ba
 | Phase 17 | 2.1.136 | Tapers, keys, cotters | Queued |
 | Phase 18 | 2.1.137–138 | Protective coatings | Queued |
 
+## Reviewing Phases 1–5
+
+Choose a model, select **End view** to inspect its profile and move **Motion** to step through the demonstration. **View textbook** opens the relevant page. Use the page selector to browse the lesson, **Enlarge** for tables or **Open PDF** for the original document.
+
+The source previews in `assets/nimi/` cover printed pages 1–25 (PDF pages 17–41). They are loaded on demand. Model dimensions and motion illustrate the principles. Check an approved specification for machining and torque settings.
+
 ## Local Preview
 Because the site uses native ES modules, open it over HTTP rather than `file://`:
 ```bash
 python3 -m http.server 3000
 ```
 Then visit `http://localhost:3000/`.
+
+### Browser checks
+
+With the server running, use Python with Playwright and Chromium installed to run `python3 tests/lesson_review.py http://localhost:3000`. The script tests WebGL motion, the small-screen fallback, page links and the Phase 6 gauge picker. The site itself needs no Python dependencies.
 
 ## Source Attribution
 Factual content and syllabus structure derive from **NIMI — Fitter Trade Theory, 2nd Year (NSQF Level 4, Revised July 2022)**, Directorate General of Training, Ministry of Skill Development & Entrepreneurship, Government of India.

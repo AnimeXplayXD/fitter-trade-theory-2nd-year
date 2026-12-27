@@ -101,6 +101,7 @@ function getTextures() {
   shCtx.fillRect(0, 0, 256, 256);
   const shadowTex = new THREE.CanvasTexture(shadow);
 
+  for (const texture of [brushedTex, knurlTex, turnedTex, stippleTex]) texture.anisotropy = 4;
   cachedTextures = { brushedTex, turnedTex, knurlTex, stippleTex, shadowTex };
   return cachedTextures;
 }
@@ -109,7 +110,54 @@ function getTextures() {
 export function createMaterialLibrary() {
   if (sharedMaterials) return sharedMaterials;
   const { brushedTex, turnedTex, knurlTex, stippleTex } = getTextures();
+  // The longitudinal grain follows a turned handle's angular and axial UVs.
+  const wood = makeCanvas(512);
+  const ctx = wood.getContext('2d');
+  for (let i=0; i<512; i++) {
+    const grain = Math.sin(i*.41) + .6*Math.sin(i*.113) + .3*Math.sin(i*1.76);
+    ctx.strokeStyle = `hsl(28, 48%, ${43+grain*6}%)`;
+    ctx.beginPath();
+    ctx.moveTo(i,0);
+    ctx.bezierCurveTo(i+13,151,i-13,361,i,512);
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  const timber = new THREE.CanvasTexture(wood);
+  timber.colorSpace = THREE.SRGBColorSpace;
+  timber.wrapS = timber.wrapT = THREE.RepeatWrapping;
+  timber.anisotropy = 4;
+  function fileSteel(crossCut) {
+    // One repeating cell of oblique chisel cuts. The second pass crosses
+    // the first at a different pitch. Both albedo and relief use this map.
+    const tile = makeCanvas(256);
+    const c = tile.getContext('2d');
+    c.fillStyle = '#65707b';
+    c.fillRect(0,0,256,256);
+    for (const [count,slope] of (crossCut ? [[6,2],[5,-3]] : [[6,2]])) {
+      const pitch = 256/count;
+      for (let i=-4; i<count+4; i++) {
+        for (const [width,color] of [[pitch*.83,'#8894a0'],[pitch*.4,'#b4bfca'],[pitch*.12,'#e8eef1']]) {
+          c.strokeStyle = color;
+          c.lineWidth = width;
+          c.beginPath();
+          c.moveTo(i*pitch,0);
+          c.lineTo((i+slope)*pitch,256);
+          c.stroke();
+        }
+      }
+    }
+    const cut = new THREE.CanvasTexture(tile);
+    cut.wrapS = cut.wrapT = THREE.RepeatWrapping;
+    cut.repeat.set(3,3);
+    cut.anisotropy = 8;
+    cut.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.MeshPhysicalMaterial({
+      map: cut, metalness: .81, roughness: .42, bumpMap: cut, bumpScale: .019,
+    });
+  }
   sharedMaterials = {
+    singleCut: fileSteel(false),
+    doubleCut: fileSteel(true),
     chrome: new THREE.MeshPhysicalMaterial({
       color: 0xc2cbd4,
       metalness: 0.96,
@@ -123,7 +171,7 @@ export function createMaterialLibrary() {
     brushedSteel: new THREE.MeshPhysicalMaterial({
       color: 0xaab4bf,
       metalness: 0.93,
-      roughness: 0.29,
+      roughness: 0.48,
       roughnessMap: brushedTex,
       bumpMap: brushedTex,
       bumpScale: 0.010,
@@ -184,6 +232,9 @@ export function createMaterialLibrary() {
       bumpMap: brushedTex,
       bumpScale: 0.006,
       envMapIntensity: 1.25,
+    }),
+    hardwood: new THREE.MeshPhysicalMaterial({
+      map: timber, bumpMap: timber, bumpScale: .004, roughness: .48, clearcoat: .22,
     }),
     handleAmber: new THREE.MeshPhysicalMaterial({
       color: 0x99613a,
@@ -315,7 +366,7 @@ export function makeThreadedRod({
 }) {
   const nTurns = turns ?? Math.max(3, Math.round(length / pitch));
   const totalLen = nTurns * pitch;
-  const rows = nTurns * 8; // 8 vertical samples per pitch -> silky rounded-crest ISO profile
+  const rows = nTurns * 16;
   const radialSegs = segsPerTurn;
   const positions = [];
   const uvs = [];
@@ -338,9 +389,9 @@ export function makeThreadedRod({
       const a = u * Math.PI * 2;
       const phase = ((y / pitch) + u) % 1;
       const pNorm = phase < 0 ? phase + 1 : phase;
-      // Smooth rounded ISO V-thread profile (flat/rounded crest & root)
       const tri = pNorm < 0.5 ? pNorm * 2 : (1 - pNorm) * 2;
-      const prof = Math.pow(Math.sin(tri * Math.PI * 0.5), 0.72);
+      // Truncated V form with a small rounded root and a flat crest.
+      const prof = THREE.MathUtils.clamp((Math.hypot(tri, .06) - .06) / .81, 0, 1);
       const r = (radius - threadDepth * (1 - prof) * env) * endCapShrink;
       positions.push(Math.cos(a) * r, y, Math.sin(a) * r);
       uvs.push(u, v * nTurns * 0.5);
@@ -371,11 +422,10 @@ export function makeThreadedRod({
   group.add(rod);
 
   // Turned flat end caps
-  const capR = radius * (chamferTop ? 0.80 : 0.92);
-  const topCap = new THREE.Mesh(new THREE.CircleGeometry(capR, radialSegs), mat);
+  const topCap = new THREE.Mesh(new THREE.CircleGeometry(radius * (chamferTop ? .86 : 1), radialSegs), mat);
   topCap.rotation.x = -Math.PI / 2;
   topCap.position.y = totalLen / 2;
-  const botCap = new THREE.Mesh(new THREE.CircleGeometry(capR, radialSegs), mat);
+  const botCap = new THREE.Mesh(new THREE.CircleGeometry(radius * (chamferBottom ? .86 : 1), radialSegs), mat);
   botCap.rotation.x = Math.PI / 2;
   botCap.position.y = -totalLen / 2;
   group.add(topCap, botCap);
@@ -509,15 +559,19 @@ export function makeMachinedHexNut({
   body.receiveShadow = true;
   group.add(body);
 
-  // Turned flat annular end faces
-  const topRing = new THREE.Mesh(new THREE.RingGeometry(boreR, af / 2 + 0.004, 64), mat);
-  topRing.rotation.x = -Math.PI / 2;
-  topRing.position.y = height / 2;
-  const botRingR = cylindricalBottomFrac > 0 ? af * 0.49 - 0.025 : af / 2 + 0.004;
-  const botRing = new THREE.Mesh(new THREE.RingGeometry(boreR, botRingR, 64), mat);
-  botRing.rotation.x = Math.PI / 2;
-  botRing.position.y = -height / 2;
-  group.add(topRing, botRing);
+  // Follow the actual turned outline, including hex corners and the skirt.
+  for (const top of [true, false]) {
+    const ring = new THREE.RingGeometry(boreR, af/2, radialSegs);
+    const points = ring.attributes.position;
+    for (let i=0; i<=radialSegs; i++) {
+      const k = (top ? heightSegs*stride : 0) + i;
+      points.setXY(stride+i, positions[k*3], positions[k*3+2]);
+    }
+    const face = new THREE.Mesh(ring, mat);
+    face.rotation.x = top ? -Math.PI/2 : Math.PI/2;
+    face.position.y = (top ? 1 : -1)*height/2;
+    group.add(face);
+  }
 
   // Smooth inner bore with subtle helical thread grooves
   const bMat = boreMat || mat;
@@ -556,57 +610,78 @@ export function makeMachinedHexNut({
   return group;
 }
 
-/** Smooth single- or double-coil helical spring washer */
-export function makeHelicalSpring({ majorR = 0.42, tubeR = 0.075, turns = 0.96, height = 0.24, mat }) {
-  const pts = [];
-  const steps = Math.max(48, Math.round(turns * 96));
-  for (let i = 0; i <= steps; i += 1) {
-    const t = i / steps;
-    const a = t * turns * Math.PI * 2;
-    const y = (t - 0.5) * height;
-    pts.push(new THREE.Vector3(Math.cos(a) * majorR, y, Math.sin(a) * majorR));
+// Sweep a chamfered rectangular washer section along the split helix.
+// The strip keeps its thickness as the nut takes up the axial gap.
+export function makeHelicalSpring({ majorR, tubeR, turns, height, mat }) {
+  const w = tubeR*1.42, h = tubeR*.76, bevel = .009;
+  const profile = [[-w,-h+bevel],[-w+bevel,-h],[w-bevel,-h],[w,-h+bevel],
+    [w,h-bevel],[w-bevel,h],[-w+bevel,h],[-w,h-bevel]];
+  const n = Math.ceil(turns*128);
+  const vertices = [], indices = [], uv = [];
+  for (let i=0; i<=n; i++) {
+    const u = i/n, angle = u*turns*2*Math.PI;
+    profile.forEach(([dr,y],j) => {
+      vertices.push((majorR+dr)*Math.cos(angle), u*height+y+h, (majorR+dr)*Math.sin(angle));
+      uv.push(u,j/8);
+      if (i === n) return;
+      const a = i*8+j, b = i*8+(j+1)%8;
+      indices.push(a,b,a+8,b,b+8,a+8);
+    });
   }
-  const curve = new THREE.CatmullRomCurve3(pts);
-  const geom = new THREE.TubeGeometry(curve, steps, tubeR, 24, false);
-  const mesh = new THREE.Mesh(geom, mat);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  // Smooth end caps
-  const capG = new THREE.SphereGeometry(tubeR * 0.98, 16, 12);
-  const c0 = new THREE.Mesh(capG, mat); c0.position.copy(pts[0]);
-  const c1 = new THREE.Mesh(capG, mat); c1.position.copy(pts[pts.length - 1]);
-  const g = new THREE.Group();
-  g.add(mesh, c0, c1);
-  return g;
+  for (let j=1; j<7; j++) indices.push(0,j+1,j,n*8,n*8+j,n*8+j+1);
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.Float32BufferAttribute(vertices,3));
+  geom.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2));
+  geom.setIndex(indices);
+  const coil = new THREE.Mesh(geom,mat);
+  coil.castShadow = true;
+  coil.userData.compress = t => {
+    const rise = height*(1-t)+(turns>1 ? .21 : .012)*t;
+    const pos = geom.attributes.position;
+    for (let i=0; i<pos.count; i++) pos.setY(i,vertices[i*3+1]+Math.floor(i/8)/n*(rise-height));
+    pos.needsUpdate = true;
+    geom.computeVertexNormals();
+    return rise + 2*h;
+  };
+  coil.userData.compress(0);
+  return coil;
 }
 
-/** Smooth split pin (cotter pin) with eye loop and spread legs */
-export function makeSplitPin({ eyeR = 0.09, wireR = 0.042, length = 0.92, spread = 0.22, mat }) {
-  const pts = [];
-  // Left leg tip -> up into eye -> wrap eye -> down right leg tip
-  pts.push(new THREE.Vector3(-spread, -length * 0.72, -0.02));
-  pts.push(new THREE.Vector3(-0.045, -length * 0.05, 0));
-  for (let i = 0; i <= 14; i += 1) {
-    const a = Math.PI + (i / 14) * (Math.PI * 1.15);
-    pts.push(new THREE.Vector3(Math.cos(a) * eyeR, eyeR + Math.sin(a) * eyeR * 1.25, 0));
+export function makeSplitPin({ eyeR, wireR, length, spread, mat }) {
+  const pin = new THREE.Group();
+  const ends = [];
+  const half = length/2+.06;
+  const path = [new THREE.Vector3(half,wireR,0),new THREE.Vector3(-half,wireR,0)];
+  for (let i=0; i<=28; i++) {
+    const a = .52 + i*(2*Math.PI-1.04)/28;
+    path.push(new THREE.Vector3(-half-.12+eyeR*Math.cos(a),eyeR*Math.sin(a),0));
   }
-  pts.push(new THREE.Vector3(0.045, -length * 0.05, 0));
-  pts.push(new THREE.Vector3(spread * 1.25, -length * 0.85, 0.02));
-
-  const curve = new THREE.CatmullRomCurve3(pts);
-  const geom = new THREE.TubeGeometry(curve, 96, wireR, 18, false);
-  const mesh = new THREE.Mesh(geom, mat);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  return mesh;
+  path.push(new THREE.Vector3(-half,-wireR,0),new THREE.Vector3(half,-wireR,0));
+  const loop = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path),164,wireR,16),mat);
+  pin.add(loop);
+  for (const sign of [-1,1]) {
+    const arm = new THREE.Group();
+    arm.position.set(half,sign*wireR,0);
+    const len = spread*(sign>0 ? 1.6 : 1.18);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(wireR,wireR,len,24),mat);
+    leg.rotation.z = Math.PI/2;
+    leg.position.x = len/2;
+    arm.add(leg);
+    pin.add(arm);
+    ends.push(arm);
+  }
+  pin.userData.splay = t => ends.forEach((arm,i) => { arm.rotation.z = (i ? 1 : -1)*t*1.34; });
+  return pin;
 }
 
 // Softbox reflections shared by the materials in this stage.
 function makeStudioEnvironment(renderer) {
-  const width = 256;
+  const width = 512;
   const height = width / 2;
   const pixels = new Float32Array(width * height * 4);
   const panels = [
+    { u: 0.42, v: 0.56, width: 0.025, height: 0.32, rgb: [2.5, 2.8, 3.2] },
+    { u: 0.81, v: 0.39, width: 0.09, height: 0.025, rgb: [1.7, 1.85, 2.1] },
     { u: 0.24, v: 0.72, width: 0.13, height: 0.082, rgb: [3.2, 2.95, 2.65] },
     { u: 0.69, v: 0.56, width: 0.045, height: 0.24, rgb: [1.75, 1.95, 2.1] },
     { u: 0.94, v: 0.62, width: 0.055, height: 0.18, rgb: [2.1, 1.72, 1.34] },
@@ -647,6 +722,7 @@ function disposeModel(model) {
   const geometries = new Set();
   const materials = new Set();
   model.traverse((part) => {
+    if (part.isInstancedMesh) part.dispose();
     if (part.geometry) geometries.add(part.geometry);
     if (part.material) [part.material].flat().forEach((material) => materials.add(material));
   });
@@ -728,6 +804,11 @@ export function createStudio3DViewer(canvas, {
   let demonstrationStart = null;
   let lastSize = '';
   let firstPaint = true;
+  let inspectionEnabled = false;
+  let magnification = 1;
+  let endView = false;
+  let axialBlend = 0;
+  let reportedProgress = null;
   let densityTimer = 0;
   let lastDpr = 0;
   // Pinch zoom is reported by the top-level viewport, even for embedded lessons.
@@ -782,6 +863,7 @@ export function createStudio3DViewer(canvas, {
     const bounds = new THREE.Box3().setFromObject(model);
     floor.position.y = bounds.min.y - 0.04;
     modelDirty = false;
+    reportedProgress = null;
     demoButton.hidden = typeof model.userData.demonstrate !== 'function' || illustration;
     demoButton.textContent = model.userData.demoLabel || 'Play motion';
   }
@@ -795,6 +877,12 @@ export function createStudio3DViewer(canvas, {
     previousTime = now;
     const auto = spinning && !drag && !illustration && !getReducedMotion();
     if (auto) spin += step * 0.38;
+    const target = Number(endView);
+    if (axialBlend !== target) {
+      const delta = getReducedMotion() || illustration ? 1 : step/.42;
+      axialBlend += THREE.MathUtils.clamp(target-axialBlend,-delta,delta);
+      viewDirty = true;
+    }
 
     if (demonstrationStart !== null) {
       if (demonstrationStart === 0) demonstrationStart = now;
@@ -813,11 +901,22 @@ export function createStudio3DViewer(canvas, {
       const height = Math.max(1, wrap.clientHeight);
       const aspect = width / height;
       camera.aspect = aspect;
-      camera.position.z = camDist * Math.max(1, 1.28 / aspect);
+      camera.zoom = magnification;
+      // Upright tools can fill the height even in narrow portrait stages.
+      const minAspect = inspectionEnabled && axis === 'y' ? .96 : 1.28;
+      camera.position.z = camDist * Math.max(1, minAspect / aspect);
       camera.updateProjectionMatrix();
       const view = illustration ? model.userData.illustrationView : null;
       const angle = view?.spin ?? spin;
-      pitchRig.rotation.x = view?.pitch ?? pitch;
+      // Look along the rotation axis to reveal the true cross-section.
+      const blend = THREE.MathUtils.smoothstep(axialBlend,0,1);
+      const axialPitch = axis === 'y' ? (model.userData.tipView ? -1 : 1)*Math.PI/2 : 0;
+      // For a horizontal shaft, vary the viewing angle independently
+      // of its roll so the end profile is visible while dragging.
+      const horizontal = axis === 'x' && inspectionEnabled;
+      pitchRig.rotation.set(THREE.MathUtils.lerp(horizontal ? .24 : (view?.pitch ?? pitch), axialPitch, blend),
+        axis === 'x' ? THREE.MathUtils.lerp(horizontal ? -pitch : 0,-Math.PI/2,blend) : 0, 0);
+      floor.visible = blend === 0;
       spinPivot.rotation.set(axis === 'x' ? angle : 0, axis === 'y' ? angle : 0, axis === 'z' ? angle : 0);
       (model.userData.pose || model.userData.demonstrate)?.(progress);
       // Browser zoom changes devicePixelRatio. Pinch zoom changes visualViewport.scale.
@@ -837,6 +936,12 @@ export function createStudio3DViewer(canvas, {
       }
       mode.textContent = illustration ? 'Part illustration' : `${axis.toUpperCase()}-axis rotation`;
       degrees.textContent = illustration ? '' : `${(Math.round(spin * 180 / Math.PI) % 360 + 360) % 360}°`;
+      if (reportedProgress !== progress) {
+        reportedProgress = progress;
+        wrap.dispatchEvent(new CustomEvent('studio-motion', {
+          detail: { available: typeof model.userData.demonstrate === 'function', progress },
+        }));
+      }
       viewDirty = false;
       if (firstPaint && wrap.closest('.lesson-hero')) {
         firstPaint = false;
@@ -846,7 +951,7 @@ export function createStudio3DViewer(canvas, {
         }
       }
     }
-    if (auto || demonstrationStart !== null) schedule();
+    if (auto || demonstrationStart !== null || axialBlend !== target) schedule();
     else previousTime = 0;
   }
 
@@ -977,9 +1082,22 @@ export function createStudio3DViewer(canvas, {
       camDist = nextDist;
       spin = initialSpin;
       modelDirty = true;
+      axialBlend = 0;
       progress = 0;
       demonstrationStart = null;
       demoButton.textContent = 'Play motion';
+      invalidate();
+    },
+    inspect(scale, axial) {
+      inspectionEnabled = true;
+      magnification = scale;
+      endView = axial;
+      invalidate();
+    },
+    seek(value) {
+      demonstrationStart = null;
+      progress = THREE.MathUtils.clamp(value, 0, 1);
+      demoButton.textContent = model?.userData.demoLabel || 'Play motion';
       invalidate();
     },
     setSpinning(value) { spinning = Boolean(value); invalidate(); },

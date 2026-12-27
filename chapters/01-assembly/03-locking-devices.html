@@ -102,6 +102,7 @@
     }
     .vib-stage svg { max-width: 520px; width: 100%; height: auto; }
   </style>
+  <link rel="stylesheet" href="../../css/lesson-inspector.css">
 </head>
 <body class="topic-page-body">
   <header class="topbar standalone-bar">
@@ -125,7 +126,7 @@
           <span class="topic-meta-text">Module 01 · Topic 03 of 18 · NIMI p. 13–14</span>
         </div>
         <h1 class="topic-title">Nuts &amp; Locking Devices</h1>
-        <p class="topic-lead">Nuts used along with bolts in assemblies may loosen under vibration. Inspect all 11 locking devices rotating smoothly in studio 3D, run a live vibration loosening test, decode split-pin designations (<code>Fig 5–6</code>), and compare every friction and positive-locking arrangement from PDF p. 13–14.</p>
+        <p class="topic-lead">Vibration can loosen a threaded joint. Inspect how two nuts grip one another, where a split pin sits and how a tab stops rotation.</p>
       </header>
         <div class="hero-tools">
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -160,6 +161,7 @@
             <button type="button" class="seg-btn" id="vib-reset-btn">Reset</button>
           </div>
         </div>
+        <p>Watch the nut relative to the bolt. The movement is exaggerated to illustrate the locking principle. It does not predict preload loss or rank the devices under test.</p>
         <div class="vib-stage">
           <svg id="vib-svg" viewBox="0 0 520 205" role="img" aria-label="Cross-section of bolted joint under cyclic vibration"></svg>
         </div>
@@ -294,7 +296,7 @@
         </article>
         <article class="note-card">
           <h3>Slotted &amp; Castle nuts (Fig 4)</h3>
-          <p>Both have slots cut for fixing <strong>split pins</strong>. <strong>Slotted nuts</strong> are hexagonal throughout; <strong>castle nuts</strong> have a <strong>cylindrical top part</strong> where the slots are milled (stronger crown for severe vibration).</p>
+          <p>Both have slots cut for fixing <strong>split pins</strong>. <strong>Slotted nuts</strong> are hexagonal throughout; <strong>castle nuts</strong> have a <strong>cylindrical top part</strong> where the slots are milled.</p>
         </article>
         <article class="note-card">
           <h3>Grooved / Penning nut (Fig 7)</h3>
@@ -332,7 +334,7 @@
             <tr><td><strong>Sawn nut (Wiles nut)</strong></td><td class="mono">Fig 2</td><td><span class="badge-positive">Positive</span></td><td>Half-way saw slot + clamping screw</td><td>Clearance hole top, threaded lower half</td></tr>
             <tr><td><strong>Self-locking (Simmonds)</strong></td><td class="mono">Fig 3</td><td><span class="badge-friction">Friction / Grip</span></td><td>Nylon or fibre ring insert in upper collar</td><td>Insert ID &lt; core dia; thread cuts into ring</td></tr>
             <tr><td><strong>Slotted nut</strong></td><td class="mono">Fig 4, 6</td><td><span class="badge-positive">Positive</span></td><td>Hexagonal throughout with 6 radial slots</td><td>Locked with split pin through bolt hole</td></tr>
-            <tr><td><strong>Castle nut</strong></td><td class="mono">Fig 4, 6</td><td><span class="badge-positive">Positive</span></td><td>Hex lower body + cylindrical slotted crown</td><td>Locked with split pin; severe vibration joints</td></tr>
+            <tr><td><strong>Castle nut</strong></td><td class="mono">Fig 4, 6</td><td><span class="badge-positive">Positive</span></td><td>Hex lower body + cylindrical slotted crown</td><td>Split pin passes through the bolt and crown</td></tr>
             <tr><td><strong>Split pin</strong></td><td class="mono">Fig 5, 6</td><td><span class="badge-positive">Positive</span></td><td>Folded D-wire eye + unequal short/long legs</td><td>Slotted, castle, hex nuts &amp; clevis pins</td></tr>
             <tr><td><strong>Grooved (Penning) nut</strong></td><td class="mono">Fig 7</td><td><span class="badge-positive">Positive</span></td><td>Cylindrical lower skirt with recessed groove</td><td>Locked by side set screw into groove</td></tr>
             <tr><td><strong>Locking plate</strong></td><td class="mono">Fig 8</td><td><span class="badge-positive">Positive</span></td><td>Contoured plate embracing outside hex flats</td><td>Bolted/screwed down outside the nut</td></tr>
@@ -347,6 +349,7 @@
   </main>
 
   <script type="module">
+    import { installInspector } from '../../js/lesson-inspector.js';
     import {
       THREE,
       createStudio3DViewer,
@@ -420,23 +423,23 @@
 
     function makeCrownSlots({ rOut, rIn, height, yBase, isHex = false, mat }) {
       const group = new THREE.Group();
-      const teeth = 6;
-      const arcSpan = (Math.PI * 2) / teeth;
-      const toothAngle = arcSpan * 0.60; // clean wide milled slots
-      for (let i = 0; i < teeth; i += 1) {
-        const a0 = i * arcSpan - toothAngle / 2;
-        const a1 = i * arcSpan + toothAngle / 2;
+      const sector = Math.PI/3, halfSlot = .065;
+      const inside = Math.asin(halfSlot/rIn);
+      const outside = Math.asin(halfSlot/rOut);
+      for (let i=0; i<6; i++) {
         const s = new THREE.Shape();
         if (isHex) {
-          s.absarc(0, 0, rOut, a0, a1, false);
+          s.moveTo(.5,halfSlot);
+          s.lineTo(.5,.5/Math.sqrt(3));
+          s.lineTo(.25+halfSlot*Math.sin(sector), .5*Math.sin(sector)-halfSlot/2);
         } else {
-          s.absarc(0, 0, rOut, a0, a1, false);
+          s.absarc(0,0,rOut,outside,sector-outside);
         }
-        s.absarc(0, 0, rIn, a1, a0, true);
+        s.absarc(0,0,rIn,sector-inside,inside,true);
         s.closePath();
-        const seg = makeBeveledExtrude(s, height, 0.018, mat, 3, 20, false);
-        seg.rotation.x = Math.PI / 2;
-        seg.position.y = yBase + height / 2;
+        const seg = makeBeveledExtrude(s,height,.006,mat,3,24,false);
+        seg.rotation.set(Math.PI/2,0,i*sector);
+        seg.position.y = yBase+height/2;
         group.add(seg);
       }
       return group;
@@ -455,7 +458,7 @@
       g.add(fullNut);
       g.userData.demoLabel = 'Jam the nuts';
       g.userData.demonstrate = (progress) => {
-        fullNut.position.y = 0.11 + (1 - progress) * 0.57;
+        fullNut.position.y = 0.11 + (1 - progress) * 0.575;
         fullNut.rotation.y = -progress * Math.PI * 2 * 5;
       };
       g.position.y = 0.06;
@@ -489,6 +492,13 @@
       slot.rotation.x = Math.PI / 2;
       slot.position.set(0.37, 0.395, 0);
       g.add(slot);
+      g.userData.demoLabel = 'Close saw cut';
+      g.userData.demonstrate = t => {
+        topHalf.position.y = .12-.048*t;
+        cap.position.y = screwBody.position.y = -.048*t;
+        slot.position.y = .395-.048*t;
+        slot.rotation.z = -t*Math.PI;
+      };
       g.position.y = 0.08;
       return g;
     }
@@ -510,7 +520,14 @@
       const nylon = makeLathe([
         [0.235, 0.16], [0.38, 0.16], [0.395, 0.26], [0.39, 0.34], [0.355, 0.37], [0.235, 0.37], [0.235, 0.16],
       ], M.nylonBlue, 72);
-      g.add(nylon);
+      const lock = new THREE.Group();
+      lock.add(baseHex, crown, nylon);
+      g.add(lock);
+      g.userData.demoLabel = 'Engage insert';
+      g.userData.demonstrate = t => {
+        lock.position.y = (1-t)*.575;
+        lock.rotation.y = -10*Math.PI*t;
+      };
       g.position.y = 0.04;
       return g;
     }
@@ -527,8 +544,9 @@
       g.add(makeCrownSlots({ rOut: 0.49, rIn: 0.265, height: 0.30, yBase: -0.05, isHex: true, mat: M.chrome }));
       const pin = makeSplitPin({ eyeR: 0.085, wireR: 0.038, length: 0.96, spread: 0.20, mat: M.brass });
       // Rx(π/2)*Rz(π/2) keeps eye on -X and flares legs horizontally along ±Z!
-      pin.rotation.set(Math.PI / 2, 0, Math.PI / 2);
-      pin.position.set(-0.34, 0.12, 0);
+      pin.position.y = 0.12;
+      g.userData.demoLabel = 'Spread pin legs';
+      g.userData.demonstrate = pin.userData.splay;
       g.add(pin);
       g.position.y = 0.06;
       return g;
@@ -547,8 +565,9 @@
       g.add(neck);
       g.add(makeCrownSlots({ rOut: 0.43, rIn: 0.265, height: 0.32, yBase: 0.06, mat: M.brushedSteel }));
       const pin = makeSplitPin({ eyeR: 0.085, wireR: 0.038, length: 0.94, spread: 0.20, mat: M.brass });
-      pin.rotation.set(Math.PI / 2, 0, Math.PI / 2);
-      pin.position.set(-0.32, 0.23, 0);
+      pin.position.y = 0.23;
+      g.userData.demoLabel = 'Spread pin legs';
+      g.userData.demonstrate = pin.userData.splay;
       g.add(pin);
       g.position.y = 0.04;
       return g;
@@ -571,10 +590,15 @@
       boss.rotation.z = -Math.PI / 2;
       boss.position.set(0.48, -0.28, 0);
       g.add(boss);
-      const setScrew = makeLathe([[0.01, 0], [0.085, 0], [0.085, 0.56], [0.01, 0.56]], M.brass, 48);
+      const setScrew = makeThreadedRod({ radius: .093, turns: 10, pitch: .056, mat: M.brass });
       setScrew.rotation.z = -Math.PI / 2;
       setScrew.position.set(0.36, -0.28, 0);
       g.add(setScrew);
+      g.userData.demoLabel = 'Lock the groove';
+      g.userData.demonstrate = t => {
+        setScrew.position.x = .70 + (1-t)*.224;
+        setScrew.rotation.y = -8*Math.PI*t;
+      };
       g.position.y = 0.06;
       return g;
     }
@@ -583,9 +607,11 @@
     function buildLockingPlate() {
       const g = new THREE.Group();
       g.add(makeBasePlate(2.45, 0.24, 1.55, M.darkSteel));
-      g.add(makeStud(1.82, 0.24, 0.10));
+      const stud = makeStud(1.82,.24,.10);
+      stud.position.x = -.22;
+      g.add(stud);
       const nut = makeMachinedHexNut({ af: 0.96, height: 0.54, boreR: 0.26, mat: M.chrome, boreMat: M.darkSteel });
-      nut.position.set(-0.22, -0.10, 0);
+      nut.position.set(-.22, -.20, 0);
       g.add(nut);
       // Contoured teardrop steel locking plate embracing outer flats
       const s = new THREE.Shape();
@@ -596,21 +622,34 @@
       const hole = new THREE.Path();
       const af = 0.96;
       for (let i = 0; i < 6; i += 1) {
-        const a = (i / 6) * Math.PI * 2;
-        const rr = af / Math.sqrt(3) + 0.01;
+        const a = Math.PI/6 + i*Math.PI/3;
+        const rr = af / Math.sqrt(3) + .027;
         const x = -0.22 + Math.cos(a) * rr; const y = Math.sin(a) * rr;
         if (i === 0) hole.moveTo(x, y); else hole.lineTo(x, y);
       }
       hole.closePath();
       s.holes.push(hole);
-      const plate = makeBeveledExtrude(s, 0.12, 0.022, M.zincAccent, 5, 32, false);
+      const anchor = new THREE.Path();
+      anchor.absarc(.95,0,.088,0,2*Math.PI,true);
+      s.holes.push(anchor);
+      const plate = makeBeveledExtrude(s, .12, .009, M.zincAccent, 5, 32, false);
       plate.rotation.x = Math.PI / 2;
       plate.position.set(0, -0.34, 0);
       g.add(plate);
       // Locking anchor screw through outer end of plate
       const aHead = makeLathe([[0.01, -0.28], [0.13, -0.28], [0.13, -0.14], [0.09, -0.10], [0.01, -0.10]], M.brushedSteel, 48);
       aHead.position.set(0.95, 0, 0);
+      const screw = makeThreadedRod({ radius: .067, turns: 7, pitch: .062, mat: M.brushedSteel });
+      screw.position.y = -.48;
+      aHead.add(screw);
       g.add(aHead);
+      g.userData.demoLabel = 'Fit locking plate';
+      g.userData.demonstrate = t => {
+        plate.position.y = -.398 + .75*Math.max(0,1-t/.55);
+        const remaining = Math.min(1,(1-t)/.45);
+        aHead.position.y = plate.position.y+.352+.434*remaining;
+        aHead.rotation.y = 14*Math.PI*remaining;
+      };
       g.position.x = -0.14;
       g.position.y = 0.10;
       return g;
@@ -643,6 +682,12 @@
       nut.position.y = -0.14;
       g.add(nut);
       g.position.y = 0.06;
+      g.userData.demoLabel = 'Bend against flat';
+      g.userData.demonstrate = t => {
+        const a = t*Math.PI/2;
+        fold.rotation.set(0,Math.PI/2,1*(a-Math.PI/2),'ZXY');
+        fold.position.set(1*(0.529+0.21*Math.cos(a)),-.44+0.21*Math.sin(a),0);
+      };
       return g;
     }
 
@@ -681,6 +726,12 @@
       nut.position.y = -0.14;
       g.add(nut);
       g.position.y = 0.08;
+      g.userData.demoLabel = 'Bend against flat';
+      g.userData.demonstrate = t => {
+        const a = t*Math.PI/2;
+        tabUp.rotation.set(0,Math.PI/2,-1*(a-Math.PI/2),'ZXY');
+        tabUp.position.set(-1*(0.52+0.19*Math.cos(a)),-.44+0.19*Math.sin(a),0);
+      };
       return g;
     }
 
@@ -690,8 +741,14 @@
       g.add(makeBasePlate(1.9, 0.24, 1.5, M.darkSteel));
       g.add(makeStud(1.95, 0.24, 0.16));
       const coil = makeHelicalSpring({ majorR: 0.41, tubeR: 0.072, turns: 0.92, height: 0.20, mat: M.springSteel });
-      coil.position.y = -0.36;
+      coil.position.y = -.47;
       g.add(coil);
+      g.userData.demoLabel = 'Compress washer';
+      g.userData.demonstrate = t => {
+        const top = coil.position.y + coil.userData.compress(t);
+        nut.position.y = top + .27;
+        nut.rotation.y = 2*Math.PI*(top-coil.position.y)/.115;
+      };
       const nut = makeMachinedHexNut({ af: 0.96, height: 0.54, boreR: 0.26, mat: M.chrome, boreMat: M.darkSteel });
       nut.position.y = 0.04;
       g.add(nut);
@@ -705,8 +762,14 @@
       g.add(makeBasePlate(1.9, 0.24, 1.5, M.darkSteel));
       g.add(makeStud(2.05, 0.24, 0.22));
       const coil = makeHelicalSpring({ majorR: 0.41, tubeR: 0.068, turns: 1.92, height: 0.36, mat: M.springSteel });
-      coil.position.y = -0.28;
+      coil.position.y = -.47;
       g.add(coil);
+      g.userData.demoLabel = 'Compress washer';
+      g.userData.demonstrate = t => {
+        const top = coil.position.y + coil.userData.compress(t);
+        nut.position.y = top + .27;
+        nut.rotation.y = 2*Math.PI*(top-coil.position.y)/.115;
+      };
       const nut = makeMachinedHexNut({ af: 0.96, height: 0.54, boreR: 0.26, mat: M.chrome, boreMat: M.darkSteel });
       nut.position.y = 0.18;
       g.add(nut);
@@ -715,17 +778,17 @@
     }
 
     const LOCKS_3D = [
-      { id: 'locknut', label: 'Lock-nut', pitch: 0.28, dist: 5.5, build: buildLockNut, desc: 'Lock-nut (PDF Fig 1) — thin nut (both faces machined) placed below the full nut; counter-turned in opposite directions with two spanners to lock by friction.' },
-      { id: 'sawn', label: 'Sawn (Wiles)', pitch: 0.32, dist: 5.4, build: buildSawnNut, desc: 'Sawn nut / Wiles nut (PDF Fig 2) — horizontal slot cut halfway across the nut. Tightening the screw (clearance hole top, threaded bottom) provides positive locking.' },
-      { id: 'simmonds', label: 'Simmonds', pitch: 0.48, dist: 5.6, build: buildSimmondsNut, desc: 'Self-locking / Simmonds nut (PDF Fig 3) — blue nylon/fibre insert ring (ID < bolt core dia) cuts its own thread on tightening to resist vibration.' },
-      { id: 'slotted', label: 'Slotted nut', pitch: 0.34, dist: 5.5, build: buildSlottedNut, desc: 'Slotted nut (PDF Fig 4, 6) — hexagonal throughout with 6 radial slots locked positively by a brass split pin passing through the drilled bolt hole.' },
-      { id: 'castle', label: 'Castle nut', pitch: 0.36, dist: 5.6, build: buildCastleNut, desc: 'Castle nut (PDF Fig 4, 6) — hex lower body with cylindrical slotted turret crown, positively locked using a split pin.' },
-      { id: 'grooved', label: 'Grooved', pitch: 0.28, dist: 5.5, build: buildGroovedNut, desc: 'Grooved / Penning nut (PDF Fig 7) — cylindrical lower skirt has a recessed groove where a side set screw locks the nut positively.' },
-      { id: 'plate', label: 'Locking plate', pitch: 0.42, dist: 5.9, build: buildLockingPlate, desc: 'Locking plate (PDF Fig 8) — fixed around the outside of the hexagon nut and anchored with a screw to block any rotation.' },
-      { id: 'lug', label: 'Lug washer', pitch: 0.34, dist: 5.6, build: buildLugWasher, desc: 'Lock-washer with lug (PDF Fig 9) — locating lug fits a drilled hole in the assembly; outer edge folds up flush against the nut flat.' },
-      { id: 'tab', label: 'Tab washer', pitch: 0.34, dist: 5.8, build: buildTabWasher, desc: 'Tab washer (PDF Fig 10) — locks nuts near an edge or corner: one tab folds down over the workpiece edge, one tab bends up against the nut.' },
-      { id: 'spring1', label: 'Spring (1-coil)', pitch: 0.34, dist: 5.5, build: buildSpringSingle, desc: 'Single-coil spring washer (PDF Fig 11) — stiff helical ring beneath the nut presses upward to resist loosening.' },
-      { id: 'spring2', label: 'Spring (2-coil)', pitch: 0.34, dist: 5.7, build: buildSpringDouble, desc: 'Double-coil spring washer (PDF Fig 11) — twin helical coils provide extra spring preload and stiff resistance against loosening.' },
+      { id: 'locknut', label: 'Lock-nut', pitch: 0.28, dist: 5.5, build: buildLockNut, desc: 'Fig 1 · The thinner nut sits below the full nut. After they meet, two spanners apply opposing turns to lock the pair by friction.' },
+      { id: 'sawn', label: 'Sawn (Wiles)', pitch: 0.32, dist: 5.4, build: buildSawnNut, desc: 'Fig 2 · The upper half has a clearance hole. The screw grips the lower thread and draws the two sides of the saw cut together.' },
+      { id: 'simmonds', label: 'Simmonds', pitch: 0.48, dist: 5.6, build: buildSimmondsNut, desc: 'Fig 3 · Watch the insert meet the bolt thread. The thread forms a matching path in the smaller nylon or fibre ring, which resists loosening.' },
+      { id: 'slotted', label: 'Slotted nut', pitch: 0.34, dist: 5.5, build: buildSlottedNut, desc: 'Figs 4 and 6 · The hexagonal flats continue up to the slots. Spread the unequal legs after the pin passes through the aligned bolt hole.' },
+      { id: 'castle', label: 'Castle nut', pitch: 0.36, dist: 5.6, build: buildCastleNut, desc: 'Figs 4 and 6 · Compare the cylindrical crown with the hexagonal slotted nut. The split pin crosses the bolt and limits rotation.' },
+      { id: 'grooved', label: 'Grooved', pitch: 0.28, dist: 5.5, build: buildGroovedNut, desc: 'Fig 7 · Follow the side screw into the groove around the cylindrical lower portion of the Penning nut.' },
+      { id: 'plate', label: 'Locking plate', pitch: 0.42, dist: 5.9, build: buildLockingPlate, desc: 'Fig 8 · Seat the plate over the nut flats, then secure the outer end. The anchored plate stops the nut turning.' },
+      { id: 'lug', label: 'Lug washer', pitch: 0.34, dist: 5.6, build: buildLugWasher, desc: 'Fig 9 · A lug locates the washer in a drilled hole. Bend the opposite rim against a nut flat to restrain the nut.' },
+      { id: 'tab', label: 'Tab washer', pitch: 0.34, dist: 5.8, build: buildTabWasher, desc: 'Fig 10 · One tab locates against the workpiece edge. The other bends against the nut. Look for the two surfaces that prevent rotation.' },
+      { id: 'spring1', label: 'Spring (1-coil)', pitch: 0.34, dist: 5.5, build: buildSpringSingle, desc: 'Fig 11 · Watch the split close as the nut bears on the spring washer. The compressed coil presses against the nut.' },
+      { id: 'spring2', label: 'Spring (2-coil)', pitch: 0.34, dist: 5.7, build: buildSpringDouble, desc: 'Fig 11 · Rotate the assembly to trace the second turn. Compare the free and compressed heights with the single-coil washer.' },
     ];
 
     const canvas3d = document.getElementById('lock-3d-canvas');
@@ -748,7 +811,9 @@
       currentLock = item;
       Array.from(tabsWrap.children).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lid === item.id)));
       viewer.setModel(item.build, 'y', item.pitch, item.dist, item.label);
-      info3d.innerHTML = `<strong style="color:var(--accent); font-family:var(--font-mono);">${item.label.toUpperCase()}:</strong> ${item.desc}`;
+      const label = document.createElement('strong');
+      label.textContent = item.label;
+      info3d.replaceChildren(label,' · ',item.desc);
     }
 
     LOCKS_3D.forEach((item) => {
@@ -771,17 +836,18 @@
 
     // ==================== 2. VIBRATION LOOSENING SIMULATOR ====================
     const VIB_MODES = [
-      { id: 'none', label: 'No lock (plain nut)', mode: 'loose', maxRise: 34, msg: '✕ Plain nut backed off under vibration — thread preload lost completely!' },
-      { id: 'locknut', label: 'Lock-nut', mode: 'friction', maxRise: 2.5, msg: '✓ Held by opposite-spanner friction between thin lock-nut & full nut (minimal micro-drift only under extreme load).' },
-      { id: 'spring', label: 'Spring washer', mode: 'friction', maxRise: 4.0, msg: '✓ Stiff coil resistance fights loosening under moderate vibration (less positive than pinned/tabbed locks).' },
-      { id: 'simmonds', label: 'Simmonds (nylon)', mode: 'friction', maxRise: 1.5, msg: '✓ Nylon insert grips bolt threads tightly, preventing vibration backoff cleanly.' },
-      { id: 'castle', label: 'Castle + Split pin', mode: 'positive', maxRise: 0, msg: '✓ Positively locked (0.0° backoff) — split pin physically blocks rotation.' },
-      { id: 'tab', label: 'Tab / Plate / Grooved', mode: 'positive', maxRise: 0, msg: '✓ Positively locked (0.0° backoff) — mechanical tab, plate, or set screw blocks rotation.' },
+      { id: 'none', label: 'No lock (plain nut)', mode: 'loose', maxRise: 34, msg: '✕ Plain nut backed off under vibration — clamping force can fall.' },
+      { id: 'locknut', label: 'Lock-nut', mode: 'friction', maxRise: 4, msg: 'Turning the nuts against each other increases friction between them.' },
+      { id: 'spring', label: 'Spring washer', mode: 'friction', maxRise: 4.0, msg: 'The compressed coil bears against the nut. It has no pin to block rotation.' },
+      { id: 'simmonds', label: 'Simmonds (nylon)', mode: 'friction', maxRise: 4, msg: 'Nylon insert grips bolt threads tightly, resisting loosening.' },
+      { id: 'castle', label: 'Castle + Split pin', mode: 'positive', maxRise: 0, msg: '✓ Rotation limited — split pin physically blocks rotation.' },
+      { id: 'tab', label: 'Tab / Plate / Grooved', mode: 'positive', maxRise: 0, msg: '✓ Rotation limited — mechanical tab, plate, or set screw blocks rotation.' },
     ];
     let vibIdx = 0;
     let vibRunning = false;
     let vibRaf = 0;
     let vibT = 0;
+    let vibStart = 0;
     let risePx = 0;
     const vibSvg = document.getElementById('vib-svg');
     const vibTabs = document.getElementById('vib-tabs');
@@ -814,21 +880,21 @@
           <line x1="294" y1="${nutY - 4}" x2="294" y2="${nutY + 38}" stroke="var(--steel-dark)" stroke-width="1.2"/>
           ${hasNylon ? `<rect x="220" y="${nutY - 12}" width="80" height="12" rx="4" fill="#3c79c7" stroke="var(--steel-hi)" stroke-width="1.2"/>` : ''}
           ${hasPin ? `<rect x="208" y="${nutY - 18}" width="104" height="14" rx="2" fill="var(--steel-mid)" stroke="var(--steel-hi)" stroke-width="1.2"/><line x1="194" y1="${nutY - 11}" x2="326" y2="${nutY - 11}" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>` : ''}
-          <text x="260" y="165" text-anchor="middle" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">${m.label.toUpperCase()} · RISE: ${risePx.toFixed(1)} px</text>
+          <text x="260" y="165" text-anchor="middle" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">${m.label.toUpperCase()} · ${m.mode === "positive" ? "MECHANICAL STOP" : m.mode === "friction" ? "FRICTION" : "UNRESTRAINED"}</text>
         </g>
-        <text x="260" y="198" text-anchor="middle" fill="${risePx > 8 ? 'var(--bad)' : (m.mode === 'positive' ? 'var(--ok)' : 'var(--warn)')}" font-family="var(--font-mono)" font-size="10" font-weight="700">${vibRunning ? 'VIBRATING ASSEMBLY…' : (risePx > 0.2 || m.mode === 'positive' ? 'TEST STATUS SHOWN BELOW' : 'PRESS “START VIBRATION” TO TEST')}</text>
+        <text x="260" y="198" text-anchor="middle" fill="${risePx > 8 ? 'var(--bad)' : (m.mode === 'positive' ? 'var(--ok)' : 'var(--warn)')}" font-family="var(--font-mono)" font-size="10" font-weight="700">${vibRunning ? 'VIBRATING ASSEMBLY…' : (vibT > 0 ? 'OBSERVE THE LOCKING ACTION BELOW' : 'PRESS “START VIBRATION”')}</text>
       `;
 
       const cls = m.id === 'none' && risePx > 8 ? 'status-banner is-bad' : (m.mode === 'positive' ? 'status-banner is-ok' : 'status-banner is-warn');
       vibBanner.className = cls;
-      vibBanner.innerHTML = `<span>${vibRunning || risePx > 0 ? m.msg : `<strong>${m.label}:</strong> Press Start vibration to compare how this joint responds to cyclic shaking.`}</span>`;
+      vibBanner.innerHTML = `<span>${vibRunning || vibT > 0 ? m.msg : `<strong>${m.label}:</strong> Press Start vibration to compare how this joint responds to cyclic shaking.`}</span>`;
     }
 
-    function tickVib() {
+    function tickVib(now) {
       if (!vibRunning) return;
-      vibT += 0.016;
+      vibT = (now-vibStart)/1000;
       const m = VIB_MODES[vibIdx];
-      risePx = Math.min(m.maxRise, risePx + (m.maxRise === 0 ? 0 : (m.id === 'none' ? 0.55 : 0.08)));
+      risePx = m.maxRise*THREE.MathUtils.smoothstep(vibT,0,2.2);
       renderVib();
       if (vibT > 2.2) {
         vibRunning = false;
@@ -848,6 +914,8 @@
       btn.setAttribute('aria-pressed', String(i === 0));
       btn.addEventListener('click', () => {
         vibIdx = i;
+        const id = m.id === 'spring' ? 'spring1' : m.id;
+        tabsWrap.querySelector(`[data-lid="${id}"]`)?.click();
         vibRunning = false;
         cancelAnimationFrame(vibRaf);
         vibT = 0; risePx = 0;
@@ -869,7 +937,8 @@
         return;
       }
       vibT = 0; risePx = getReducedMotion() ? VIB_MODES[vibIdx].maxRise : 0;
-      if (getReducedMotion()) { renderVib(); return; }
+      if (getReducedMotion()) { vibT = 2.2; renderVib(); return; }
+      vibStart = performance.now();
       vibRunning = true;
       vibRunBtn.setAttribute('aria-pressed', 'true');
       vibRunBtn.textContent = 'Stop';
@@ -910,6 +979,7 @@
         window.parent.postMessage({ type: 'fitter:topic-ready', id: '03-locking-devices' }, window.location.origin);
       }));
     }
+    installInspector(3, viewer);
   </script>
 </body>
 </html>

@@ -185,6 +185,7 @@
       font-weight: 700;
     }
   </style>
+  <link rel="stylesheet" href="../../css/lesson-inspector.css">
 </head>
 <body class="topic-page-body">
   <header class="topbar standalone-bar">
@@ -205,12 +206,13 @@
       <header class="topic-header">
         <div class="topic-meta-row">
           <span class="lesson-chip">Lesson 2.1.115</span>
-          <span class="topic-meta-text">Module 01 · Topic 01 of 18</span>
+          <span class="topic-meta-text">Module 01 · Topic 01 of 18 · NIMI pp. 1–4</span>
         </div>
         <h1 class="topic-title">Screws &amp; Threaded Fasteners</h1>
-        <p class="topic-lead">How industrial fasteners hold assemblies safely using thread wedging action, minimum 1.5×D engagement, head/point geometry, self-tapping and drive screws, stud bolts, dowel pins, and IS:1367 property classes.</p>
+        <p class="topic-lead">Compare the thread, head and bearing face of each fastener. Turn the nut to see how the thread converts rotation into clamping force.</p>
       </header>
         <div class="hero-tools">
+          <button type="button" class="seg-btn" id="spin-toggle" aria-pressed="false">Auto-rotate</button>
           <button type="button" class="seg-btn" id="fastener-reset">Reset view</button>
         </div>
         <div class="studio-stage">
@@ -448,7 +450,7 @@
         </article>
         <article class="note-card">
           <h3>Stud bolts &amp; dowel pins</h3>
-          <p><strong>Stud bolts:</strong> threaded both ends (<em>tap end</em> semi-permanent + <em>nut end</em> clamping). <strong>Dowel pins:</strong> non-threaded heat-treated alloy steel for absolute alignment &amp; fast exact reassembly.</p>
+          <p><strong>Stud bolts:</strong> threaded both ends (<em>tap end</em> semi-permanent + <em>nut end</em> clamping). <strong>Dowel pins:</strong> non-threaded heat-treated alloy steel for repeatable alignment &amp; fast exact reassembly.</p>
         </article>
       </div>
 
@@ -543,9 +545,10 @@
   </main>
 
   <script type="module">
+    import { installInspector } from '../../js/lesson-inspector.js';
     import { createHandwriter } from '../../js/handwriter.js';
     import { createStudio3DViewer } from '../../js/studio3d.js';
-    import { FASTENER_MODELS, buildSetScrew } from '../../js/fastener-models.js';
+    import { FASTENER_MODELS, buildSetAssembly, buildSetScrew } from '../../js/fastener-models.js';
 
     let fastenerViewer;
     let pointViewer;
@@ -613,17 +616,17 @@
       { tag: '3 · MACHINE SCREW', text: 'General assembly work; coarse & fine series; slotted or recessed heads (round, oval, flat, pan, truss, fillister). Sizes: Ø 1.5–12 mm, length 2–75 mm.' },
       { tag: '4 · SET SCREW', text: 'Headless, slotted or socket drive, threaded full length. Prevents pulleys slipping on shafts, positions collars, holds shafts in assemblies (points A–E).' },
       { tag: '5 · STUD BOLT', text: 'Threaded both ends: tap end screws semi-permanently into a tapped hole while nut end accepts a standard nut to clamp components together.' },
-      { tag: '6 · DOWEL PIN', text: 'Non-threaded heat-treated alloy steel locating pin. Guarantees exact alignment between mating parts and allows quick, repeatable reassembly.' },
+      { tag: '6 · DOWEL PIN', text: 'Non-threaded heat-treated alloy steel locating pin. Maintains alignment between mating parts and allows quick, repeatable reassembly.' },
     ];
     const lineupCaption = document.getElementById('lineup-caption');
     const lineupPins = Array.from(document.querySelectorAll('#lineup-pins button'));
     function selectLineup(idx) {
       lineupPins.forEach((p, i) => p.setAttribute('aria-pressed', String(i === idx)));
       lineupCaption.innerHTML = `<strong>${lineupPins[idx].textContent}.</strong> ${LINEUP[idx].text}`;
-      fastenerViewer.setModel(FASTENER_MODELS[idx], 'y', 0.29, 6, lineupPins[idx].textContent);
+      fastenerViewer.setModel(FASTENER_MODELS[idx], 'y', 0.29, 6.7, lineupPins[idx].textContent);
       const joint = ['bolt', 'cap', null, null, 'stud'][idx];
       if (joint) document.querySelector(`[data-joint="${joint}"]`)?.click();
-      if (idx === 3) selectPoint('C');
+      if (idx === 3) selectPoint(ptBtns.find(b => b.getAttribute('aria-pressed') === 'true')?.dataset.pt || 'C');
 
     }
     lineupPins.forEach((p) => p.addEventListener('click', () => selectLineup(Number(p.dataset.idx))));
@@ -661,10 +664,10 @@
 
       if (engRatio < 1.5) {
         clBanner.className = 'status-banner is-warn';
-        clBanner.innerHTML = `<span><strong>⚠ Below minimum 1.5 × D (${actEng.toFixed(1)} &lt; ${minEng.toFixed(1)} mm):</strong> Insufficient thread engagement risks stripping the mating threads under load.</span>`;
+        clBanner.innerHTML = `<span><strong>⚠ Below the book’s 1.5 × D reference (${actEng.toFixed(1)} &lt; ${minEng.toFixed(1)} mm):</strong> Insufficient thread engagement risks stripping the mating threads under load.</span>`;
       } else {
         clBanner.className = 'status-banner is-ok';
-        clBanner.innerHTML = `<span><strong>✓ Safe clamping engagement (${engRatio.toFixed(1)} × D):</strong> Engaged length ${actEng.toFixed(1)} mm meets the minimum 1.5 × D (${minEng.toFixed(1)} mm) rule for maximum strength.</span>`;
+        clBanner.innerHTML = `<span><strong>Engagement (${engRatio.toFixed(1)} × D):</strong> Engaged length ${actEng.toFixed(1)} mm meets the textbook example of 1.5 × D (${minEng.toFixed(1)} mm). Check the specified thread, material and load before selecting a length.</span>`;
       }
 
       clampScene.innerHTML = '';
@@ -865,6 +868,10 @@
       pointViewer.setModel(() => buildSetScrew(code), 'y', 0.35, 4.6, label);
       ptBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pt === code)));
       const p = POINTS[code];
+      if (lineupPins[3].getAttribute('aria-pressed') === 'true') {
+        fastenerViewer.setModel(() => buildSetAssembly(code), 'y', .29, 5.1, 'Set screw · ' + label);
+        lineupCaption.innerHTML = `<strong>Set screw · ${p.name}.</strong> ${p.use} Compare all five points below.`;
+      }
       ptInfo.innerHTML = `
         <h3 style="margin:0 0 6px; color:var(--accent);">${p.name}</h3>
         <p style="margin:0 0 10px; font-size:0.9rem; color:var(--text-secondary);">${p.use}</p>
@@ -888,6 +895,10 @@
     ptBtns.forEach((b) => b.addEventListener('click', () => selectPoint(b.dataset.pt)));
     selectPoint('A');
     selectLineup(0);
+    document.getElementById('spin-toggle').onclick = event => {
+      fastenerViewer.setSpinning(!fastenerViewer.isSpinning());
+      event.currentTarget.setAttribute('aria-pressed',String(fastenerViewer.isSpinning()));
+    };
 
     // ---- 5. Special Fastening Screws Simulator (PDF p. 2-3 Fig 1–5) ----
     const SPECIALS = {
@@ -1032,6 +1043,7 @@
         window.parent.postMessage({ type: 'fitter:topic-ready', id: '01-screws-and-fasteners' }, window.location.origin);
       }));
     }
+    installInspector(1, fastenerViewer);
   </script>
 </body>
 </html>

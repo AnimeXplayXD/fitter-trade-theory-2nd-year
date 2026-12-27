@@ -1409,7 +1409,8 @@ input[type="range"]::-moz-range-thumb {
 
 .studio-canvas { user-select: none; }
 .viewer-hint { max-width: calc(100% - 148px); }
-.sheet-card:has(.studio-stage[data-render-mode="illustration"]) :is(#spin-toggle, #view-reset, #fastener-reset) {
+.sheet-card:has(.studio-stage[data-render-mode="illustration"]) #spin-toggle,
+.sheet-card:has(.studio-stage[data-render-mode="illustration"]):not(:has(.inspection)) :is(#view-reset, #fastener-reset) {
   display: none;
 }
 html[data-lesson-visible="false"] .stroke-anim { animation-play-state: paused; }

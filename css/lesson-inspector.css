@@ -1,0 +1,49 @@
+.lesson-hero .inspection { grid-column: 1/-1; min-width: 0; background: var(--bg-panel); }
+.lesson-hero .render-caption-bar strong { color: var(--text-primary); }
+.inspection-tools, .book-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 14px clamp(14px, 3vw, 44px);
+  font-size: .88rem;
+  border-top: 1px solid var(--border-subtle);
+}
+.inspection-tools label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  color: var(--text-secondary);
+  flex: 1 0 190px;
+}
+.inspection-tools output { min-width: 4ch; font-variant-numeric: tabular-nums; }
+.inspection-tools input { flex: 1; min-width: 50px; height: 30px; max-width: 250px; }
+.inspection-tools .compare { margin-left: auto; color: var(--accent); }
+.book-tools select {
+  flex: 1;
+  width: 100%;
+  min-width: min(245px, 100%);
+  padding: 10px;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  font-size: 1rem;
+}
+.book-scan { max-height: 75vh; overflow: auto; background: var(--stage-base); }
+.book-scan:focus-visible { outline-offset: -3px; }
+.book-scan img { width: min(100%, 810px); display: block; margin: auto; }
+.book-scan.is-large img { width: 1450px; }
+@media (max-width: 620px) {
+  .inspection-tools { gap: 6px 12px; }
+  .inspection-tools .compare { flex: 1 0 100%; }
+  .inspection-tools label { flex-basis: 148px; }
+  .inspection-tools .demo-seek { flex-basis: 100%; }
+  .inspection-tools input { max-width: none; }
+  .inspection .seg-btn { min-height: 44px; }
+  .studio-stage .viewer-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #spin-toggle { display: none; }
+}

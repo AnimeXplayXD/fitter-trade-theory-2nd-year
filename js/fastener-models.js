@@ -72,9 +72,10 @@ function buildMachineBolt() {
   group.add(aroundAxis(polygon(0.46, 6), 0.29, 0.043, m.machinedAlloy, 1.055));
   const nut = makeMachinedHexNut({ af: 0.83, height: 0.37, boreR: 0.257, mat: m.chrome, boreMat: m.darkSteel });
   group.add(nut);
+  group.userData.demoLabel = 'Run nut up bolt';
   group.userData.demonstrate = (progress) => {
     nut.position.y = -1.17 + progress * 0.63;
-    nut.rotation.y = -progress * Math.PI * 12;
+    nut.rotation.y = progress * Math.PI * 12;
   };
   return group;
 }
@@ -115,6 +116,48 @@ function buildDowel() {
   ], turnedEnd);
 }
 
+// The bronze workpiece stays fixed. One revolution moves the screw one pitch.
+function seatFastener(build, bore, y, label, dowel = false) {
+  const m = createMaterialLibrary();
+  const assembly = new THREE.Group();
+  const fastener = build();
+  const collar = new THREE.Shape();
+  collar.absarc(0, 0, .62, 0, 2*Math.PI);
+  const hole = new THREE.Path();
+  hole.absarc(0, 0, bore, 0, 2*Math.PI, true);
+  collar.holes.push(hole);
+  assembly.add(fastener, aroundAxis(collar, .28, .013, m.zincAccent, y));
+  if (dowel) assembly.add(aroundAxis(collar, .28, .013, m.brushedSteel, y-.31));
+  assembly.userData.demoLabel = label;
+  assembly.userData.demonstrate = t => {
+    fastener.position.y = dowel ? .42 - .88*t : .37 - .105*6*t;
+    fastener.rotation.y = dowel ? 0 : -12*Math.PI*t;
+  };
+  return assembly;
+}
+
+function studAssembly() {
+  const m = createMaterialLibrary();
+  const group = buildStud();
+  const nut = makeMachinedHexNut({ af: .79, height: .34, boreR: .242, mat: m.zincAccent, boreMat: m.darkSteel });
+  group.add(nut);
+  group.userData.demoLabel = 'Fit nut to stud';
+  group.userData.demonstrate = t => {
+    nut.position.y = 1.13 - .105*5*t;
+    nut.rotation.y = -10*Math.PI*t;
+  };
+  return group;
+}
+
+export function buildSetAssembly(point = 'C') {
+  return seatFastener(() => buildSetScrew(point), .31, -.43, 'Advance point');
+}
+
 export const FASTENER_MODELS = [
-  buildMachineBolt, buildCapScrew, buildMachineScrew, buildSetScrew, buildStud, buildDowel,
+  buildMachineBolt,
+  () => seatFastener(buildCapScrew, .255, .157, 'Seat cap screw'),
+  () => seatFastener(buildMachineScrew, .228, .228, 'Turn machine screw'),
+  buildSetAssembly,
+  studAssembly,
+  () => seatFastener(buildDowel, .268, -.9, 'Locate both pieces', true),
 ];

@@ -18,10 +18,20 @@ export function drawModelIllustration(canvas, model, camera, width, height, scal
 
   model.traverseVisible((mesh) => {
     if (!mesh.isMesh) return;
+    if (mesh.isInstancedMesh) {
+      const instance = new THREE.Matrix4();
+      for (let i=0; i<mesh.count; i++) {
+        mesh.getMatrixAt(i, instance);
+        project(mesh, instance.premultiply(mesh.matrixWorld));
+      }
+    } else project(mesh, mesh.matrixWorld);
+  });
+
+  function project(mesh, world) {
     const position = mesh.geometry.getAttribute('position');
     const index = mesh.geometry.getIndex();
     if (!position) return;
-    matrix.multiplyMatrices(camera.matrixWorldInverse, mesh.matrixWorld);
+    matrix.multiplyMatrices(camera.matrixWorldInverse, world);
     matrix.premultiply(camera.projectionMatrix);
     const projected = new Float32Array(position.count * 3);
     for (let vertex = 0; vertex < position.count; vertex += 1) {
@@ -54,7 +64,7 @@ export function drawModelIllustration(canvas, model, camera, width, height, scal
       const depth = projected[a + 2] + projected[b + 2] + projected[c + 2];
       faces.push({ projected, a, b, c, fill, depth });
     }
-  });
+  }
 
   faces.sort((a, b) => b.depth - a.depth);
   ctx.lineWidth = 0.45;
