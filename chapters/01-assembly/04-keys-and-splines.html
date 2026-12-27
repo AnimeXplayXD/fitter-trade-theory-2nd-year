@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keys and splines (2.1.120) · Assembly – 1 | Fitter Trade Theory</title>
+  <script>
+    try {
+      const t = localStorage.getItem('fitter-theme-v1') || 'dark';
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    } catch {}
+    if (window.self !== window.top || new URLSearchParams(window.location.search).has('embed')) {
+      document.documentElement.classList.add('is-embedded');
+    }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23151c24'/%3E%3Cpath d='M6 24h20L26 10z' fill='none' stroke='%23f0a52b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='7.5' cy='24' r='2.5' fill='%23c4ceda'/%3E%3Ccircle cx='24.5' cy='10' r='2.5' fill='%23c4ceda'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <style>
+    .viewer-3d-wrap {
+      position: relative;
+      width: 100%;
+      height: 340px;
+      border-bottom: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+    @media (max-width: 639px) {
+      .viewer-3d-wrap { height: 278px; }
+    }
+    .viewer-3d-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .viewer-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-secondary);
+      background: rgba(14, 19, 24, 0.72);
+      border: 1px solid var(--border-subtle);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    :root[data-theme="light"] .viewer-hint {
+      background: rgba(255, 255, 255, 0.86);
+    }
+    .obj-list { margin: 8px 0 0; padding-left: 18px; font-size: 0.85rem; color: var(--text-secondary); }
+    .obj-list li + li { margin-top: 3px; }
+    .two-col-svg {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      padding: 14px;
+      align-items: center;
+    }
+    .puller-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+    .puller-step {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .puller-step.is-active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--text-primary);
+    }
+    .puller-num {
+      flex: 0 0 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: var(--steel-dark);
+      color: var(--accent);
+    }
+    .puller-step.is-active .puller-num {
+      background: var(--accent);
+      color: #0e1318;
+    }
+    .types-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      padding: 12px 14px 14px;
+    }
+    .type-chip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+    .type-chip strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+    .errata-note {
+      margin: -8px 0 18px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--warn);
+      border-left: 4px solid var(--warn);
+      background: var(--warn-bg);
+      font-size: 0.81rem;
+      color: var(--text-primary);
+    }
+    .fit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 14px;
+    }
+    @media (max-width: 600px) {
+      .fit-grid { grid-template-columns: 1fr; }
+    }
+    .fit-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .fit-card[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .fit-code { font-family: var(--font-mono); font-size: 0.92rem; font-weight: 800; color: var(--accent); }
+    .fit-sub { font-size: 0.74rem; color: var(--text-secondary); margin-top: 2px; }
+  </style>
+</head>
+<body class="topic-page-body">
+  <header class="topbar standalone-bar">
+    <div class="topbar-left">
+      <a href="../../index.html#/01-assembly/04-keys-and-splines" class="icon-btn">← Assembly Dialer</a>
+      <span class="chapter-pill">Topic 04 · Lesson 2.1.120</span>
+    </div>
+    <div class="topbar-right">
+      <button type="button" id="local-theme-toggle" class="icon-btn" aria-pressed="false">Light</button>
+    </div>
+  </header>
+
+  <main class="topic-page-main">
+    <div class="topic-container">
+
+      <!-- Header & Objectives (PDF p. 15) -->
+      <header class="topic-header">
+        <div class="topic-meta-row">
+          <span class="lesson-chip">Lesson 2.1.120</span>
+          <span class="topic-meta-text">Module 01 · Topic 04 of 18 · Complete NIMI 2022 PDF Transfer (p. 15–23)</span>
+        </div>
+        <h1 class="topic-title">Various Types of Keys, Splines &amp; Key Pullers</h1>
+        <p class="topic-lead">A key is a metallic wedge inserted between a shaft and hub, parallel to the shaft axis, to transmit torque and allow disengagement at will. Explore all 11 smooth studio 3D key &amp; spline assemblies, calculate key proportions with worked examples, step through the key puller, and inspect all four complete IS dimension tables (Tables 1–4).</p>
+        <ul class="obj-list" aria-label="Lesson objectives">
+          <li>List the types of keys, splines, and serrated shafts (plus feather &amp; peg feather keys).</li>
+          <li>State the specification and proportions of keys (parallel, gib-headed, Woodruff, flat saddle, round).</li>
+          <li>State the standard taper of a key (<strong>1 in 100</strong> on top face only; tangential also notes <strong>1:60</strong>).</li>
+          <li>State the advantages and 5-step operation of a key puller (keys <strong>5–35 mm</strong> width).</li>
+        </ul>
+      </header>
+
+      <!-- ================= PHOTOREALISTIC SMOOTH 3D KEYS & SPLINES BENCH ================= -->
+      <section class="sheet-card" aria-label="Interactive 3D keys and splines viewer">
+        <div class="sheet-card-head">
+          <div class="sheet-card-title">Interactive 3D Keys &amp; Splines Bench · Rotates on Fixed Axis</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="seg-btn" id="spin-toggle" aria-pressed="true">Auto spin</button>
+            <button type="button" class="seg-btn" id="view-reset">Reset axis</button>
+          </div>
+        </div>
+        <div class="viewer-3d-wrap">
+          <canvas id="key-3d-canvas" class="viewer-3d-canvas" role="img" aria-label="Interactive photorealistic 3D shaft, key, and spline model rotating around its fixed shaft axis."></canvas>
+          <div class="viewer-hint">Drag ↔ to rotate on fixed axis · Drag ↕ to tilt</div>
+        </div>
+        <div class="preset-row" style="padding:12px 14px 8px;">
+          <div class="seg-group" id="key-3d-tabs" role="group" aria-label="Select 3D key or spline"></div>
+        </div>
+        <div class="render-caption-bar" id="key-3d-info" aria-live="polite" style="padding:12px 14px; border-top:1px solid var(--border-subtle); font-size:0.88rem; color:var(--text-secondary);"></div>
+      </section>
+
+      <!-- ================= INTERACTIVE KEY PROPORTIONS CALCULATOR + BLACK DOT-GRID ================= -->
+      <section class="sheet-card" aria-label="Interactive key proportion calculator">
+        <div class="sheet-card-head">
+          <div class="sheet-card-title">Key Proportions Calculator &amp; Cross-Section · PDF p. 15–18</div>
+        </div>
+        <div class="preset-row" style="padding:12px 14px 6px;">
+          <div class="seg-group" id="calc-mode-tabs" role="group" aria-label="Choose key formula"></div>
+        </div>
+        <div class="two-col-svg">
+          <svg id="key-prop-svg" viewBox="0 0 320 220" role="img" aria-label="Shaft and key cross-section showing calculated proportions" style="width:100%; height:auto; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-sm);"></svg>
+          <div>
+            <div class="control-group" style="margin-bottom:12px;">
+              <div class="control-label-row"><label for="shaft-dia">Shaft diameter (D)</label><span class="control-val" id="shaft-dia-val">40 mm</span></div>
+              <input type="range" id="shaft-dia" min="12" max="100" step="2" value="40">
+            </div>
+            <div class="diagram-readout-strip" id="prop-readouts" style="border:1px solid var(--border-subtle); border-radius:var(--radius-sm); margin-bottom:10px;"></div>
+            <p id="prop-note" style="margin:0; font-size:0.82rem; color:var(--text-secondary);"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Solid-black white-dot-grid handwritten derivation -->
+      <div id="key-calc-wrap"></div>
+
+      <!-- ================= FEATHER KEY 3 FITS (PDF Fig 3) ================= -->
+      <section class="sheet-card" aria-label="Feather key fit comparison">
+        <div class="sheet-card-head">
+          <div class="sheet-card-title">Three Types of Fits for Feather Keys · PDF Fig 3</div>
+          <span class="topic-meta-text">Used when axial hub sliding is required</span>
+        </div>
+        <div class="fit-grid" id="fit-grid">
+          <button type="button" class="fit-card" data-fit="tight" aria-pressed="true">
+            <div class="fit-code">TIGHT SEAT · P7 / H8</div>
+            <div class="fit-sub">Interference/tight keyway seat</div>
+          </button>
+          <button type="button" class="fit-card" data-fit="loose" aria-pressed="false">
+            <div class="fit-code">LOOSE SEAT · e8 / H7</div>
+            <div class="fit-sub">Clearance fit for easy assembly</div>
+          </button>
+          <button type="button" class="fit-card" data-fit="sliding" aria-pressed="false">
+            <div class="fit-code">SLIDING SEAT · js5 / H6</div>
+            <div class="fit-sub">Hub slides axially along shaft</div>
+          </button>
+        </div>
+        <div class="render-caption-bar" id="fit-desc" style="padding:0 14px 14px; font-size:0.84rem; color:var(--text-secondary);"></div>
+      </section>
+
+      <!-- ================= COMPLETE KEY PULLER 5-STEP WALKTHROUGH (PDF Fig 20) ================= -->
+      <section class="sheet-card" aria-label="Key puller 5-step extraction guide">
+        <div class="sheet-card-head">
+          <div class="sheet-card-title">Key Puller Operation &amp; Advantages · PDF p. 19 (Fig 20)</div>
+          <span class="topic-meta-text">Keys 5 mm – 35 mm width</span>
+        </div>
+        <div class="two-col-svg">
+          <svg id="puller-svg" viewBox="0 0 360 190" role="img" aria-label="Key puller wheels A and B, jaws 1, and housing 2" style="width:100%; height:auto; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-sm);"></svg>
+          <div>
+            <ul class="puller-steps" id="puller-steps"></ul>
+            <p style="margin:10px 0 0; font-size:0.8rem; color:var(--text-secondary);"><strong>4 Advantages:</strong> Safe &amp; fast removal · Perpendicular removal · No damage to shafts &amp; keys · Saves time &amp; labour costs.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= COMPLETE TEXTBOOK NOTES (ALL KEY TYPES) ================= -->
+      <h2 class="section-heading">All Key Types, Splines &amp; Applications (PDF p. 15–19)</h2>
+      <div class="notes-grid">
+        <article class="note-card">
+          <h3>Parallel &amp; Feather Keys (Fig 1–3, 16)</h3>
+          <p><strong>Parallel key:</strong> Most common; unidirectional torque; may be screwed into shaft keyway (Fig 2).<br><strong>Feather key (Fig 16a–c):</strong> Parallel key with <strong>rounded ends</strong> letting a hub/pulley slide axially (tightly fitted or screwed in).</p>
+        </article>
+        <article class="note-card">
+          <h3>Taper &amp; Gib-headed Keys (Fig 4–5)</h3>
+          <p>Standard taper <strong>1 in 100 on top face only</strong> (large end = nominal thickness). Hammered onto gib-head for tight fit; easy withdrawal; transmits higher torque. <strong>Not good for high-speed applications.</strong> Also made without jib-head.</p>
+        </article>
+        <article class="note-card">
+          <h3>Woodruff Key (Fig 5–7)</h3>
+          <p>Semicircular key for <strong>light torque</strong>, ideal on <strong>tapered shafts/fittings</strong>. Self-positions in the hub keyway for easy assembly, but its deep semicircular milled keyway <strong>tends to weaken the shaft</strong>.</p>
+        </article>
+        <article class="note-card">
+          <h3>Hollow &amp; Flat Saddle Keys (Fig 9–10)</h3>
+          <p><strong>Hollow saddle (Fig 9):</strong> Curved base matches shaft; 1:100 taper; friction grip only (light duty).<br><strong>Flat saddle (Fig 10):</strong> Rectangular key resting on a flat machined chord on the shaft; stronger than hollow saddle, not for heavy duty.</p>
+        </article>
+        <article class="note-card">
+          <h3>Tangential Keys (Fig 11)</h3>
+          <p>For <strong>very high impact torque reversing in both directions</strong> (flywheels, rolling mills). Uses <strong>two taper rectangular wedges</strong> one over the other oppositely (Fig 11 notes <code>1:60</code> / <code>1:100</code>); two sets at <strong>120°</strong> with broad side tangential &amp; narrow side radial.</p>
+        </article>
+        <article class="note-card">
+          <h3>Round &amp; Circular Taper Keys (Fig 12–13)</h3>
+          <p><strong>Round key (Fig 12):</strong> Cylindrical key for light torque, fitted parallel in a drilled hole half in shaft &amp; half in hub.<br><strong>Circular taper (Fig 13):</strong> Semicircular keyways cut in both shaft &amp; hub; driven in for light transmission.</p>
+        </article>
+        <article class="note-card">
+          <h3>Sunk Keys (Fig 14–15)</h3>
+          <p>Rectangular cross-section fitting into keyways cut in <strong>both shaft and hub</strong>. Available either <strong>parallel (Fig 14)</strong> or <strong>tapered 1:100 (Fig 15)</strong>.</p>
+        </article>
+        <article class="note-card">
+          <h3>Splines, Serrations &amp; Peg Feather (Fig 8, 17–19)</h3>
+          <p><strong>Splines (Fig 17):</strong> Ridges/teeth meshing with hub grooves; motor industry, lathe change gears, heavy drilling machines.<br><strong>Serrated shaft (Fig 18):</strong> Fine V-teeth alternative.<br><strong>Peg feather (Fig 19):</strong> Round peg prevents sliding; tailstock barrel &amp; drill spindle quill.</p>
+        </article>
+      </div>
+
+      <!-- ================= IS 2048-1983 KEY FORMS A–J (PDF p. 21) ================= -->
+      <section class="sheet-card" aria-label="IS 2048-1983 sunk and feather key forms">
+        <div class="sheet-card-head">
+          <div class="sheet-card-title">IS: 2048–1983 Sunk &amp; Feather Key Forms · PDF p. 21</div>
+          <span class="topic-meta-text">Chamfer: s × 45° · Note: Types A, C &amp; D for machine tools</span>
+        </div>
+        <div class="types-strip">
+          <div class="type-chip"><strong>TYPE A (Machine tools)</strong>Rounded ends, solid (Section XX)</div>
+          <div class="type-chip"><strong>TYPE B</strong>Square ends, solid (Section XX)</div>
+          <div class="type-chip"><strong>TYPE C (Machine tools)</strong>Rounded ends, 1 tapped hole at l/2</div>
+          <div class="type-chip"><strong>TYPE D (Machine tools)</strong>Square ends, 1 tapped hole at l/2</div>
+          <div class="type-chip"><strong>TYPE E / F* (a)</strong>Rounded ends, 2 retaining holes</div>
+          <div class="type-chip"><strong>TYPE F (b)</strong>3 holes (tapped + through, Sec ZZ)</div>
+          <div class="type-chip"><strong>TYPE G</strong>Rounded ends, 15° bevel nose + hole</div>
+          <div class="type-chip"><strong>TYPE H</strong>Square ends, 2 holes + chamfered nose</div>
+          <div class="type-chip"><strong>TYPE J</strong>Square ends, center hole (Sec VV)</div>
+        </div>
+      </section>
+      <div class="errata-note">
+        <strong>* Source print note (p. 21):</strong> The PDF diagram repeats the label <code>TYPE F</code> on both the 3rd row (rounded ends) and 4th row (square ends) — conventionally those represent Types E and F variants in IS: 2048–1983.
+      </div>
+
+      <!-- ================= TABLE 1: IS 2048-1983 (PDF p. 20) ================= -->
+      <h2 class="section-heading">Table 1 — Dimensions for Keys (IS 2048–1983, mm) · PDF p. 20</h2>
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th>b</th><th>Tol on b (h9)</th><th>h</th><th>Tol on h*</th>
+              <th>s Min</th><th>s Max</th><th>l Min</th><th>l Max</th>
+              <th>Mach. Tool l Min</th><th>Mach. Tool l Max</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">4</td><td class="mono" rowspan="3">0 / −0.030</td><td class="mono">4</td><td class="mono" rowspan="3">0 / −0.030</td><td class="mono">0.16</td><td class="mono">0.25</td><td class="mono">8</td><td class="mono">45</td><td class="mono">10</td><td class="mono">45</td></tr>
+            <tr><td class="mono">5</td><td class="mono">5</td><td class="mono">0.25</td><td class="mono">0.40</td><td class="mono">10</td><td class="mono">56</td><td class="mono">12</td><td class="mono">56</td></tr>
+            <tr><td class="mono">6</td><td class="mono">6</td><td class="mono">0.25</td><td class="mono">0.40</td><td class="mono">14</td><td class="mono">70</td><td class="mono">16</td><td class="mono">70</td></tr>
+            <tr><td class="mono">8</td><td class="mono" rowspan="3">0 / −0.036</td><td class="mono">7</td><td class="mono" rowspan="5">0 / −0.090</td><td class="mono">0.25</td><td class="mono">0.40</td><td class="mono">18</td><td class="mono">90</td><td class="mono">20</td><td class="mono">90</td></tr>
+            <tr><td class="mono">10</td><td class="mono">8</td><td class="mono">0.40</td><td class="mono">0.60</td><td class="mono">22</td><td class="mono">110</td><td class="mono">25</td><td class="mono">110</td></tr>
+            <tr><td class="mono">12</td><td class="mono">8</td><td class="mono">0.40</td><td class="mono">0.60</td><td class="mono">28</td><td class="mono">140</td><td class="mono">32</td><td class="mono">140</td></tr>
+            <tr><td class="mono">14</td><td class="mono" rowspan="2">0 / −0.043</td><td class="mono">9</td><td class="mono">0.40</td><td class="mono">0.60</td><td class="mono">36</td><td class="mono">160</td><td class="mono">40</td><td class="mono">160</td></tr>
+            <tr><td class="mono">16</td><td class="mono">10</td><td class="mono">0.40</td><td class="mono">0.60</td><td class="mono">45</td><td class="mono">180</td><td class="mono">45</td><td class="mono">180</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin:-10px 0 18px; font-size:0.78rem; color:var(--text-secondary);"><strong>Note:</strong> Keys with <code>b = 4 to 40</code> are meant for machine tools application also. · <strong>* Tol on h:</strong> Square section <code>h9</code>; Rectangular section <code>h11</code>.</p>
+
+      <!-- ================= TABLE 2: DIMENSIONS FOR KEYWAYS (PDF p. 22) ================= -->
+      <h2 class="section-heading">Table 2 — Dimensions for Keyways (mm) · PDF p. 22</h2>
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th>Shaft d (Above–Upto)</th><th>Key b × h</th><th>b</th>
+              <th>Run Shaft H9</th><th>Run Hub D10</th>
+              <th>Drive Shaft N9</th><th>Drive Hub Js9</th><th>Force P9</th>
+              <th>t1</th><th>Tol t1</th><th>t2</th><th>Tol t2</th>
+              <th>MT d</th><th>MT t1</th><th>MT Tol t1*</th><th>MT t2</th><th>MT Tol t2</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">22–30</td><td class="mono">8×7</td><td class="mono">8</td>
+              <td class="mono" rowspan="2">+0.036 / 0</td><td class="mono" rowspan="2">+0.098 / +0.040</td>
+              <td class="mono" rowspan="2">0 / −0.036</td><td class="mono" rowspan="2">+0.0180 / −0.0180</td><td class="mono" rowspan="2">−0.015 / −0.051</td>
+              <td class="mono">4.0</td><td class="mono" rowspan="5">+0.2 / 0</td><td class="mono">3.3</td><td class="mono" rowspan="5">+0.2 / 0</td>
+              <td class="mono">22–30</td><td class="mono">5.4</td><td class="mono" rowspan="5">+0.2 / 0</td><td class="mono">1.7</td><td class="mono" rowspan="5">+0.2 / 0</td>
+            </tr>
+            <tr>
+              <td class="mono">30–38</td><td class="mono">10×8</td><td class="mono">10</td>
+              <td class="mono">5.0</td><td class="mono">3.3</td>
+              <td class="mono">30–38*</td><td class="mono">6.0</td><td class="mono">2.1</td>
+            </tr>
+            <tr>
+              <td class="mono">38–44</td><td class="mono">12×8</td><td class="mono">12</td>
+              <td class="mono" rowspan="3">+0.043 / 0</td><td class="mono" rowspan="3">+0.120 / +0.050</td>
+              <td class="mono" rowspan="3">0 / −0.043*</td><td class="mono" rowspan="3">±0.0215*</td><td class="mono" rowspan="3">−0.018 / −0.061</td>
+              <td class="mono">5.0</td><td class="mono">3.3</td>
+              <td class="mono">38–44</td><td class="mono">6.0</td><td class="mono">2.1</td>
+            </tr>
+            <tr>
+              <td class="mono">44–50</td><td class="mono">14×9</td><td class="mono">14</td>
+              <td class="mono">5.5</td><td class="mono">3.8</td>
+              <td class="mono">44–50</td><td class="mono">6.5</td><td class="mono">2.6</td>
+            </tr>
+            <tr>
+              <td class="mono">50–58</td><td class="mono">16×10</td><td class="mono">16</td>
+              <td class="mono">6.0</td><td class="mono">4.3</td>
+              <td class="mono">50–58</td><td class="mono">7.5</td><td class="mono">2.6</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="errata-note">
+        <strong>* Source errors flagged &amp; verified (PDF p. 22):</strong> (1) <code>N9</code> lower limit for <code>12–16</code> prints <code>−0.43</code> (missing zero; ISO N9 = <strong><code>−0.043</code></strong>). (2) <code>Js9</code> prints <code>_ 0.021.5</code> (ISO Js9 = <strong><code>±0.0215</code></strong>). (3) Machine-tool shaft range prints <code>30–33</code> instead of <strong><code>30–38</code></strong>, and repeats header <code>Tol on t2</code> where the first column is <strong><code>Tol on t1</code></strong>.
+      </div>
+
+      <!-- ================= TABLE 3: GIB-HEAD KEYS (PDF p. 22–23) ================= -->
+      <h2 class="section-heading">Table 3 — IS Specification for Gib-Head Keys (Taper 1:100, 30°, mm) · PDF p. 22–23</h2>
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr><th>b</th><th>Tol on b (h9)</th><th>h</th><th>Tol on h*</th><th>s Min</th><th>s Max</th><th>l Min</th><th>l Max</th><th>h1</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">4</td><td class="mono" rowspan="3">0 / −0.030</td><td class="mono">4</td><td class="mono" rowspan="3">0 / −0.030</td><td class="mono">0.16</td><td class="mono">0.25</td><td class="mono">14</td><td class="mono">45</td><td class="mono">7</td></tr>
+            <tr><td class="mono">5</td><td class="mono">5</td><td class="mono">0.25</td><td class="mono">0.40</td><td class="mono">14</td><td class="mono">56</td><td class="mono">8</td></tr>
+            <tr><td class="mono">6</td><td class="mono">6</td><td class="mono">0.25</td><td class="mono">0.40</td><td class="mono">16</td><td class="mono">70</td><td class="mono">10</td></tr>
+            <tr><td class="mono">8</td><td class="mono" rowspan="3">0 / −0.036</td><td class="mono">7</td><td class="mono" rowspan="5">0 / −0.090</td><td class="mono">0.25</td><td class="mono">0.40</td><td class="mono">20</td><td class="mono">90</td><td class="mono">11</td></tr>
+            <tr><td class="mono">10</td><td class="mono">8</td><td class="mono">0.40</td><td class="mono">0.60</td><td class="mono">25</td><td class="mono">110</td><td class="mono">12</td></tr>
+            <tr><td class="mono">12</td><td class="mono">8</td><td class="mono">0.40</td><td class="mono">0.60</td><td class="mono">32</td><td class="mono">140</td><td class="mono">12</td></tr>
+            <tr><td class="mono">14</td><td class="mono" rowspan="2">0 / −0.043</td><td class="mono">9</td><td class="mono">0.40</td><td class="mono">0.60</td><td class="mono">40</td><td class="mono">160</td><td class="mono">14</td></tr>
+            <tr><td class="mono">16</td><td class="mono">10</td><td class="mono">0.40</td><td class="mono">0.60</td><td class="mono">45</td><td class="mono">180</td><td class="mono">16</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ================= TABLE 4: DETAILS OF KEYWAY & KEY (PDF p. 23) ================= -->
+      <h2 class="section-heading">Table 4 — Details of Taper Keyway &amp; Key (Taper 1:100, mm) · PDF p. 23</h2>
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr><th>Shaft d (Above–Upto)</th><th>Key b × h</th><th>b</th><th>Tol on b (D10)</th><th>t1</th><th>Tol on t1</th><th>t2</th><th>Tol on t2</th><th>r Min</th><th>r Max</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">22–30</td><td class="mono">8×7</td><td class="mono">8</td><td class="mono" rowspan="2">+0.098 / +0.040</td><td class="mono">4.0</td><td class="mono" rowspan="5">+0.2 / 0</td><td class="mono">2.4</td><td class="mono" rowspan="5">+0.2 / 0</td><td class="mono">0.16</td><td class="mono">0.25</td></tr>
+            <tr><td class="mono">30–38</td><td class="mono">10×8</td><td class="mono">10</td><td class="mono">5.0</td><td class="mono">2.4</td><td class="mono">0.25</td><td class="mono">0.40</td></tr>
+            <tr><td class="mono">38–44</td><td class="mono">12×8</td><td class="mono">12</td><td class="mono" rowspan="3">+0.120 / +0.050</td><td class="mono">5.0</td><td class="mono">2.4</td><td class="mono">0.25</td><td class="mono">0.40</td></tr>
+            <tr><td class="mono">44–50</td><td class="mono">14×9</td><td class="mono">14</td><td class="mono">5.5</td><td class="mono">2.9</td><td class="mono">0.25</td><td class="mono">0.40</td></tr>
+            <tr><td class="mono">50–58</td><td class="mono">16×10</td><td class="mono">16</td><td class="mono">6.0</td><td class="mono">3.4</td><td class="mono">0.25</td><td class="mono">0.40</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+
+  <script type="module">
+    import { createHandwriter } from '../../js/handwriter.js';
+    import {
+      THREE,
+      createStudio3DViewer,
+      createMaterialLibrary,
+      makeLathe,
+      makeBeveledExtrude,
+      roundedRectShape,
+    } from '../../js/studio3d.js';
+
+    const THEME_KEY = 'fitter-theme-v1';
+    const localThemeBtn = document.getElementById('local-theme-toggle');
+    const getTheme = () => document.documentElement.getAttribute('data-theme') || 'dark';
+    let viewer = null;
+    function setTheme(theme) {
+      const isLight = theme === 'light';
+      document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
+      if (localThemeBtn) {
+        localThemeBtn.textContent = isLight ? 'Dark' : 'Light';
+        localThemeBtn.setAttribute('aria-pressed', String(isLight));
+      }
+      try { localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark'); } catch {}
+      if (viewer) viewer.refreshTheme();
+    }
+    setTheme(getTheme());
+    if (localThemeBtn) localThemeBtn.addEventListener('click', () => setTheme(getTheme() === 'light' ? 'dark' : 'light'));
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedMotion = motionQuery.matches;
+    const getReducedMotion = () => reducedMotion;
+    if (typeof motionQuery.addEventListener === 'function') motionQuery.addEventListener('change', (e) => { reducedMotion = e.matches; });
+
+    window.addEventListener('message', (e) => {
+      if (e.origin !== window.location.origin || !e.data) return;
+      if (e.data.type === 'fitter:theme') setTheme(e.data.theme);
+      if (e.data.type === 'fitter:reduced-motion') reducedMotion = Boolean(e.data.value);
+      if (e.data.type === 'fitter:visibility' && viewer) viewer.setVisible(Boolean(e.data.visible));
+    });
+
+    // Auto-collapse parent dialer on main screen interaction
+    let lastWheelPing = 0;
+    const notifyInteract = () => {
+      if (window.self !== window.top) window.parent.postMessage({ type: 'fitter:page-interact' }, window.location.origin);
+    };
+    window.addEventListener('pointerdown', notifyInteract, { passive: true });
+    window.addEventListener('touchstart', notifyInteract, { passive: true });
+    window.addEventListener('focusin', notifyInteract);
+    window.addEventListener('wheel', () => {
+      const now = Date.now();
+      if (now - lastWheelPing > 180) { lastWheelPing = now; notifyInteract(); }
+    }, { passive: true });
+
+    // ==================== 1. PHOTOREALISTIC SMOOTH 3D KEYS & SPLINES ====================
+    const M = createMaterialLibrary();
+
+    /** Machined drive shaft horizontal along Z-axis (or X-axis; here horizontal along X so user inspects cross-section + length) */
+    function makeShaftX(radius = 0.56, length = 3.0, withKeyway = true, keyW = 0.30, keyDepth = 0.16, flatTop = false) {
+      const s = new THREE.Shape();
+      if (withKeyway) {
+        const halfW = keyW / 2;
+        const aR = Math.asin(Math.min(0.95, halfW / radius));
+        s.absarc(0, 0, radius, Math.PI / 2 + aR, Math.PI * 2.5 - aR, false);
+        s.lineTo(halfW, radius - keyDepth);
+        s.lineTo(-halfW, radius - keyDepth);
+        s.closePath();
+      } else if (flatTop) {
+        const yFlat = radius - 0.14;
+        const aR = Math.acos(yFlat / radius);
+        s.absarc(0, 0, radius, Math.PI / 2 + aR, Math.PI * 2.5 - aR, false);
+        s.closePath();
+      } else {
+        s.absarc(0, 0, radius, 0, Math.PI * 2, false);
+      }
+      const mesh = makeBeveledExtrude(s, length, 0.035, M.brushedSteel, 5, 64, false);
+      mesh.rotation.y = Math.PI / 2;
+      mesh.position.x = -length / 2;
+      return mesh;
+    }
+
+    // 1. Parallel sunk key (Fig 14)
+    function buildParallelSunk() {
+      const g = new THREE.Group();
+      g.add(makeShaftX(0.56, 3.0, true, 0.30, 0.16));
+      const key = makeBeveledExtrude(roundedRectShape(2.1, 0.28, 0.025), 0.28, 0.022, M.brass, 4, 20);
+      key.position.set(0, 0.52, 0);
+      g.add(key);
+      return g;
+    }
+
+    // 2. Taper sunk key 1:100 (Fig 15) — slight visible slope along top face
+    function buildTaperSunk() {
+      const g = new THREE.Group();
+      g.add(makeShaftX(0.56, 3.0, true, 0.30, 0.16));
+      const s = new THREE.Shape();
+      s.moveTo(-1.05, 0); s.lineTo(1.05, 0); s.lineTo(1.05, 0.24); s.lineTo(-1.05, 0.34); s.closePath();
+      const key = makeBeveledExtrude(s, 0.28, 0.02, M.brass, 4, 16, false);
+      key.position.set(0, 0.40, 0);
+      g.add(key);
+      return g;
+    }
+
+    // 3. Gib-headed key (Fig 4–5) — classic stepped head + 45° chamfer + taper
+    function buildGibHead() {
+      const g = new THREE.Group();
+      g.add(makeShaftX(0.54, 2.8, true, 0.30, 0.16));
+      const s = new THREE.Shape();
+      s.moveTo(-1.05, 0); s.lineTo(1.05, 0);
+      s.lineTo(1.05, 0.22); s.lineTo(-0.72, 0.30);
+      s.lineTo(-0.88, 0.52); s.lineTo(-1.05, 0.52);
+      s.closePath();
+      const key = makeBeveledExtrude(s, 0.28, 0.02, M.brass, 4, 18, false);
+      key.position.set(0.18, 0.38, 0);
+      g.add(key);
+      return g;
+    }
+
+    // 4. Feather key (Fig 16) — rounded ends + 2 countersunk retaining screws
+    function buildFeather() {
+      const g = new THREE.Group();
+      g.add(makeShaftX(0.56, 3.0, true, 0.30, 0.16));
+      const s = roundedRectShape(2.15, 0.28, 0.14);
+      const key = makeBeveledExtrude(s, 0.24, 0.022, M.brass, 5, 32);
+      key.rotation.x = Math.PI / 2;
+      key.position.set(0, 0.50, 0);
+      g.add(key);
+      [-0.64, 0.64].forEach((px) => {
+        const sc = makeLathe([[0.01, 0], [0.085, 0], [0.085, 0.06], [0.01, 0.065]], M.darkSteel, 32);
+        sc.position.set(px, 0.62, 0);
+        g.add(sc);
+      });
+      return g;
+    }
+
+    // 5. Peg feather key (Fig 19) — rectangular parallel key with round locking peg
+    function buildPegFeather() {
+      const g = new THREE.Group();
+      const key = makeBeveledExtrude(roundedRectShape(2.4, 0.36, 0.03), 0.52, 0.028, M.chrome, 5, 20);
+      key.rotation.x = Math.PI / 2;
+      key.position.y = -0.06;
+      g.add(key);
+      const peg = makeLathe([[0.01, 0], [0.22, 0], [0.22, 0.28], [0.19, 0.32], [0.01, 0.33]], M.brass, 64);
+      peg.position.set(0, 0.10, 0);
+      g.add(peg);
+      return g;
+    }
+
+    // 6. Woodruff key (Fig 5–7) — semicircular half-moon key seated inside shaft recess
+    function buildWoodruff() {
+      const g = new THREE.Group();
+      g.add(makeShaftX(0.56, 2.9, false));
+      const half = new THREE.Shape();
+      half.absarc(0, 0.25, 0.58, Math.PI, Math.PI * 2, false);
+      half.closePath();
+      const key = makeBeveledExtrude(half, 0.22, 0.022, M.brass, 5, 48, false);
+      key.position.set(0, 0.62, 0);
+      g.add(key);
+      // Clean dark milled keyway shoulder hint
+      const slot = makeBeveledExtrude(roundedRectShape(1.18, 0.12, 0.02), 0.25, 0.008, M.blackOxide, 2, 12);
+      slot.position.set(0, 0.52, 0);
+      g.add(slot);
+      return g;
+    }
+
+    // 7. Hollow saddle key (Fig 9) — concave underside matches uncut shaft curvature
+    function buildHollowSaddle() {
+      const g = new THREE.Group();
+      g.add(makeShaftX(0.54, 2.9, false));
+      // Concave key riding directly on cylindrical shaft top
+      const arc = new THREE.Shape();
+      arc.moveTo(-0.22, 0.49);
+      arc.lineTo(-0.22, 0.72);
+      arc.lineTo(0.22, 0.72);
+      arc.lineTo(0.22, 0.49);
+      arc.absarc(0, 0, 0.54, Math.acos(0.22 / 0.54), Math.PI - Math.acos(0.22 / 0.54), false);
+      arc.closePath();
+      const key = makeBeveledExtrude(arc, 2.0, 0.018, M.brass, 4, 32, false);
+      key.rotation.y = Math.PI / 2;
+      key.position.x = -1.0;
+      g.add(key);
+      return g;
+    }
+
+    // 8. Flat saddle key (Fig 10) — rests on machined flat chord on shaft
+    function buildFlatSaddle() {
+      const g = new THREE.Group();
+      g.add(makeShaftX(0.56, 2.9, false, 0.3, 0.16, true));
+      const key = makeBeveledExtrude(roundedRectShape(2.05, 0.22, 0.02), 0.36, 0.02, M.brass, 4, 18);
+      key.position.set(0, 0.52, 0);
+      g.add(key);
+      return g;
+    }
+
+    // 9. Tangential keys at 120° (Fig 11) — two opposing wedge pairs at 120°
+    function buildTangential() {
+      const g = new THREE.Group();
+      g.add(makeShaftX(0.56, 2.5, false));
+      [Math.PI / 6, Math.PI / 6 + (2 * Math.PI) / 3].forEach((ang) => {
+        const pair = new THREE.Group();
+        pair.rotation.x = ang;
+        const w1 = makeBeveledExtrude(roundedRectShape(2.1, 0.15, 0.015), 0.13, 0.012, M.brass, 3, 12);
+        w1.position.set(0, 0.57, -0.07);
+        const w2 = makeBeveledExtrude(roundedRectShape(2.1, 0.15, 0.015), 0.13, 0.012, M.zincAccent, 3, 12);
+        w2.position.set(0, 0.57, 0.07);
+        pair.add(w1, w2);
+        g.add(pair);
+      });
+      return g;
+    }
+
+    // 10. Round / circular taper key (Fig 12–13)
+    function buildRoundKey() {
+      const g = new THREE.Group();
+      g.add(makeShaftX(0.56, 2.9, false));
+      const key = makeLathe([[0.01, -1.05], [0.145, -1.05], [0.16, 1.05], [0.01, 1.05]], M.brass, 48);
+      key.rotation.z = Math.PI / 2;
+      key.position.set(0, 0.55, 0);
+      g.add(key);
+      return g;
+    }
+
+    // 11. Splined drive shaft + mating floating hub collar (Fig 17)
+    function buildSplinedShaft() {
+      const g = new THREE.Group();
+      const teeth = 6;
+      const rRoot = 0.44; const rTip = 0.60;
+      const s = new THREE.Shape();
+      const step = (Math.PI * 2) / teeth;
+      for (let i = 0; i < teeth; i += 1) {
+        const a = i * step;
+        const t1 = a - 0.19; const t2 = a + 0.19;
+        const r1 = a + 0.24; const r2 = (i + 1) * step - 0.24;
+        if (i === 0) s.moveTo(Math.cos(t1) * rRoot, Math.sin(t1) * rRoot);
+        s.lineTo(Math.cos(t1) * rTip, Math.sin(t1) * rTip);
+        s.absarc(0, 0, rTip, t1, t2, false);
+        s.lineTo(Math.cos(t2) * rRoot, Math.sin(t2) * rRoot);
+        s.absarc(0, 0, rRoot, r1, r2, false);
+      }
+      s.closePath();
+      const shaft = makeBeveledExtrude(s, 2.9, 0.025, M.chrome, 4, 24, false);
+      shaft.rotation.y = Math.PI / 2;
+      shaft.position.x = -1.45;
+      g.add(shaft);
+      // Mating sliding splined hub ring collar positioned cleanly on right half
+      const hOuter = new THREE.Shape();
+      hOuter.absarc(0, 0, 0.86, 0, Math.PI * 2, false);
+      const hole = new THREE.Path();
+      for (let i = 0; i <= 72; i += 1) {
+        const a = (i / 72) * Math.PI * 2;
+        const rr = ((i % 12) < 6) ? 0.63 : 0.47;
+        if (i === 0) hole.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        else hole.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      hOuter.holes.push(hole);
+      const hub = makeBeveledExtrude(hOuter, 0.72, 0.032, M.darkSteel, 5, 48, false);
+      hub.rotation.y = Math.PI / 2;
+      hub.position.x = 0.28;
+      g.add(hub);
+      return g;
+    }
+
+    const KEYS_3D = [
+      { id: 'parallel', label: 'Parallel sunk', axis: 'x', pitch: 0.34, dist: 5.2, build: buildParallelSunk, desc: 'Parallel sunk key (PDF Fig 14) — rectangular cross-section fitting keyways cut in both shaft and hub. Most common for unidirectional torque.' },
+      { id: 'taper', label: 'Taper sunk', axis: 'x', pitch: 0.30, dist: 5.2, build: buildTaperSunk, desc: 'Taper sunk key (PDF Fig 15) — 1:100 taper on the top face only (exaggerated slightly here so the wedge slope reads clearly). Large end = nominal thickness.' },
+      { id: 'gib', label: 'Gib-headed', axis: 'x', pitch: 0.28, dist: 5.3, build: buildGibHead, desc: 'Taper gib-headed key (PDF Fig 4–5) — 1:100 taper with 45°-chamfered gib head for hammering in & easy withdrawal. Not good for high speed.' },
+      { id: 'feather', label: 'Feather key', axis: 'x', pitch: 0.40, dist: 5.2, build: buildFeather, desc: 'Feather key (PDF Fig 16) — parallel key with rounded ends, tightly fitted or screwed to shaft so the hub/pulley can slide axially.' },
+      { id: 'peg', label: 'Peg feather', axis: 'y', pitch: 0.42, dist: 4.8, build: buildPegFeather, desc: 'Peg feather key (PDF Fig 19) — round peg prevents sliding in tailstock barrels and drilling machine spindle quills.' },
+      { id: 'woodruff', label: 'Woodruff', axis: 'x', pitch: 0.24, dist: 5.2, build: buildWoodruff, desc: 'Woodruff key (PDF Fig 5–7) — semicircular light-duty key ideal for tapered shafts; self-aligns easily but weakens shaft due to deep keyway.' },
+      { id: 'hollow', label: 'Hollow saddle', axis: 'x', pitch: 0.28, dist: 5.2, build: buildHollowSaddle, desc: 'Hollow saddle key (PDF Fig 9) — concave underside matches uncut shaft curvature; 1:100 taper holds hub by friction for light duty only.' },
+      { id: 'flat', label: 'Flat saddle', axis: 'x', pitch: 0.28, dist: 5.2, build: buildFlatSaddle, desc: 'Flat saddle key (PDF Fig 10) — rectangular key on a machined flat chord on shaft; stronger than hollow saddle, not for heavy duty.' },
+      { id: 'tang', label: 'Tangential 120°', axis: 'x', pitch: 0.22, dist: 5.2, build: buildTangential, desc: 'Tangential keys (PDF Fig 11) — two opposing wedge pairs set 120° apart for very high reversing impact torque (flywheels, rolling mills).' },
+      { id: 'round', label: 'Round / Taper', axis: 'x', pitch: 0.30, dist: 5.2, build: buildRoundKey, desc: 'Round / circular taper key (PDF Fig 12–13) — cylindrical key in drilled hole half in shaft, half in hub for light torque transmission.' },
+      { id: 'splined', label: 'Splined shaft', axis: 'x', pitch: 0.30, dist: 5.4, build: buildSplinedShaft, desc: 'Splined shaft & hub (PDF Fig 17) — integral teeth keep angular correspondence and allow axial sliding (lathe change gears, vehicles, drills).' },
+    ];
+
+    const canvas3d = document.getElementById('key-3d-canvas');
+    const tabsWrap = document.getElementById('key-3d-tabs');
+    const info3d = document.getElementById('key-3d-info');
+    const spinToggleBtn = document.getElementById('spin-toggle');
+    let currentKey = KEYS_3D[0];
+
+    viewer = createStudio3DViewer(canvas3d, {
+      axis: currentKey.axis,
+      camDist: currentKey.dist,
+      initialPitch: currentKey.pitch,
+      autoSpin: true,
+      getReducedMotion,
+      getTheme,
+      buildModel: currentKey.build,
+    });
+
+    function selectKey3D(k) {
+      currentKey = k;
+      Array.from(tabsWrap.children).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kid === k.id)));
+      viewer.setModel(k.build, k.axis, k.pitch, k.dist);
+      info3d.innerHTML = `<strong style="color:var(--accent); font-family:var(--font-mono);">${k.label.toUpperCase()}:</strong> ${k.desc}`;
+    }
+
+    KEYS_3D.forEach((k) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'seg-btn';
+      btn.dataset.kid = k.id;
+      btn.textContent = k.label;
+      btn.addEventListener('click', () => selectKey3D(k));
+      tabsWrap.appendChild(btn);
+    });
+    selectKey3D(KEYS_3D[0]);
+
+    spinToggleBtn.addEventListener('click', () => {
+      const next = !viewer.isSpinning();
+      viewer.setSpinning(next);
+      spinToggleBtn.setAttribute('aria-pressed', String(next));
+    });
+    document.getElementById('view-reset').addEventListener('click', () => viewer.setView(0.52, currentKey.pitch));
+
+    // ==================== 2. PROPORTIONS CALCULATOR + HANDWRITER ====================
+    const CALC_MODES = [
+      { id: 'parallel', label: 'Parallel / Taper (D=40)', defD: 40, note: 'PDF p. 15 example: D = 40 mm → W = 12 mm, T = 8 mm. Taper = 1:100 on top face only.' },
+      { id: 'gib', label: 'Gib-headed (D=46)', defD: 46, note: 'PDF p. 16 example: D = 46 mm → W = 13.5 ≈ 14 mm, T = 9 mm, H = 15.75 ≈ 16 mm, B = 13.5 mm, chamfer 45°.' },
+      { id: 'woodruff', label: 'Woodruff (D=30)', defD: 30, note: 'PDF p. 16 example: D = 30 mm → R = 10 mm, T = 5 mm (keyway depth T/2, projection T/4).' },
+      { id: 'saddle', label: 'Flat saddle (D=24)', defD: 24, note: 'PDF p. 17 example: D = 24 mm → W = 8 mm, T = 2.7 ≈ 3 mm.' },
+      { id: 'round', label: 'Round key (D=30)', defD: 30, note: 'PDF p. 18 example: D = 30 mm → d = 5 mm.' },
+    ];
+    let curMode = CALC_MODES[0];
+    let keyWriter = null;
+    const diaInput = document.getElementById('shaft-dia');
+    const modeTabs = document.getElementById('calc-mode-tabs');
+    const propSvg = document.getElementById('key-prop-svg');
+
+    function renderCalc(instant = false) {
+      const D = Number(diaInput.value);
+      document.getElementById('shaft-dia-val').textContent = `${D} mm`;
+      const rd = document.getElementById('prop-readouts');
+      document.getElementById('prop-note').textContent = curMode.note;
+
+      let steps = [];
+      let aria = '';
+      let mathml = '';
+      let rHtml = '';
+      let svgInner = '';
+
+      if (curMode.id === 'parallel' || curMode.id === 'gib') {
+        const W = D / 4 + 2;
+        const T = (2 / 3) * W;
+        if (curMode.id === 'parallel') {
+          rHtml = `<div class="readout-cell"><div class="readout-label">Width W = D/4+2</div><div class="readout-value is-accent">${W.toFixed(1)} mm</div></div>
+                   <div class="readout-cell"><div class="readout-label">Thick T = 2W/3</div><div class="readout-value is-ok">${T.toFixed(1)} mm</div></div>`;
+          steps = [
+            { text: `W = D/4 + 2 = ${D}/4 + 2 = ${W.toFixed(1)} mm`, pauseBefore: 100 },
+            { text: `T = (2/3) × ${W.toFixed(1)} = ${T.toFixed(1)} mm`, accent: true, box: true, pauseBefore: 360 },
+          ];
+          aria = `For shaft ${D} mm, parallel key width W is ${W.toFixed(1)} mm and thickness T is ${T.toFixed(1)} mm.`;
+          mathml = `<math display="block"><mrow><mi>W</mi><mo>=</mo><mfrac><mn>${D}</mn><mn>4</mn></mfrac><mo>+</mo><mn>2</mn><mo>=</mo><mn>${W.toFixed(1)}</mn><mtext> mm, </mtext><mi>T</mi><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac><mi>W</mi><mo>=</mo><mn>${T.toFixed(1)}</mn><mtext> mm</mtext></mrow></math>`;
+        } else {
+          const H = 1.75 * T;
+          const B = 1.5 * T;
+          rHtml = `<div class="readout-cell"><div class="readout-label">W / T</div><div class="readout-value is-accent">${W.toFixed(1)} / ${T.toFixed(1)}</div></div>
+                   <div class="readout-cell"><div class="readout-label">Head H / B</div><div class="readout-value is-ok">${H.toFixed(2)} / ${B.toFixed(1)}</div></div>`;
+          steps = [
+            { text: `W = ${D}/4 + 2 = ${W.toFixed(1)} mm`, pauseBefore: 90 },
+            { text: `T = (2/3) × ${W.toFixed(1)} = ${T.toFixed(1)} mm`, pauseBefore: 160 },
+            { text: `H = 1.75T = ${H.toFixed(2)} mm · B = 1.5T = ${B.toFixed(1)} mm`, accent: true, box: true, pauseBefore: 400 },
+          ];
+          aria = `Gib-headed key for ${D} mm shaft: W ${W.toFixed(1)}, T ${T.toFixed(1)}, H ${H.toFixed(2)}, B ${B.toFixed(1)} mm.`;
+          mathml = `<math display="block"><mrow><mi>W</mi><mo>=</mo><mn>${W.toFixed(1)}</mn><mo>,</mo><mi>T</mi><mo>=</mo><mn>${T.toFixed(1)}</mn><mo>,</mo><mi>H</mi><mo>=</mo><mn>${H.toFixed(2)}</mn><mo>,</mo><mi>B</mi><mo>=</mo><mn>${B.toFixed(1)}</mn><mtext> mm</mtext></mrow></math>`;
+        }
+        svgInner = `<circle cx="160" cy="118" r="66" fill="var(--steel-dark)" stroke="var(--steel-hi)" stroke-width="2"/>
+          <rect x="136" y="42" width="48" height="28" rx="2" fill="var(--accent)" stroke="var(--bg-draft)" stroke-width="1.5"/>
+          <text x="160" y="34" text-anchor="middle" fill="var(--accent)" font-family="var(--font-mono)" font-size="11" font-weight="700">W = ${W.toFixed(1)} mm</text>
+          <text x="234" y="60" fill="var(--ok)" font-family="var(--font-mono)" font-size="11" font-weight="700">T = ${T.toFixed(1)}</text>
+          <text x="160" y="206" text-anchor="middle" fill="var(--text-secondary)" font-family="var(--font-mono)" font-size="10">SHAFT Ø${D} mm · TAPER 1:100</text>`;
+      } else if (curMode.id === 'woodruff') {
+        const R = D / 3;
+        const T = D / 6;
+        rHtml = `<div class="readout-cell"><div class="readout-label">Radius R = D/3</div><div class="readout-value is-accent">${R.toFixed(1)} mm</div></div>
+                 <div class="readout-cell"><div class="readout-label">Thick T = D/6</div><div class="readout-value is-ok">${T.toFixed(1)} mm</div></div>`;
+        steps = [
+          { text: `R = D / 3 = ${D} / 3 = ${R.toFixed(1)} mm`, pauseBefore: 100 },
+          { text: `T = D / 6 = ${D} / 6 = ${T.toFixed(1)} mm`, accent: true, box: true, pauseBefore: 360 },
+        ];
+        aria = `Woodruff key for ${D} mm shaft: radius R is ${R.toFixed(1)} mm and thickness T is ${T.toFixed(1)} mm.`;
+        mathml = `<math display="block"><mrow><mi>R</mi><mo>=</mo><mn>${R.toFixed(1)}</mn><mtext> mm, </mtext><mi>T</mi><mo>=</mo><mn>${T.toFixed(1)}</mn><mtext> mm</mtext></mrow></math>`;
+        svgInner = `<rect x="48" y="96" width="224" height="72" rx="4" fill="var(--steel-dark)" stroke="var(--steel-hi)" stroke-width="2"/>
+          <path d="M118 82 A42 42 0 0 0 202 82 Z" fill="var(--accent)" stroke="var(--bg-draft)" stroke-width="1.5"/>
+          <text x="160" y="64" text-anchor="middle" fill="var(--accent)" font-family="var(--font-mono)" font-size="11" font-weight="700">R = ${R.toFixed(1)} mm</text>
+          <text x="160" y="198" text-anchor="middle" fill="var(--text-secondary)" font-family="var(--font-mono)" font-size="10">WOODRUFF · T = ${T.toFixed(1)} mm · D = ${D} mm</text>`;
+      } else if (curMode.id === 'saddle') {
+        const W = D / 4 + 2;
+        const T = W / 3;
+        rHtml = `<div class="readout-cell"><div class="readout-label">Width W = D/4+2</div><div class="readout-value is-accent">${W.toFixed(1)} mm</div></div>
+                 <div class="readout-cell"><div class="readout-label">Thick T = W/3</div><div class="readout-value is-ok">${T.toFixed(1)} mm</div></div>`;
+        steps = [
+          { text: `W = ${D}/4 + 2 = ${W.toFixed(1)} mm`, pauseBefore: 100 },
+          { text: `T = W/3 = ${T.toFixed(2)} mm`, accent: true, box: true, pauseBefore: 360 },
+        ];
+        aria = `Flat saddle key for ${D} mm shaft: W ${W.toFixed(1)} mm, T ${T.toFixed(2)} mm.`;
+        mathml = `<math display="block"><mrow><mi>W</mi><mo>=</mo><mn>${W.toFixed(1)}</mn><mtext> mm, </mtext><mi>T</mi><mo>=</mo><mn>${T.toFixed(2)}</mn><mtext> mm</mtext></mrow></math>`;
+        svgInner = `<circle cx="160" cy="122" r="66" fill="var(--steel-dark)" stroke="var(--steel-hi)" stroke-width="2"/>
+          <rect x="120" y="42" width="80" height="20" rx="2" fill="var(--accent)" stroke="var(--bg-draft)" stroke-width="1.5"/>
+          <text x="160" y="32" text-anchor="middle" fill="var(--accent)" font-family="var(--font-mono)" font-size="11" font-weight="700">W = ${W.toFixed(1)} · T = ${T.toFixed(1)}</text>
+          <text x="160" y="206" text-anchor="middle" fill="var(--text-secondary)" font-family="var(--font-mono)" font-size="10">FLAT SADDLE ON CHORD · Ø${D} mm</text>`;
+      } else {
+        const d = D / 6;
+        rHtml = `<div class="readout-cell"><div class="readout-label">Key dia d = D/6</div><div class="readout-value is-accent">${d.toFixed(1)} mm</div></div>
+                 <div class="readout-cell"><div class="readout-label">Shaft D</div><div class="readout-value">${D} mm</div></div>`;
+        steps = [
+          { text: `d = D / 6 = ${D} / 6`, pauseBefore: 100 },
+          { text: `d = ${d.toFixed(2)} mm`, accent: true, box: true, pauseBefore: 360 },
+        ];
+        aria = `Round key diameter d equals ${d.toFixed(2)} mm for shaft diameter ${D} mm.`;
+        mathml = `<math display="block"><mrow><mi>d</mi><mo>=</mo><mfrac><mn>${D}</mn><mn>6</mn></mfrac><mo>=</mo><mn>${d.toFixed(2)}</mn><mtext> mm</mtext></mrow></math>`;
+        svgInner = `<circle cx="160" cy="120" r="66" fill="var(--steel-dark)" stroke="var(--steel-hi)" stroke-width="2"/>
+          <circle cx="160" cy="54" r="16" fill="var(--accent)" stroke="var(--bg-draft)" stroke-width="1.6"/>
+          <text x="160" y="28" text-anchor="middle" fill="var(--accent)" font-family="var(--font-mono)" font-size="11" font-weight="700">ROUND KEY d = ${d.toFixed(1)} mm</text>
+          <text x="160" y="206" text-anchor="middle" fill="var(--text-secondary)" font-family="var(--font-mono)" font-size="10">HALF IN SHAFT · HALF IN HUB</text>`;
+      }
+
+      rd.innerHTML = rHtml;
+      propSvg.innerHTML = svgInner;
+      const payload = { steps, ariaSummary: aria, mathml, footerNote: curMode.note };
+      if (keyWriter) {
+        const titleSpan = document.querySelector('#key-calc-wrap .calc-title span:last-child');
+        if (titleSpan) titleSpan.textContent = `Worked Calculation · ${curMode.label}`;
+        keyWriter.update({ ...payload, instant: instant || getReducedMotion() });
+      } else {
+        keyWriter = createHandwriter(document.getElementById('key-calc-wrap'), { title: `Worked Calculation · ${curMode.label}`, ...payload, getReducedMotion });
+      }
+    }
+
+    CALC_MODES.forEach((m, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'seg-btn';
+      btn.textContent = m.label;
+      btn.setAttribute('aria-pressed', String(idx === 0));
+      btn.addEventListener('click', () => {
+        curMode = m;
+        diaInput.value = String(m.defD);
+        Array.from(modeTabs.children).forEach((b, k) => b.setAttribute('aria-pressed', String(k === idx)));
+        renderCalc(false);
+      });
+      modeTabs.appendChild(btn);
+    });
+    diaInput.addEventListener('input', () => renderCalc(true));
+    diaInput.addEventListener('change', () => renderCalc(false));
+    renderCalc(false);
+
+    // ==================== 3. FEATHER KEY 3 FITS (PDF Fig 3) ====================
+    const FIT_INFO = {
+      tight: 'Tight seat (P7 / H8): Interference fit keeps the key immovable inside the shaft keyway while transmitting unidirectional torque.',
+      loose: 'Loose seat (e8 / H7): Clearance fit allows straightforward assembly and disassembly when precision sliding preload is not required.',
+      sliding: 'Sliding seat (js5 / H6): Controlled clearance fit permits the hub or pulley to slide smoothly along the shaft axially.',
+    };
+    const fitBtns = Array.from(document.querySelectorAll('[data-fit]'));
+    const fitDesc = document.getElementById('fit-desc');
+    fitDesc.textContent = FIT_INFO.tight;
+    fitBtns.forEach((b) => b.addEventListener('click', () => {
+      fitBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      fitDesc.textContent = FIT_INFO[b.dataset.fit];
+    }));
+
+    // ==================== 4. KEY PULLER 5-STEP WALKTHROUGH (PDF Fig 20) ====================
+    const PULLER_STEPS = [
+      { n: 1, text: 'Turn wheel (A) to move the jaws (1) up or down so they are aligned with housing (2).', jawY: 74, keyLift: 0, grip: 26 },
+      { n: 2, text: 'Turn wheel (B) to fit the size of the key allowing ± 1 mm clearance space.', jawY: 74, keyLift: 0, grip: 18 },
+      { n: 3, text: 'Turn wheel (B) hand tight to securely clamp the key between the jaws (1).', jawY: 74, keyLift: 0, grip: 12 },
+      { n: 4, text: 'Turn wheel (A) to extract the key smoothly and perpendicularly without shaft damage.', jawY: 42, keyLift: 28, grip: 12 },
+      { n: 5, text: 'Turn wheel (A) to move jaws down, then turn wheel (B) to open jaws and free the key.', jawY: 74, keyLift: 28, grip: 26 },
+    ];
+    let pullIdx = 0;
+    const pullList = document.getElementById('puller-steps');
+    const pullSvg = document.getElementById('puller-svg');
+
+    function renderPuller() {
+      const s = PULLER_STEPS[pullIdx];
+      Array.from(pullList.children).forEach((el, k) => el.classList.toggle('is-active', k === pullIdx));
+      pullSvg.innerHTML = `
+        <!-- Shaft base -->
+        <rect x="65" y="128" width="230" height="44" rx="6" fill="var(--steel-dark)" stroke="var(--steel-hi)" stroke-width="1.4"/>
+        <!-- Housing (2) -->
+        <rect x="115" y="56" width="130" height="72" rx="8" fill="none" stroke="var(--steel-light)" stroke-width="3"/>
+        <text x="118" y="48" fill="var(--text-secondary)" font-family="var(--font-mono)" font-size="9.5">2 · Housing</text>
+        <!-- Key being extracted -->
+        <rect x="166" y="${108 - s.keyLift}" width="28" height="24" rx="2" fill="var(--accent)" stroke="var(--bg-draft)" stroke-width="1.4"/>
+        <!-- Clamping Jaws (1) -->
+        <rect x="${166 - s.grip}" y="${s.jawY}" width="16" height="48" rx="3" fill="var(--steel-hi)"/>
+        <rect x="${194 + s.grip - 16}" y="${s.jawY}" width="16" height="48" rx="3" fill="var(--steel-hi)"/>
+        <text x="180" y="${s.jawY - 8}" text-anchor="middle" fill="var(--accent)" font-family="var(--font-mono)" font-size="9.5" font-weight="700">1 · JAWS (STEP ${s.n})</text>
+        <!-- Wheel B (left clamping) -->
+        <line x1="72" y1="98" x2="${166 - s.grip}" y2="98" stroke="var(--steel-light)" stroke-width="4"/>
+        <rect x="54" y="72" width="18" height="52" rx="4" fill="var(--steel-mid)" stroke="var(--steel-hi)" stroke-width="1.2"/>
+        <text x="63" y="64" text-anchor="middle" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="9.5" font-weight="700">B</text>
+        <!-- Wheel A (right lift) -->
+        <line x1="245" y1="88" x2="292" y2="88" stroke="var(--steel-light)" stroke-width="4"/>
+        <rect x="292" y="62" width="18" height="52" rx="4" fill="var(--accent)" stroke="var(--bg-draft)" stroke-width="1.2"/>
+        <text x="301" y="54" text-anchor="middle" fill="var(--accent)" font-family="var(--font-mono)" font-size="9.5" font-weight="700">A</text>
+        <text x="180" y="182" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9.5">${s.keyLift > 0 ? '▲ KEY EXTRACTED PERPENDICULARLY' : 'READY TO GRIP KEY'}</text>
+      `;
+    }
+
+    PULLER_STEPS.forEach((st, i) => {
+      const li = document.createElement('li');
+      li.className = 'puller-step';
+      li.innerHTML = `<span class="puller-num">${st.n}</span><span>${st.text}</span>`;
+      li.addEventListener('click', () => { pullIdx = i; renderPuller(); });
+      pullList.appendChild(li);
+    });
+    renderPuller();
+
+    if (window.self !== window.top) {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        window.parent.postMessage({ type: 'fitter:topic-ready', id: '04-keys-and-splines' }, window.location.origin);
+      }));
+    }
+  </script>
+</body>
+</html>

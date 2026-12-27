@@ -56,7 +56,8 @@ chapters/
     01-screws-and-fasteners.html        (Phase 1 — done; rotatable axis-locked 3D upgrade queued)
     02-screwdrivers-spanners-power-tools.html (Phase 2 — done, upgraded to smooth studio WebGL 3D)
     03-locking-devices.html             (Phase 3 — done, smooth studio WebGL 3D)
-    04-keys-and-splines.html            (Phase 4 — next)
+    04-keys-and-splines.html            (Phase 4 — done, smooth studio WebGL 3D)
+    05-special-files.html               (Phase 5 — next)
     ...
     09-sine-bar.html                    (early prototype; quiz removed, kept for preview until Phase 9 polish)
     ...
@@ -97,8 +98,8 @@ From now on, **every phase builds ONE single topic in strict order from Topic 01
 | Phase 1 | 2.1.115 | `01-screws-and-fasteners.html` | Drive screws, clamping, all fastener/head/point types, `>= 1.5 × d`, property classes + 3D renders *(rotatable 3D upgrade queued)* | **Done** |
 | Phase 2 | 2.1.116–118 | `02-screwdrivers-spanners-power-tools.html` | 9 photorealistic smooth studio 3D rotatable tools (`studio3d.js`), screwdriver fit, spanner sets, adjustable pull-direction, power tools, `T = F × L` black dot-grid calc, torque table (M4 fix), care checklist | **Done** |
 | Phase 3 | 2.1.119 | `03-locking-devices.html` | 11 photorealistic smooth studio 3D locking devices, vibration loosening simulator, split-pin designation/Fig 6 apps, full table | **Done** |
-| Phase 4 | 2.1.120 | `04-keys-and-splines.html` | Shaft-hub key insertion, proportions calc, 1:100 taper, pullers, splines | **Next** |
-| Phase 5 | 2.1.121–122 | `05-special-files.html` | Match every special file shape to its profile & application | Queued |
+| Phase 4 | 2.1.120 | `04-keys-and-splines.html` | 11 smooth studio 3D key/spline models, proportions calc + black dot-grid handwriting, Fig 3 fits, 5-step key puller, all 4 IS tables (errata flagged) | **Done** |
+| Phase 5 | 2.1.121–122 | `05-special-files.html` | Match every special file shape to its profile & application | **Next** |
 | Phase 6 | 2.1.123 | `06-templates-and-gauges.html` | Templates, screw pitch, radius, feeler & hole gauge overlays | Queued |
 | Phase 7 | 2.1.124 | `07-slip-gauges.html` | M112/M103/M46 wringing builder, grades 00/0/I/II, care & calc | Queued |
 | Phase 8 | 2.1.125 | `08-slip-gauge-applications.html` | Accessories assembly for internal/external sizes, height, scribing, hole centres | Queued |

@@ -50,8 +50,9 @@ An interactive, motion-based learning site transforming the complete **NIMI Fitt
 │   │   ├── 01-screws-and-fasteners.html        # Phase 1 (done; rotatable 3D upgrade queued)
 │   │   ├── 02-screwdrivers-spanners-power-tools.html  # Phase 2 (done — smooth studio 3D)
 │   │   ├── 03-locking-devices.html             # Phase 3 (done — smooth studio 3D)
+│   │   ├── 04-keys-and-splines.html            # Phase 4 (done — smooth studio 3D)
 │   │   ├── 09-sine-bar.html                    # Early interactive preview (quiz removed)
-│   │   └── ... (04–18 added sequentially)
+│   │   └── ... (05–18 added sequentially)
 │   ├── 02-gauges/                              # Planned after Module 01
 │   ├── 03-pipes-and-fittings/                  # Planned after Module 02
 │   ├── 04-drill-jig/                           # Planned after Module 03
@@ -70,8 +71,8 @@ Work advances strictly in syllabus order from Topic 01 to Topic 18. (`09-sine-ba
 | Phase 1 | 2.1.115 | Screws and fasteners | **Done** *(rotatable 3D upgrade queued)* |
 | Phase 2 | 2.1.116–118 | Screwdrivers, spanners, power tools | **Done** *(smooth studio 3D)* |
 | Phase 3 | 2.1.119 | Locking devices | **Done** *(smooth studio 3D)* |
-| Phase 4 | 2.1.120 | Keys and splines | **Next** |
-| Phase 5 | 2.1.121–122 | Special files | Queued |
+| Phase 4 | 2.1.120 | Keys and splines | **Done** *(smooth studio 3D)* |
+| Phase 5 | 2.1.121–122 | Special files | **Next** |
 | Phase 6 | 2.1.123 | Templates and gauges | Queued |
 | Phase 7 | 2.1.124 | Slip gauges | Queued |
 | Phase 8 | 2.1.125 | Slip gauge applications | Queued |
